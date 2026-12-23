@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>JC Hub</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="">
+  <h1>JC Hub</h1>
+  <label>Esta computadora <input id="nombre" maxlength="60" spellcheck="false"></label>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section aria-labelledby="t-apps">
+    <h2 id="t-apps">Apps</h2>
+    <div id="apps"></div>
+  </section>
+  <section aria-labelledby="t-red">
+    <div class="titulo">
+      <h2 id="t-red">Computadoras en la red</h2>
+      <button id="buscar">Buscar</button>
+    </div>
+    <div id="conexion" role="status"></div>
+    <div id="computadoras"></div>
+    <p id="vacio" class="suave"></p>
+  </section>
+</main>
+<script src="ventana.js"></script>
+</body>
+</html>

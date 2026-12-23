@@ -1,0 +1,39 @@
+name: JC Hub
+# Corre en cada cambio de JC Hub: tarda pocos minutos, a diferencia de compilar JC Stream.
+on:
+  push:
+    paths: ['jc-hub/**', '.github/workflows/jc-hub.yaml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jc-hub-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    name: JC Hub para Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: jc-hub
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          sparse-checkout: jc-hub
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run instalador
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Instalar JC Hub, y con él JC Lyrics y JC Stream
+        run: ./pruebas/windows.ps1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: jc-hub-windows
+          path: |
+            jc-hub/instaladores/JC-Hub-*.exe
+            jc-hub/instaladores/*.png
+          retention-days: 14

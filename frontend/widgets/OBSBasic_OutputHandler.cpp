@@ -19,6 +19,9 @@
 
 #include "OBSBasic.hpp"
 
+#include <multistream/MultistreamEngine.hpp>
+
+
 #include <qt-wrappers.hpp>
 
 #include <QDir>
@@ -50,6 +53,9 @@ void OBSBasic::ResetOutputs()
 
 bool OBSBasic::Active() const
 {
+	if (multistream && multistream->IsActive()) {
+		return true;
+	}
 	if (!outputHandler) {
 		return false;
 	}

@@ -1,0 +1,88 @@
+#include "VerticalDock.hpp"
+#include "MultistreamEngine.hpp"
+
+#include <OBSApp.hpp>
+#include <utility/display-helpers.hpp>
+#include <widgets/OBSQTDisplay.hpp>
+
+#include <QComboBox>
+#include <QSlider>
+#include <QVBoxLayout>
+
+#include "moc_VerticalDock.cpp"
+
+namespace JCStream {
+
+VerticalDock::VerticalDock(QWidget *parent, MultistreamEngine *engine_)
+	: QWidget(parent),
+	  engine(engine_),
+	  canvas(engine_->Canvas())
+{
+	preview = new OBSQTDisplay(this);
+	preview->setMinimumSize(120, 160);
+	preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+	connect(preview, &OBSQTDisplay::DisplayCreated, this, [this](OBSQTDisplay *display) {
+		obs_display_add_draw_callback(display->GetDisplay(), Draw, this);
+	});
+
+	framing = new QComboBox(this);
+	framing->addItem(QTStr("JCStream.Vertical.Crop"), true);
+	framing->addItem(QTStr("JCStream.Vertical.Fit"), false);
+	framing->setCurrentIndex(engine->Crop() ? 0 : 1);
+	framing->setAccessibleName(QTStr("JCStream.Vertical.Framing"));
+
+	position = new QSlider(Qt::Horizontal, this);
+	position->setRange(0, 100);
+	position->setValue(qRound(engine->CropPosition() * 100));
+	position->setEnabled(engine->Crop());
+	position->setToolTip(QTStr("JCStream.Vertical.Position"));
+	position->setAccessibleName(QTStr("JCStream.Vertical.Position"));
+
+	connect(framing, &QComboBox::currentIndexChanged, this, &VerticalDock::ApplyFraming);
+	connect(position, &QSlider::valueChanged, this, &VerticalDock::ApplyFraming);
+
+	auto layout = new QVBoxLayout(this);
+	layout->setContentsMargins(4, 4, 4, 4);
+	layout->addWidget(preview, 1);
+	layout->addWidget(framing);
+	layout->addWidget(position);
+}
+
+VerticalDock::~VerticalDock()
+{
+	if (preview->GetDisplay()) {
+		obs_display_remove_draw_callback(preview->GetDisplay(), Draw, this);
+	}
+	preview->DestroyDisplay();
+}
+
+void VerticalDock::ApplyFraming()
+{
+	const bool crop = framing->currentData().toBool();
+	position->setEnabled(crop);
+	engine->SetFraming(crop, position->value() / 100.0);
+}
+
+void VerticalDock::Draw(void *data, uint32_t cx, uint32_t cy)
+{
+	auto dock = static_cast<VerticalDock *>(data);
+
+	obs_video_info ovi;
+	if (!obs_canvas_get_video_info(dock->canvas, &ovi)) {
+		return;
+	}
+
+	int x, y;
+	float scale;
+	GetScaleAndCenterPos(ovi.base_width, ovi.base_height, cx, cy, x, y, scale);
+
+	gs_viewport_push();
+	gs_projection_push();
+	gs_ortho(0.0f, float(ovi.base_width), 0.0f, float(ovi.base_height), -100.0f, 100.0f);
+	gs_set_viewport(x, y, int(scale * float(ovi.base_width)), int(scale * float(ovi.base_height)));
+	obs_render_canvas_texture_src_color_only(dock->canvas);
+	gs_projection_pop();
+	gs_viewport_pop();
+}
+
+} // namespace JCStream

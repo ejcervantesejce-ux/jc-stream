@@ -1,0 +1,18 @@
+target_sources(
+  obs-studio
+  PRIVATE
+    multistream/DestinationDialog.cpp
+    multistream/DestinationDialog.hpp
+    multistream/Destinations.cpp
+    multistream/Destinations.hpp
+    multistream/MultistreamDock.cpp
+    multistream/MultistreamDock.hpp
+    multistream/MultistreamEngine.cpp
+    multistream/MultistreamEngine.hpp
+    multistream/QualityDialog.cpp
+    multistream/QualityDialog.hpp
+    multistream/VerticalCanvas.cpp
+    multistream/VerticalCanvas.hpp
+    multistream/VerticalDock.cpp
+    multistream/VerticalDock.hpp
+)

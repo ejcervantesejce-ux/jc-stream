@@ -67,6 +67,10 @@ class QMessageBox;
 class QWidgetAction;
 struct QuickTransition;
 
+namespace JCStream {
+class MultistreamEngine;
+}
+
 namespace OBS {
 class SceneCollection;
 struct Rect;
@@ -444,6 +448,14 @@ public slots:
 	 */
 private:
 	QPointer<QDockWidget> statsDock;
+	QPointer<QDockWidget> verticalDock;
+	QPointer<QDockWidget> multistreamDock;
+	std::unique_ptr<JCStream::MultistreamEngine> multistream;
+
+	void CreateMultistream();
+	/** Puts both docks in their default place, on the right side. */
+	void ResetMultistreamDocks();
+	void DestroyMultistream();
 	QByteArray startingDockLayout;
 	QStringList extraDockNames;
 	QList<std::shared_ptr<QDockWidget>> extraDocks;

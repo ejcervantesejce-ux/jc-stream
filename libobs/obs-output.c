@@ -29,7 +29,8 @@
 
 #define get_weak(output) ((obs_weak_output_t *)output->context.control)
 
-#define RECONNECT_RETRY_MAX_MSEC (15 * 60 * 1000)
+/* JC Stream: OBS waits up to 15 minutes, which is too long to be off the air. */
+#define RECONNECT_RETRY_MAX_MSEC (30 * 1000)
 #define RECONNECT_RETRY_BASE_EXP 1.5f
 
 static inline bool active(const struct obs_output *output)

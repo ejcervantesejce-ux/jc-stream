@@ -38,6 +38,9 @@
 #include <dialogs/OBSBasicProperties.hpp>
 #include <dialogs/OBSBasicTransform.hpp>
 #include <models/SceneCollection.hpp>
+#include <multistream/MultistreamDock.hpp>
+#include <multistream/MultistreamEngine.hpp>
+#include <multistream/VerticalDock.hpp>
 #include <settings/OBSBasicSettings.hpp>
 #include <utility/QuickTransition.hpp>
 #include <utility/SceneRenameDelegate.hpp>
@@ -258,6 +261,16 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	statsDock->setFloating(true);
 	statsDock->resize(700, 200);
 
+	for (auto [dock, name, title] : {std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
+					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"}}) {
+		*dock = new OBSDock(this);
+		(*dock)->setObjectName(name);
+		(*dock)->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable |
+				     QDockWidget::DockWidgetFloatable);
+		(*dock)->setWindowTitle(QTStr(title));
+	}
+	ResetMultistreamDocks();
+
 	copyActionsDynamicProperties();
 
 	qRegisterMetaType<int64_t>("int64_t");
@@ -418,6 +431,8 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	SETUP_DOCK(ui->transitionsDock);
 	SETUP_DOCK(controlsDock);
 	SETUP_DOCK(statsDock);
+	SETUP_DOCK(verticalDock);
+	SETUP_DOCK(multistreamDock);
 #undef SETUP_DOCK
 
 	// Register shortcuts for Undo/Redo
@@ -751,7 +766,8 @@ bool OBSBasic::InitBasicConfigDefaults()
 	config_set_default_string(activeConfiguration, "Audio", "MonitoringDeviceName",
 				  Str("Basic.Settings.Advanced.Audio.MonitoringDevice"
 				      ".Default"));
-	config_set_default_uint(activeConfiguration, "Audio", "SampleRate", 48000);
+	/* Instagram asks for 44.1 kHz and the other platforms accept it. */
+	config_set_default_uint(activeConfiguration, "Audio", "SampleRate", 44100);
 	config_set_default_string(activeConfiguration, "Audio", "ChannelSetup", "Stereo");
 	config_set_default_double(activeConfiguration, "Audio", "MeterDecayRate", VOLUME_METER_DECAY_FAST);
 	config_set_default_uint(activeConfiguration, "Audio", "PeakMeterType", 0);
@@ -1089,6 +1105,8 @@ void OBSBasic::OBSInit()
 	OBSBasicStats *statsDlg = new OBSBasicStats(statsDock, false);
 	statsDock->setWidget(statsDlg);
 
+	CreateMultistream();
+
 	/* ----------------------------- */
 	/* add custom browser docks      */
 #if defined(BROWSER_AVAILABLE) && defined(YOUTUBE_ENABLED)
@@ -1154,7 +1172,6 @@ void OBSBasic::OBSInit()
 	disableColorSpaceConversion(this);
 #endif
 
-	bool has_last_version = config_has_user_value(App()->GetAppConfig(), "General", "LastVersion");
 	bool first_run = config_get_bool(App()->GetUserConfig(), "General", "FirstRun");
 
 	if (!first_run) {
@@ -1162,9 +1179,8 @@ void OBSBasic::OBSInit()
 		config_save_safe(App()->GetUserConfig(), "tmp", nullptr);
 	}
 
-	if (!first_run && !has_last_version && !Active()) {
-		QMetaObject::invokeMethod(this, &OBSBasic::on_autoConfigure_triggered, Qt::QueuedConnection);
-	}
+	/* The configuration wizard sets up a single platform, so it does not open
+	 * by itself. The destinations are added in the multistream dock. */
 
 #if (defined(_WIN32) || defined(__APPLE__)) && (OBS_RELEASE_CANDIDATE > 0 || OBS_BETA > 0)
 	/* Automatically set branch to "beta" the first time a pre-release build is run. */
@@ -1578,6 +1594,31 @@ void OBSBasic::close()
 	OBSMainWindow::close();
 }
 
+void OBSBasic::CreateMultistream()
+{
+	multistream = std::make_unique<JCStream::MultistreamEngine>();
+	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
+	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
+}
+
+void OBSBasic::ResetMultistreamDocks()
+{
+	for (QDockWidget *dock : {verticalDock.data(), multistreamDock.data()}) {
+		dock->setFloating(false);
+		addDockWidget(Qt::RightDockWidgetArea, dock);
+		dock->setVisible(true);
+	}
+	splitDockWidget(verticalDock, multistreamDock, Qt::Vertical);
+}
+
+void OBSBasic::DestroyMultistream()
+{
+	/* The widgets use the engine, so they go first. */
+	delete verticalDock->widget();
+	delete multistreamDock->widget();
+	multistream.reset();
+}
+
 void OBSBasic::closeEvent(QCloseEvent *event)
 {
 	if (isClosePromptOpen() || isClosing()) {
@@ -1811,7 +1852,7 @@ bool OBSBasic::isReadyToClose()
 bool OBSBasic::shouldPromptForClose()
 {
 	bool confirmOnExit = config_get_bool(App()->GetUserConfig(), "General", "ConfirmOnExit");
-	if (confirmOnExit && outputHandler && outputHandler->Active() && !clearingFailed) {
+	if (confirmOnExit && Active() && !clearingFailed) {
 		return true;
 	}
 
@@ -1879,6 +1920,8 @@ void OBSBasic::closeWindow()
 	}
 
 	QApplication::sendPostedEvents(nullptr);
+
+	DestroyMultistream();
 
 	signalHandlers.clear();
 	delete extraBrowsers;

@@ -1496,7 +1496,8 @@ OBS::LogFileState OBSApp::getLogFileState(OBS::LogFileType type) const
 {
 	switch (type) {
 	case OBS::LogFileType::CrashLog: {
-	
+		bool hasNewCrashLog = crashHandler_->hasNewCrashLog();
+
 		return (hasNewCrashLog) ? OBS::LogFileState::New : OBS::LogFileState::Uploaded;
 	}
 	case OBS::LogFileType::CurrentAppLog:

@@ -1,0 +1,121 @@
+#pragma once
+
+#include "Destinations.hpp"
+#include "VerticalCanvas.hpp"
+
+#include <QObject>
+#include <QTimer>
+
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace JCStream {
+
+enum class State { Idle, Connecting, Live, Reconnecting, Stopping, Error };
+
+struct Status {
+	State state = State::Idle;
+	/** Already translated. Only set when state is Error. */
+	QString error;
+	int kbps = 0;
+	int seconds = 0;
+	double droppedPercent = 0.0;
+};
+
+struct Quality {
+	/** Encoder id, or empty to choose the best one available. */
+	QString encoder;
+	int horizontalKbps = 6000;
+	int verticalKbps = 4000;
+	int verticalWidth = 720;
+	int audioKbps = 128;
+
+	int VerticalHeight() const { return verticalWidth * 16 / 9; }
+};
+
+/**
+ * Sends the program to several platforms at once. Each format, horizontal and
+ * vertical, is encoded once and shared by all of its destinations. Each
+ * destination has a connection of its own, so one that fails does not affect
+ * the others.
+ */
+class MultistreamEngine : public QObject {
+	Q_OBJECT
+
+	struct Run;
+
+	std::vector<Destination> destinations;
+	Quality quality;
+	bool crop = true;
+	double cropPosition = 0.5;
+
+	std::map<QString, std::unique_ptr<Run>> runs;
+	std::map<QString, QString> errors;
+
+	OBSEncoderAutoRelease horizontalEncoder;
+	OBSEncoderAutoRelease verticalEncoder;
+	OBSEncoderAutoRelease audioEncoder;
+	std::unique_ptr<VerticalCanvas> vertical;
+
+	QTimer statsTimer;
+	uint64_t nextRunId = 1;
+
+	static void OutputStarted(void *data, calldata_t *params);
+	static void OutputStopped(void *data, calldata_t *params);
+	static void OutputReconnecting(void *data, calldata_t *params);
+	static void OutputReconnected(void *data, calldata_t *params);
+
+	void RunStateChanged(const QString &id, uint64_t runId, State state);
+	void RunStopped(const QString &id, uint64_t runId, int code, const QString &lastError);
+	Run *FindRun(const QString &id, uint64_t runId);
+
+	bool FormatInUse(bool vertical) const;
+	bool PrepareEncoders(bool vertical);
+	void ReleaseIdleEncoders();
+	void Fail(const QString &id, const QString &error);
+	void UpdateStats();
+
+	void Load();
+	void Save() const;
+
+public:
+	explicit MultistreamEngine(QObject *parent = nullptr);
+	~MultistreamEngine();
+
+	const std::vector<Destination> &Destinations() const { return destinations; }
+	const Destination *Find(const QString &id) const;
+	/** Adds the destination, or replaces the one with the same id. */
+	void SetDestination(Destination destination);
+	void RemoveDestination(const QString &id);
+	void SetEnabled(const QString &id, bool enabled);
+
+	const Quality &GetQuality() const { return quality; }
+	/** Fails while something is being streamed. */
+	bool SetQuality(const Quality &quality);
+
+	bool Crop() const { return crop; }
+	double CropPosition() const { return cropPosition; }
+	void SetFraming(bool crop, double position);
+	obs_canvas_t *Canvas() const { return vertical->Get(); }
+
+	void Start(const QString &id);
+	void Stop(const QString &id);
+	void StopAll();
+
+	bool IsActive() const { return !runs.empty(); }
+	bool IsActive(const QString &id) const { return runs.count(id) != 0; }
+	Status GetStatus(const QString &id) const;
+
+	/** Hardware encoder if there is one, otherwise x264. */
+	static const char *BestEncoder();
+	static std::vector<const char *> AvailableEncoders();
+
+signals:
+	void DestinationsChanged();
+	void StatusChanged();
+	void FramingChanged();
+};
+
+} // namespace JCStream

@@ -8,7 +8,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 ## Estado
 
 - [x] Base de OBS con nombre, icono, carpeta de ajustes y cámara virtual propios.
-- [ ] Panel de multistream y formato vertical.
+- [x] Panel de multistream y formato vertical.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
 

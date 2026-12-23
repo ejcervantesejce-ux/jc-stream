@@ -5,7 +5,7 @@ Start-Process $instalador -ArgumentList '/S' -Wait
 $programa = "$env:LOCALAPPDATA\Programs\jc-hub\JC Hub.exe"
 if (!(Test-Path $programa)) { throw 'JC Hub no quedó instalado' }
 
-# Un JC Stream de mentira, que solo comprueba la instalación desde el zip y que se abre desde su carpeta
+# Un JC Stream de mentira, para comprobar que se descarga, se instala y se abre
 $origen = "$env:TEMP\jc-stream-prueba"
 New-Item -ItemType Directory -Force "$origen\bin\64bit" | Out-Null
 Copy-Item "$env:SystemRoot\System32\PING.EXE" "$origen\bin\64bit\JCStream.exe"

@@ -26,7 +26,21 @@ function leerManifiesto(yml, url) {
   const campo = nombre => (yml.match(new RegExp(`^${nombre}:\\s*['"]?(.+?)['"]?\\s*$`, 'm')) || [])[1];
   const [version, archivo, sha512] = ['version', 'path', 'sha512'].map(campo);
   if (!version || !archivo || !sha512 || /[\\/]/.test(archivo)) throw new Error('La información de descarga no es válida.');
-  return { version, sha512, url: new URL(encodeURIComponent(archivo), url).href };
+  return { version, archivo, huella: { tipo: 'sha512', forma: 'base64', valor: sha512 }, url: new URL(encodeURIComponent(archivo), url).href };
+}
+
+/** La versión más nueva de una app en la lista de versiones de GitHub, o null si no hay ninguna. */
+function leerPublicaciones(lista, { etiqueta, zip }) {
+  const versiones = [];
+  for (const p of lista) {
+    if (p.draft || p.prerelease || !p.tag_name.startsWith(etiqueta)) continue;
+    for (const a of p.assets) {
+      const [, version] = a.name.match(zip) || [];
+      const [, valor] = (a.digest || '').match(/^sha256:([0-9a-f]{64})$/) || [];
+      if (version && valor) versiones.push({ version, archivo: a.name, huella: { tipo: 'sha256', forma: 'hex', valor }, url: a.browser_download_url });
+    }
+  }
+  return versiones.sort((a, b) => compararVersiones(b.version, a.version))[0] || null;
 }
 
 class Apps {
@@ -81,17 +95,22 @@ class Apps {
   }
 
   // ------------------------------------------------ versiones
-  async manifiesto(app) {
-    const r = await fetch(app.fuente.manifiesto, { signal: AbortSignal.timeout(15000) });
+  /** Lo publicado de una app: versión, archivo, huella y dirección. Null si todavía no se ha publicado. */
+  async publicada(app) {
+    const { manifiesto, publicaciones } = app.fuente;
+    const r = await fetch(manifiesto || publicaciones, { signal: AbortSignal.timeout(15000) });
+    if (publicaciones && r.status === 404) return null;
     if (!r.ok) throw new Error(`La descarga de ${app.nombre} no está disponible (${r.status}).`);
-    return leerManifiesto(await r.text(), app.fuente.manifiesto);
+    return manifiesto ? leerManifiesto(await r.text(), manifiesto) : leerPublicaciones(await r.json(), app.fuente);
   }
 
   async revisarVersiones() {
-    for (const app of this.catalogo) {
-      if (!app.fuente.manifiesto) continue;
-      try { this.disponibles.set(app.id, (await this.manifiesto(app)).version); } catch { /* sin internet: se queda lo que había */ }
-    }
+    await Promise.all(this.catalogo.map(async app => {
+      try {
+        const publicada = await this.publicada(app);
+        if (publicada) this.disponibles.set(app.id, publicada.version);
+      } catch { /* sin internet: se queda lo que había */ }
+    }));
   }
 
   hayNueva(id) {
@@ -101,43 +120,44 @@ class Apps {
   }
 
   // ------------------------------------------------ instalar
-  /** Descarga el instalador, comprueba su huella y lo ejecuta. progreso(0..1, o null al instalar). */
+  /** Descarga la app, comprueba su huella y la instala. progreso(0..1, o null al instalar). */
   async instalar(id, progreso) {
     const app = this.app(id);
     if (!WINDOWS) throw new Error('Por ahora JC Hub instala apps solo en Windows.');
-    if (!app.fuente.manifiesto) throw new Error(`${app.nombre} se instala desde su archivo.`);
     await this.exigirCerrada(app);
 
-    const { version, sha512, url } = await this.manifiesto(app);
+    const publicada = await this.publicada(app);
+    if (!publicada) throw new Error(`${app.nombre} todavía no tiene descarga. Instálalo desde su archivo.`);
     const carpeta = fs.mkdtempSync(path.join(this.temporal, 'jc-hub-'));
-    const archivo = path.join(carpeta, 'instalador.exe');
+    const archivo = path.join(carpeta, path.basename(publicada.archivo));
     try {
-      await this.descargar(url, archivo, sha512, progreso);
+      await this.descargar(publicada.url, archivo, publicada.huella, progreso);
       progreso(null);
-      await ejecutar(archivo, ['/S']);
+      if (app.fuente.zip) await this.instalarZip(id, archivo);
+      else await ejecutar(archivo, ['/S']);
     } finally {
       fs.rmSync(carpeta, { recursive: true, force: true, maxRetries: 5 });
     }
-    this.disponibles.set(id, version);
+    this.disponibles.set(id, publicada.version);
     await this.detectar();
     if (!this.instaladas.has(id)) throw new Error(`El instalador de ${app.nombre} terminó, pero no encuentro el programa.`);
   }
 
-  async descargar(url, archivo, sha512, progreso) {
+  async descargar(url, archivo, huella, progreso) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`No se pudo descargar (${r.status}).`);
     const total = Number(r.headers.get('content-length')) || 0;
-    const huella = crypto.createHash('sha512');
+    const calculada = crypto.createHash(huella.tipo);
     let recibido = 0;
     await pipeline(r.body, new Transform({
       transform(trozo, _, listo) {
-        huella.update(trozo);
+        calculada.update(trozo);
         recibido += trozo.length;
         if (total) progreso(recibido / total);
         listo(null, trozo);
       },
     }), fs.createWriteStream(archivo));
-    if (huella.digest('base64') !== sha512) throw new Error('La descarga llegó dañada. Inténtalo otra vez.');
+    if (calculada.digest(huella.forma) !== huella.valor) throw new Error('La descarga llegó dañada. Inténtalo otra vez.');
   }
 
   /** Instala una app a partir de su .zip. Si es el .zip de GitHub, que trae el de la app adentro, también sirve. */
@@ -199,4 +219,4 @@ class Apps {
   }
 }
 
-module.exports = { Apps, compararVersiones, leerManifiesto };
+module.exports = { Apps, compararVersiones, leerManifiesto, leerPublicaciones };

@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const { once } = require('events');
 const { execFileSync } = require('child_process');
 const catalogo = require('../src/catalogo');
-const { Apps, compararVersiones, leerManifiesto } = require('../src/apps');
+const { Apps, compararVersiones, leerManifiesto, leerPublicaciones } = require('../src/apps');
 
 function carpetaTemporal(t) {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'jc-hub-prueba-'));
@@ -29,8 +29,22 @@ test('compara versiones por número', () => {
 
 test('lee el latest.yml de JC Lyrics', () => {
   const m = leerManifiesto("version: 0.14.1\nfiles:\n  - url: JC.exe\n    sha512: otra\npath: JC-Lyrics-0.14.1-Windows.exe\nsha512: abc==\nreleaseDate: 'x'\n", 'https://ejemplo.com/a/latest.yml');
-  assert.deepEqual(m, { version: '0.14.1', sha512: 'abc==', url: 'https://ejemplo.com/a/JC-Lyrics-0.14.1-Windows.exe' });
+  assert.deepEqual(m, { version: '0.14.1', archivo: 'JC-Lyrics-0.14.1-Windows.exe', huella: { tipo: 'sha512', forma: 'base64', valor: 'abc==' }, url: 'https://ejemplo.com/a/JC-Lyrics-0.14.1-Windows.exe' });
   assert.throws(() => leerManifiesto('version: 1\npath: ../x.exe\nsha512: a', 'https://ejemplo.com/'));
+});
+
+test('elige la versión publicada más nueva de JC Stream', () => {
+  const { fuente } = catalogo.find(a => a.id === 'stream');
+  const publicacion = (tag_name, name, extra) => ({ tag_name, draft: false, prerelease: false, assets: [{ name, digest: `sha256:${'a'.repeat(64)}`, browser_download_url: `https://ejemplo.com/${name}` }], ...extra });
+  const lista = [
+    publicacion('jc-hub-v0.9.0', 'JC-Hub-0.9.0-Windows.exe'),
+    publicacion('jc-stream-v0.2.0', 'jc-stream-0.2.0-windows-x64.zip'),
+    publicacion('jc-stream-v0.10.0', 'jc-stream-0.10.0-windows-x64.zip'),
+    publicacion('jc-stream-v0.11.0', 'jc-stream-0.11.0-windows-x64.zip', { prerelease: true }),
+    publicacion('v0.1.0-prueba', 'jc-stream-33.0.3-windows-x64.zip'),
+  ];
+  assert.equal(leerPublicaciones(lista, fuente).version, '0.10.0');
+  assert.equal(leerPublicaciones(lista.slice(3), fuente), null);
 });
 
 test('rechaza una descarga dañada', async t => {
@@ -40,9 +54,9 @@ test('rechaza una descarga dañada', async t => {
   const apps = new Apps({ catalogo, carpeta: '', temporal: '' });
   const url = `http://127.0.0.1:${servidor.address().port}/`;
   const archivo = path.join(carpetaTemporal(t), 'x');
-  await apps.descargar(url, archivo, crypto.createHash('sha512').update('hola').digest('base64'), () => {});
+  await apps.descargar(url, archivo, { tipo: 'sha512', forma: 'base64', valor: crypto.createHash('sha512').update('hola').digest('base64') }, () => {});
   assert.equal(fs.readFileSync(archivo, 'utf8'), 'hola');
-  await assert.rejects(apps.descargar(url, archivo, 'otra', () => {}), /dañada/);
+  await assert.rejects(apps.descargar(url, archivo, { tipo: 'sha256', forma: 'hex', valor: 'otra' }, () => {}), /dañada/);
 });
 
 test('instala JC Stream desde su zip, desde el de GitHub, y conserva el anterior si el archivo no sirve', async t => {

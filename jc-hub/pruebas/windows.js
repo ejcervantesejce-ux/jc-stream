@@ -2,6 +2,8 @@
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
+const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { Apps } = require('../src/apps');
 const catalogo = require('../src/catalogo');
@@ -41,14 +43,23 @@ async function main() {
   await foto('2-instalando.png');
   await esperar('JC Lyrics queda instalado', async () => { const a = await estado('lyrics'); return a.instalada && !a.tarea; }, 240);
 
-  // El cuadro para elegir el archivo no se puede manejar desde aquí: se instala con el mismo código
-  const carpeta = path.join(process.env.LOCALAPPDATA, 'Programs');
-  const apps = new Apps({ catalogo, carpeta, temporal: process.env.TEMP });
-  await apps.instalarZip('stream', path.join(process.env.TEMP, 'jc-stream-0.0.1-windows-x64.zip'));
+  // JC Stream, con un servidor que imita las versiones publicadas en GitHub
+  const zip = fs.readFileSync(path.join(process.env.TEMP, 'jc-stream-0.0.1-windows-x64.zip'));
+  const github = http.createServer((pedido, r) => r.end(pedido.url === '/zip' ? zip : JSON.stringify([{
+    tag_name: 'jc-stream-v0.0.1', draft: false, prerelease: false, assets: [{
+      name: 'jc-stream-0.0.1-windows-x64.zip', browser_download_url: `${direccion}/zip`,
+      digest: `sha256:${crypto.createHash('sha256').update(zip).digest('hex')}`,
+    }],
+  }])));
+  await new Promise(r => github.listen(0, '127.0.0.1', r));
+  const direccion = `http://127.0.0.1:${github.address().port}`;
+  const deMentira = catalogo.map(a => (a.id === 'stream' ? { ...a, fuente: { ...a.fuente, publicaciones: direccion } } : a));
+  const apps = new Apps({ catalogo: deMentira, carpeta: path.join(process.env.LOCALAPPDATA, 'Programs'), temporal: process.env.TEMP });
+  await apps.instalar('stream', () => {});
   assert.equal(apps.instaladas.get('stream').version, '0.0.1');
   assert.ok(apps.instaladas.get('lyrics').version);
   await apps.abrir('stream');
-  console.log('bien: JC Stream se instala desde el zip y se abre');
+  console.log('bien: JC Stream se descarga, se instala y se abre');
 
   // La primera vez, JC Lyrics pregunta si ya se usaba; con la carpeta de datos creada, no
   fs.mkdirSync(path.join(process.env.APPDATA, 'jc-lyrics', 'datos'), { recursive: true });

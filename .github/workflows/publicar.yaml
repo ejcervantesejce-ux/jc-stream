@@ -1,0 +1,38 @@
+name: Publicar
+run-name: "Publicar ${{ inputs.app }}"
+# Siempre a mano: pone en Releases, para que cualquiera la descargue, la última compilación correcta de main.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Qué publicar
+        type: choice
+        options: [JC Hub, JC Stream]
+permissions:
+  actions: read
+  contents: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      APP: ${{ inputs.app }}
+    steps:
+      - name: Publicar la última compilación
+        run: |
+          if [ "$APP" = "JC Hub" ]; then flujo=jc-hub.yaml artefacto=jc-hub-windows patron='JC-Hub-*.exe' etiqueta=jc-hub-v
+          else flujo=compilar.yaml artefacto=jc-stream-windows-x64 patron='jc-stream-*.zip' etiqueta=jc-stream-v; fi
+
+          # La última ejecución correcta que todavía tiene el programa de Windows
+          for id in $(gh run list --workflow "$flujo" --branch main --status success --limit 10 --json databaseId -q '.[].databaseId'); do
+            gh run download "$id" --name "$artefacto" --dir programa && break
+          done
+          archivo=$(find programa -name "$patron" | head -1)
+          [ -n "$archivo" ] || { echo "::error::No hay una compilación reciente de $APP en main. Lánzala primero."; exit 1; }
+          version=$(basename "$archivo" | grep -oE '[0-9]+(\.[0-9]+)+' | head -1)
+          commit=$(gh api "repos/$GH_REPO/actions/runs/$id" -q .head_sha)
+          gh release create "$etiqueta$version" "$archivo" --target "$commit" --title "$APP $version" \
+            --notes "$APP para Windows. El código de esta versión está en este mismo repositorio, en el commit $commit."

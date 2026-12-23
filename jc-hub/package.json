@@ -1,6 +1,6 @@
 {
   "name": "jc-hub",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JC Hub: instala y abre las apps JC y las conecta entre computadoras.",
   "main": "src/main.js",
   "scripts": {
@@ -23,9 +23,20 @@
       "output": "instaladores",
       "buildResources": "recursos"
     },
-    "files": ["src/**/*", "ui/**/*", "recursos/icono.*"],
+    "files": [
+      "src/**/*",
+      "ui/**/*",
+      "recursos/icono.*"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "recursos/icono.ico",
       "artifactName": "JC-Hub-${version}-Windows.${ext}"
     },

@@ -11,6 +11,7 @@ const { Puente } = require('./puente');
 const { AQUI, PUERTO_LYRICS, versionLyrics } = require('./protocolo');
 
 const REVISAR_APPS_CADA = 4000;
+const REVISAR_VERSIONES_CADA = 6 * 3600 * 1000;
 const ICONO = path.join(__dirname, '..', 'recursos', 'icono.png');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
@@ -44,7 +45,7 @@ function estado() {
     windows: process.platform === 'win32',
     apps: catalogo.map(a => ({
       id: a.id, nombre: a.nombre, descripcion: a.descripcion, icono: a.icono,
-      desdeArchivo: !a.fuente.manifiesto,
+      desdeArchivo: !!a.fuente.zip && !apps.disponibles.has(a.id),
       instalada: apps.instaladas.has(a.id),
       version: (apps.instaladas.get(a.id) || {}).version || '',
       nueva: apps.hayNueva(a.id) ? apps.disponibles.get(a.id) : null,
@@ -195,6 +196,7 @@ app.whenReady().then(async () => {
   try { await apps.detectar(); } catch (e) { console.error('No se pudo revisar qué apps están instaladas:', e); }
   preparando = false;
   avisar();
-  await apps.revisarVersiones();
-  avisar();
+  const revisarVersiones = () => apps.revisarVersiones().then(avisar);
+  revisarVersiones();
+  setInterval(revisarVersiones, REVISAR_VERSIONES_CADA);
 });

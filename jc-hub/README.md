@@ -28,7 +28,12 @@ npm test
 npm run instalador   # Windows; queda en instaladores/
 ```
 
-Las apps están en `src/catalogo.js`. JC Lyrics se descarga de sus versiones públicas. JC Stream todavía no tiene descarga pública:
-se instala eligiendo su `.zip`. Cuando la tenga, basta con cambiar su `fuente` en el catálogo.
+Las apps están en `src/catalogo.js`. JC Lyrics y JC Stream se descargan de sus versiones públicas en GitHub. Mientras no haya
+ninguna de JC Stream, se instala eligiendo su `.zip`.
+
+## Publicar una versión
+
+En GitHub: **Actions → Publicar → Run workflow**, y elegir la app. Publica en *Releases* la última compilación correcta de `main`.
+Es siempre a mano: nada se publica solo.
 
 El ícono está en `recursos/` (`icono.ico` y `icono.png`) y el logo de la ventana en `ui/logo.svg`.

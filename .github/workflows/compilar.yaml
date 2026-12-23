@@ -104,13 +104,17 @@ jobs:
       - name: Comprobar que arranca
         working-directory: build_macos
         run: |
+          # Da por vista la ventana de permisos, que esperaría a que alguien la cierre.
+          ajustes="$HOME/Library/Application Support/jc-stream"
+          mkdir -p "$ajustes"
+          printf '[General]\nMacOSPermissionsDialogLastShown=1\n' > "$ajustes/global.ini"
           "dmg/JC Stream.app/Contents/MacOS/JCStream" --multi > salida.txt 2>&1 &
           app=$!
           sleep 45
           screencapture -x captura-mac.png || true
-          cat salida.txt "$HOME/Library/Application Support/jc-stream/logs/"*.txt || true
-          # Al abrirse por primera vez espera a que se concedan los permisos de macOS.
+          cat salida.txt
           kill -0 $app
+          grep -q "Startup complete" salida.txt
           kill $app
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

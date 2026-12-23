@@ -1,0 +1,113 @@
+name: Simulación
+# Un culto de prueba con todo el ecosistema. Explicación en test/simulacion/README.md
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-u3vxqp]
+    paths: ['test/simulacion/**', '!test/simulacion/resultados/**', '.github/workflows/simulacion.yaml']
+permissions:
+  contents: write # guarda las capturas en esta rama; J lo aprobó
+  actions: read
+concurrency:
+  group: simulacion
+  cancel-in-progress: true
+jobs:
+  culto:
+    name: Culto de prueba
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      SALIDA: ${{ github.workspace }}\resultados-simulacion
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          sparse-checkout: |
+            jc-hub
+            test/simulacion
+      - name: Traer los programas
+        run: |
+          Get-Content test/simulacion/versiones.env | Add-Content $env:GITHUB_ENV
+          Get-Content test/simulacion/versiones.env | ForEach-Object { $k, $v = $_ -split '='; Set-Item "env:$k" $v }
+          Remove-Item -Recurse -Force $env:SALIDA -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory $env:SALIDA | Out-Null
+          gh run download $env:HUB_RUN -n jc-hub-windows -D C:\sim\hub
+          if ($LASTEXITCODE) { throw 'No se pudo bajar JC Hub' }
+          gh run download $env:STREAM_RUN -n jc-stream-windows-x64 -D C:\sim\stream
+          if ($LASTEXITCODE) { throw 'No se pudo bajar JC Stream' }
+          $zip = (Get-ChildItem C:\sim\stream -Recurse -Filter jc-stream-*.zip)[0].FullName
+          "JC_STREAM_ZIP=$zip" >> $env:GITHUB_ENV
+          Get-ChildItem C:\sim -Recurse -File | Select-Object FullName, Length
+          pip install --disable-pip-version-check -q pywinauto websocket-client pyvirtualcam numpy pillow imageio-ffmpeg mss
+          if ($LASTEXITCODE) { throw 'Falló pip' }
+      - name: Encender la computadora de las letras (Linux en WSL)
+        run: |
+          # Sin esto, WSL ocupa el localhost:4000 de Windows, que es donde JC Hub abre su puente
+          Set-Content "$env:USERPROFILE\.wslconfig" "[wsl2]`nlocalhostForwarding=false"
+          wsl --shutdown
+          wsl --install -d Ubuntu-24.04 --no-launch
+          wsl -l -v
+          $repo = (wsl -d Ubuntu-24.04 -u root -- wslpath -a ($env:GITHUB_WORKSPACE -replace '\\', '/')).Trim()
+          "GUION_A=/root/computadora-a.sh" >> $env:GITHUB_ENV
+          wsl -d Ubuntu-24.04 -u root -- bash -c "tr -d '\r' < '$repo/test/simulacion/computadora-a.sh' > /root/computadora-a.sh"
+          wsl -d Ubuntu-24.04 -u root -- bash /root/computadora-a.sh instalar $repo
+          if ($LASTEXITCODE) { throw 'No se pudo preparar la computadora A' }
+          # WSL se apaga si no queda nada abierto desde Windows
+          Start-Process wsl -ArgumentList '-d Ubuntu-24.04 -u root -- sleep 3000' -WindowStyle Hidden
+          $ip = (wsl -d Ubuntu-24.04 -u root -- bash /root/computadora-a.sh encender | Select-Object -Last 1).Trim()
+          if ($LASTEXITCODE) { wsl -d Ubuntu-24.04 -u root -- bash -c 'tail -n 40 /srv/*.txt'; throw 'La computadora A no encendió' }
+          "IP_A=$ip" >> $env:GITHUB_ENV
+          Write-Host "Computadora A en $ip"
+          curl.exe -sS --fail --max-time 10 "http://${ip}:4000/api/ping"; if ($LASTEXITCODE) { throw 'Windows no llega a la computadora A' }
+      - name: Conectar la cámara 2K de prueba
+        run: |
+          curl.exe -sSL --fail -o C:\sim\obs.zip https://github.com/obsproject/obs-studio/releases/download/32.0.2/OBS-Studio-32.0.2-Windows-x64.zip
+          7z x C:\sim\obs.zip -oC:\sim\obs data\obs-plugins\win-dshow | Out-Null
+          $dll = (Get-ChildItem C:\sim\obs -Recurse -Filter obs-virtualcam-module64.dll)[0].FullName
+          Start-Process regsvr32 -ArgumentList "/s `"$dll`"" -Wait
+          Start-Process python -ArgumentList "$env:GITHUB_WORKSPACE\test\simulacion\camara.py" -WorkingDirectory C:\sim -WindowStyle Hidden `
+            -RedirectStandardOutput C:\sim\camara.txt -RedirectStandardError C:\sim\camara-error.txt
+          for ($i = 0; $i -lt 90 -and !(Select-String lista C:\sim\camara.txt -Quiet); $i++) { Start-Sleep 1 }
+          Get-Content C:\sim\camara.txt, C:\sim\camara-error.txt
+          if (!(Select-String lista C:\sim\camara.txt -Quiet)) { throw 'La cámara no arrancó' }
+          $ff = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          & $ff -hide_banner -list_devices true -f dshow -i x 2>&1 | Out-String
+          & $ff -hide_banner -list_options true -f dshow -i "video=OBS Virtual Camera" 2>&1 | Select-Object -First 12 | Out-String
+          exit 0
+      - name: El culto
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Process (Get-ChildItem C:\sim\hub -Recurse -Filter JC-Hub-*.exe)[0].FullName -ArgumentList '/S' -Wait
+          Start-Process "$env:LOCALAPPDATA\Programs\jc-hub\JC Hub.exe" -ArgumentList '--remote-debugging-port=9222'
+          python test/simulacion/culto.py
+      - name: Revisar lo que recibieron las plataformas
+        if: always()
+        run: |
+          Get-Content C:\sim\camara.txt, C:\sim\camara-error.txt -ErrorAction SilentlyContinue
+          Copy-Item "$env:APPDATA\jc-stream\logs\*.txt" $env:SALIDA -ErrorAction SilentlyContinue
+          wsl -d Ubuntu-24.04 -u root -- bash -c 'mkdir -p /mnt/c/sim/grabado; sleep 12; cp -r /srv/grabado/. /mnt/c/sim/grabado/; tail -n 15 /srv/*.txt'
+          python test/simulacion/informe.py $env:SALIDA C:\sim\grabado
+          Copy-Item -Recurse C:\sim\grabado grabado
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: simulacion
+          path: |
+            resultados-simulacion
+            grabado
+          retention-days: 14
+      - name: Guardar las capturas en la rama
+        if: always()
+        run: |
+          Remove-Item -Recurse -Force test\simulacion\resultados -ErrorAction SilentlyContinue
+          Copy-Item -Recurse $env:SALIDA test\simulacion\resultados
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f test/simulacion/resultados
+          git commit -q -m "Resultados de la simulación"
+          git pull -q --rebase origin $env:GITHUB_REF_NAME
+          git push -q origin "HEAD:$env:GITHUB_REF_NAME"

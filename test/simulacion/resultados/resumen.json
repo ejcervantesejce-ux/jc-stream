@@ -1,0 +1,86 @@
+{
+ "facebook": [
+  {
+   "archivo": "C:\\sim\\grabado\\facebook\\1798051366-921877.mkv",
+   "inicio": 1798051366.921877,
+   "segundos": 144.923,
+   "cuadros": 4346,
+   "cuadros_por_segundo": 29.99,
+   "video": null,
+   "audio": [
+    "aac",
+    "44100"
+   ],
+   "huecos": []
+  },
+  {
+   "archivo": "C:\\sim\\grabado\\facebook\\1798051525-601012.mkv",
+   "inicio": 1798051525.601012,
+   "segundos": 26.666,
+   "cuadros": 801,
+   "cuadros_por_segundo": 30.04,
+   "video": null,
+   "audio": [
+    "aac",
+    "44100"
+   ],
+   "huecos": []
+  }
+ ],
+ "instagram": [
+  {
+   "archivo": "C:\\sim\\grabado\\instagram\\1798051366-917877.mkv",
+   "inicio": 1798051366.917877,
+   "segundos": 144.923,
+   "cuadros": 4346,
+   "cuadros_por_segundo": 29.99,
+   "video": null,
+   "audio": [
+    "aac",
+    "44100"
+   ],
+   "huecos": []
+  },
+  {
+   "archivo": "C:\\sim\\grabado\\instagram\\1798051525-307012.mkv",
+   "inicio": 1798051525.307012,
+   "segundos": 26.956,
+   "cuadros": 809,
+   "cuadros_por_segundo": 30.01,
+   "video": null,
+   "audio": [
+    "aac",
+    "44100"
+   ],
+   "huecos": []
+  }
+ ],
+ "tiktok": [
+  {
+   "archivo": "C:\\sim\\grabado\\tiktok\\1798051366-917877.mkv",
+   "inicio": 1798051366.917877,
+   "segundos": 144.923,
+   "cuadros": 4346,
+   "cuadros_por_segundo": 29.99,
+   "video": null,
+   "audio": [
+    "aac",
+    "44100"
+   ],
+   "huecos": []
+  },
+  {
+   "archivo": "C:\\sim\\grabado\\tiktok\\1798051525-351012.mkv",
+   "inicio": 1798051525.351012,
+   "segundos": 26.956,
+   "cuadros": 809,
+   "cuadros_por_segundo": 30.01,
+   "video": null,
+   "audio": [
+    "aac",
+    "44100"
+   ],
+   "huecos": []
+  }
+ ]
+}

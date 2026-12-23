@@ -326,7 +326,7 @@ static void ffmpeg_source_start(struct ffmpeg_source *s)
 	media_playback_play(s->media, s->is_looping, s->reconnecting);
 	if (s->is_local_file && media_playback_has_video(s->media) && (s->is_clear_on_media_end || s->is_looping))
 		obs_source_show_preloaded_video(s->source);
-	else
+	else if (!s->reconnecting || s->is_clear_on_media_end)
 		obs_source_output_video(s->source, NULL);
 	set_media_state(s, OBS_MEDIA_STATE_PLAYING);
 	obs_source_media_started(s->source);

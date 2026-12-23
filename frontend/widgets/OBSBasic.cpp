@@ -41,6 +41,7 @@
 #include <multistream/MultistreamDock.hpp>
 #include <multistream/MultistreamEngine.hpp>
 #include <multistream/VerticalDock.hpp>
+#include <multistream/VerticalTwins.hpp>
 #include <settings/OBSBasicSettings.hpp>
 #include <utility/QuickTransition.hpp>
 #include <utility/SceneRenameDelegate.hpp>
@@ -50,6 +51,7 @@
 #endif
 #include <widgets/AudioMixer.hpp>
 #include <widgets/OBSProjector.hpp>
+#include <worship/WorshipDock.hpp>
 
 #include <OBSStudioAPI.hpp>
 #ifdef BROWSER_AVAILABLE
@@ -262,7 +264,8 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	statsDock->resize(700, 200);
 
 	for (auto [dock, name, title] : {std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
-					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"}}) {
+					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"},
+					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"}}) {
 		*dock = new OBSDock(this);
 		(*dock)->setObjectName(name);
 		(*dock)->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable |
@@ -433,6 +436,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	SETUP_DOCK(statsDock);
 	SETUP_DOCK(verticalDock);
 	SETUP_DOCK(multistreamDock);
+	SETUP_DOCK(worshipDock);
 #undef SETUP_DOCK
 
 	// Register shortcuts for Undo/Redo
@@ -494,8 +498,6 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	UpdatePreviewOverflowSettings();
 }
 
-static const double scaled_vals[] = {1.0, 1.25, (1.0 / 0.75), 1.5, (1.0 / 0.6), 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 0.0};
-
 #ifdef __APPLE__ // macOS
 #define DEFAULT_CONTAINER "hybrid_mov"
 #else // Windows/Linux
@@ -512,23 +514,9 @@ bool OBSBasic::InitBasicConfigDefaults()
 		return false;
 	}
 
-	QScreen *primaryScreen = QGuiApplication::primaryScreen();
-
-	uint32_t cx = primaryScreen->size().width();
-	uint32_t cy = primaryScreen->size().height();
-
-	cx *= devicePixelRatioF();
-	cy *= devicePixelRatioF();
-
-	bool oldResolutionDefaults = config_get_bool(App()->GetUserConfig(), "General", "Pre19Defaults");
-
-	/* use 1920x1080 for new default base res if main monitor is above
-	 * 1920x1080, but don't apply for people from older builds -- only to
-	 * new users */
-	if (!oldResolutionDefaults && (cx * cy) > (1920 * 1080)) {
-		cx = 1920;
-		cy = 1080;
-	}
+	/* The platforms expect 16:9, so the size of the screen does not matter. */
+	const uint32_t cx = 1920;
+	const uint32_t cy = 1080;
 
 	bool changed = false;
 
@@ -726,27 +714,28 @@ bool OBSBasic::InitBasicConfigDefaults()
 	config_set_default_bool(activeConfiguration, "Output", "NewSocketLoopEnable", false);
 	config_set_default_bool(activeConfiguration, "Output", "LowLatencyEnable", false);
 
-	int i = 0;
-	uint32_t scale_cx = cx;
-	uint32_t scale_cy = cy;
+	config_set_default_uint(activeConfiguration, "Video", "OutputCX", cx);
+	config_set_default_uint(activeConfiguration, "Video", "OutputCY", cy);
 
-	/* use a default scaled resolution that has a pixel count no higher
-	 * than 1280x720 */
-	while (((scale_cx * scale_cy) > (1280 * 720)) && scaled_vals[i] > 0.0) {
-		double scale = scaled_vals[i++];
-		scale_cx = uint32_t(double(cx) / scale);
-		scale_cy = uint32_t(double(cy) / scale);
+	/* Up to 0.1.0, new profiles sent 720p. Only once, because it can also be chosen. */
+	if (!config_get_bool(activeConfiguration, "Video", "JCStreamFullHD")) {
+		if (config_get_uint(activeConfiguration, "Video", "BaseCX") == cx &&
+		    config_get_uint(activeConfiguration, "Video", "BaseCY") == cy &&
+		    config_get_uint(activeConfiguration, "Video", "OutputCX") == 1280 &&
+		    config_get_uint(activeConfiguration, "Video", "OutputCY") == 720) {
+			config_set_uint(activeConfiguration, "Video", "OutputCX", cx);
+			config_set_uint(activeConfiguration, "Video", "OutputCY", cy);
+		}
+		config_set_bool(activeConfiguration, "Video", "JCStreamFullHD", true);
+		config_save_safe(activeConfiguration, "tmp", nullptr);
 	}
-
-	config_set_default_uint(activeConfiguration, "Video", "OutputCX", scale_cx);
-	config_set_default_uint(activeConfiguration, "Video", "OutputCY", scale_cy);
 
 	/* don't allow OutputCX/OutputCY to be susceptible to defaults
 	 * changing */
 	if (!config_has_user_value(activeConfiguration, "Video", "OutputCX") ||
 	    !config_has_user_value(activeConfiguration, "Video", "OutputCY")) {
-		config_set_uint(activeConfiguration, "Video", "OutputCX", scale_cx);
-		config_set_uint(activeConfiguration, "Video", "OutputCY", scale_cy);
+		config_set_uint(activeConfiguration, "Video", "OutputCX", cx);
+		config_set_uint(activeConfiguration, "Video", "OutputCY", cy);
 		config_save_safe(activeConfiguration, "tmp", nullptr);
 	}
 
@@ -968,6 +957,7 @@ void OBSBasic::OBSInit()
 	CreateHotkeys();
 
 	InitPrimitives();
+	JCStream::VerticalTwins::RegisterTypes();
 
 	sceneDuplicationMode = config_get_bool(App()->GetUserConfig(), "BasicWindow", "SceneDuplicationMode");
 	swapScenesMode = config_get_bool(App()->GetUserConfig(), "BasicWindow", "SwapScenesMode");
@@ -1142,6 +1132,12 @@ void OBSBasic::OBSInit()
 		if (!restoreState(dockState)) {
 			on_resetDocks_triggered(true);
 		}
+	}
+
+	/* The layout saved by 0.1.0 does not have this dock, which would leave it hidden. */
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded")) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded", true);
+		worshipDock->setVisible(true);
 	}
 
 	bool pre23Defaults = config_get_bool(App()->GetUserConfig(), "General", "Pre23Defaults");
@@ -1599,15 +1595,17 @@ void OBSBasic::CreateMultistream()
 	multistream = std::make_unique<JCStream::MultistreamEngine>();
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
+	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
 }
 
 void OBSBasic::ResetMultistreamDocks()
 {
-	for (QDockWidget *dock : {verticalDock.data(), multistreamDock.data()}) {
+	for (QDockWidget *dock : {verticalDock.data(), multistreamDock.data(), worshipDock.data()}) {
 		dock->setFloating(false);
 		addDockWidget(Qt::RightDockWidgetArea, dock);
 		dock->setVisible(true);
 	}
+	splitDockWidget(worshipDock, verticalDock, Qt::Horizontal);
 	splitDockWidget(verticalDock, multistreamDock, Qt::Vertical);
 }
 
@@ -1616,6 +1614,7 @@ void OBSBasic::DestroyMultistream()
 	/* The widgets use the engine, so they go first. */
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
+	delete worshipDock->widget();
 	multistream.reset();
 }
 

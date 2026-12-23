@@ -14,7 +14,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 
 ## Compilar
 
-En GitHub: **Actions → Compilar → Run workflow**. Al terminar, el programa queda en *Artifacts*.
+En GitHub: **Actions → Compilar → Run workflow**. Al terminar, los programas quedan en *Releases*.
 Los pasos locales son los mismos que los de OBS; su documentación original está en
 [README.obs.rst](README.obs.rst).
 

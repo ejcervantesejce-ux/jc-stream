@@ -31,11 +31,42 @@ jobs:
       - name: Empaquetar
         shell: pwsh
         working-directory: build_x64
-        run: cpack -C Release
+        run: |
+          cpack -C Release
+          if ($LASTEXITCODE) { throw "cpack falló" }
+          $zip = (Get-Item jc-stream-*.zip)[0].FullName
+
+          # Bibliotecas de Visual C++, para no tener que instalarlas aparte.
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-Item "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" | Sort-Object FullName | Select-Object -Last 1
+          if (!$crt) { throw "No se encontraron las bibliotecas de Visual C++" }
+          New-Item -ItemType Directory crt\bin\64bit | Out-Null
+          Copy-Item "$crt\*.dll" crt\bin\64bit
+          Push-Location crt; 7z a $zip bin; Pop-Location
+
+          Expand-Archive $zip prueba
+          if (!(Test-Path prueba\bin\64bit\JCStream.exe)) { throw "Falta JCStream.exe en el zip" }
+      - name: Comprobar que arranca
+        shell: pwsh
+        working-directory: build_x64/prueba/bin/64bit
+        run: |
+          $app = Start-Process .\JCStream.exe -ArgumentList '--multi' -PassThru
+          Start-Sleep 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [Windows.Forms.SystemInformation]::VirtualScreen
+          $captura = New-Object Drawing.Bitmap $area.Width, $area.Height
+          [Drawing.Graphics]::FromImage($captura).CopyFromScreen(0, 0, 0, 0, $captura.Size)
+          $captura.Save("$env:GITHUB_WORKSPACE\build_x64\captura-windows.png")
+          Get-Content "$env:APPDATA\jc-stream\logs\*.txt"
+          if ($app.HasExited) { throw "La app se cerró sola con código $($app.ExitCode)" }
+          if (!(Select-String 'Startup complete' "$env:APPDATA\jc-stream\logs\*.txt")) { throw "La app no terminó de arrancar" }
+          Stop-Process $app
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: jc-stream-windows-x64
-          path: build_x64/jc-stream-*.zip
+          path: |
+            build_x64/jc-stream-*.zip
+            build_x64/captura-windows.png
           if-no-files-found: error
           retention-days: 14
 
@@ -70,9 +101,45 @@ jobs:
           ditto JCStream.app "dmg/JC Stream.app"
           ln -s /Applications dmg/Applications
           hdiutil create -volname "JC Stream" -srcfolder dmg -format ULFO jc-stream-macos-arm64.dmg
+      - name: Comprobar que arranca
+        working-directory: build_macos
+        run: |
+          "dmg/JC Stream.app/Contents/MacOS/JCStream" --multi > salida.txt 2>&1 &
+          app=$!
+          sleep 45
+          screencapture -x captura-mac.png || true
+          cat salida.txt "$HOME/Library/Application Support/jc-stream/logs/"*.txt || true
+          # Al abrirse por primera vez espera a que se concedan los permisos de macOS.
+          kill -0 $app
+          kill $app
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: jc-stream-macos-arm64
-          path: build_macos/jc-stream-macos-arm64.dmg
+          path: |
+            build_macos/jc-stream-macos-arm64.dmg
+            build_macos/captura-mac.png
           if-no-files-found: error
           retention-days: 14
+
+  publicar:
+    name: Publicar versión de prueba
+    needs: [windows, mac]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Subir los programas a Releases
+        run: |
+          version=$(sed -n 's/^set(JC_STREAM_VERSION "\(.*\)").*/\1/p' cmake/common/bootstrap.cmake)
+          etiqueta="v$version-prueba"
+          gh run download ${{ github.run_id }} --dir archivos
+          gh release view "$etiqueta" > /dev/null 2>&1 ||
+            gh release create "$etiqueta" --prerelease --target "$GITHUB_SHA" --title "JC Stream $version (prueba)" \
+              --notes "Versión de prueba sin firmar. Windows y Mac muestran un aviso al abrirla por primera vez."
+          find archivos -type f -exec gh release upload "$etiqueta" --clobber {} +

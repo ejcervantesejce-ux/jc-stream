@@ -23,22 +23,33 @@ function dibujarApp(a, e) {
   let detalle = a.version ? `Versión ${a.version}` : 'Instalada';
   if (e.preparando) detalle = 'Revisando…';
   else if (a.tarea) detalle = a.tarea.progreso === null ? 'Instalando…' : `Descargando… ${Math.round(a.tarea.progreso * 100)} %`;
-  else if (a.abierta) detalle = 'Abierta';
-  else if (!e.windows) detalle = 'Por ahora, solo en Windows';
-  else if (!a.instalada) detalle = 'Sin instalar';
+  else if (a.abierta) {
+    detalle = ['Abierta', a.version && `versión ${a.version}`, a.nueva && `ciérrala para actualizar a la ${a.nueva}`].filter(Boolean).join(' · ');
+  } else if (!e.windows) detalle = 'Por ahora, solo en Windows';
+  else if (!a.instalada) detalle = a.sinPublicar ? 'Su descarga todavía no está publicada' : a.disponible ? `Sin instalar · versión ${a.disponible}` : 'Sin instalar';
+  else if (a.nueva) detalle += ` · hay una nueva: ${a.nueva}`;
+  else if (a.version && a.version === a.disponible) detalle += ' · al día';
 
   const pie = crear('div', { className: 'pie' }, crear('span', { className: `detalle${a.abierta && !a.tarea ? ' vivo' : ''}`, textContent: detalle }));
   if (!e.preparando && !a.tarea && e.windows) {
-    if (a.instalada && a.desdeArchivo) pie.append(boton('Actualizar desde archivo…', instalar, a.id));
-    if (a.nueva) pie.append(boton(`Actualizar a ${a.nueva}`, instalar, a.id));
+    if (a.instalada && a.desdeArchivo && !a.abierta) pie.append(boton('Actualizar desde archivo…', instalar, a.id));
+    if (a.nueva && !a.abierta) pie.append(boton('Actualizar', instalar, a.id));
     if (a.instalada) pie.append(boton('Abrir', 'abrir', a.id, true));
-    else pie.append(boton(a.desdeArchivo ? 'Instalar desde archivo…' : 'Instalar', instalar, a.id, true));
+    else if (a.desdeArchivo || !a.sinPublicar) pie.append(boton(a.desdeArchivo ? 'Instalar desde archivo…' : 'Instalar', instalar, a.id, true));
   }
 
   const barra = a.tarea && crear('progress', { max: 1 });
   if (barra && a.tarea.progreso !== null) barra.value = a.tarea.progreso;
   return crear('article', { className: 'app' },
-    crear('img', { src: a.icono, alt: '' }), crear('h3', { textContent: a.nombre }), crear('p', { textContent: a.descripcion }), pie, barra);
+    a.icono ? crear('img', { src: a.icono, alt: '' }) : crear('div', { className: 'sin-icono', textContent: a.nombre.replace(/^JC /, '')[0] }),
+    crear('h3', { textContent: a.nombre }), crear('p', { textContent: a.descripcion }), pie, barra);
+}
+
+function textoRevision({ revisado, apps, hub }) {
+  if (!revisado) return '';
+  if (revisado.fallaron.length) return `No pude revisar ${revisado.fallaron.join(', ')}. Comprueba el internet e inténtalo otra vez.`;
+  const hora = new Date(revisado.hora).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' });
+  return `${hub.nueva || apps.some(a => a.nueva) ? 'Hay versiones nuevas.' : 'No hay versiones nuevas.'} Revisado a las ${hora}.`;
 }
 
 // ------------------------------------------------ conexión
@@ -80,6 +91,10 @@ function dibujar(e) {
   if (enfocado !== 'nombre') $('nombre').value = e.nombre;
   $('apps').replaceChildren(...e.apps.map(a => dibujarApp(a, e)));
 
+  $('buscar-versiones').disabled = e.revisando;
+  $('buscar-versiones').textContent = e.revisando ? 'Buscando…' : 'Buscar actualizaciones';
+  $('revision').textContent = textoRevision(e);
+
   const conexion = textoConexion(e);
   $('conexion').className = conexion ? conexion[0] : '';
   $('conexion').replaceChildren(...(conexion ? [crear('strong', { textContent: conexion[1] }), conexion[2]] : []));
@@ -107,6 +122,7 @@ function dibujar(e) {
 }
 
 $('buscar').onclick = () => pedir('buscar');
+$('buscar-versiones').onclick = () => pedir('buscarVersiones');
 $('ayuda').onclick = () => $('dialogo-ayuda').showModal();
 $('nombre').onchange = () => { pedir('nombre', $('nombre').value); $('nombre').blur(); };
 $('nombre').onkeydown = ev => { if (ev.key === 'Enter') $('nombre').blur(); };

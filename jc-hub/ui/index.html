@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <title>JC Hub</title>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -17,8 +17,12 @@
   <p id="error" role="alert" hidden></p>
   <div id="hub-nuevo" role="status" hidden></div>
   <section aria-labelledby="t-apps">
-    <h2 id="t-apps">Apps</h2>
+    <div class="titulo">
+      <h2 id="t-apps">Apps</h2>
+      <button id="buscar-versiones">Buscar actualizaciones</button>
+    </div>
     <div id="apps"></div>
+    <p id="revision" class="suave" role="status"></p>
   </section>
   <section aria-labelledby="t-red">
     <div class="titulo">

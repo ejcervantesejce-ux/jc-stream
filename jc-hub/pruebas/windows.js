@@ -43,6 +43,12 @@ async function main() {
   await foto('2-instalando.png');
   await esperar('JC Lyrics queda instalado', async () => { const a = await estado('lyrics'); return a.instalada && !a.tarea; }, 240);
 
+  await evaluar("document.getElementById('buscar-versiones').click()");
+  await esperar('busca versiones nuevas y JC Lyrics queda al día', async () => {
+    const e = await estado(); const a = e.apps.find(x => x.id === 'lyrics');
+    return e.revisado && !e.revisando && !e.revisado.fallaron.includes('JC Lyrics') && a.version && a.version === a.disponible;
+  }, 60);
+
   // JC Stream, con un servidor que imita las versiones publicadas en GitHub
   const zip = fs.readFileSync(path.join(process.env.TEMP, 'jc-stream-0.0.1-windows-x64.zip'));
   const github = http.createServer((pedido, r) => r.end(pedido.url === '/zip' ? zip : JSON.stringify([{

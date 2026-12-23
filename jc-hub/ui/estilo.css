@@ -27,11 +27,12 @@ h2 { font-size: 16px; margin: 0 0 12px; }
 #apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .app, .pc { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 18px; }
 .app { display: grid; grid-template-columns: 64px 1fr; gap: 4px 16px; align-content: start; }
-.app img { width: 64px; height: 64px; border-radius: 14px; grid-row: span 2; }
+.app img, .sin-icono { width: 64px; height: 64px; border-radius: 14px; grid-row: span 2; }
+.sin-icono { display: grid; place-items: center; background: var(--panel2); font-size: 28px; font-weight: 700; }
 h3 { margin: 0; font-size: 17px; }
 .app p { margin: 0; color: var(--suave); }
-.pie { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
-.pie .detalle { margin-right: auto; color: var(--suave); font-size: 13px; }
+.pie { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; justify-content: flex-end; }
+.pie .detalle { flex-basis: 100%; color: var(--suave); font-size: 13px; }
 .detalle.vivo { color: var(--verde); }
 progress { grid-column: 1 / -1; width: 100%; height: 6px; margin-top: 12px; accent-color: var(--oro); }
 #computadoras { display: grid; gap: 10px; }
@@ -39,6 +40,7 @@ progress { grid-column: 1 / -1; width: 100%; height: 6px; margin-top: 12px; acce
 .pc div { margin-right: auto; }
 .pc.elegida { border-color: var(--oro); }
 .suave, .pc p { color: var(--suave); margin: 2px 0 0; font-size: 14px; }
+#revision { margin-top: 12px; }
 #conexion { border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; border: 1px solid var(--borde); background: var(--panel2); }
 #conexion:empty { display: none; }
 #conexion.bien { border-color: var(--verde); }

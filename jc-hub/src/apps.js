@@ -49,6 +49,7 @@ class Apps {
     Object.assign(this, { catalogo, carpeta, temporal });
     this.instaladas = new Map();   // id → { version, programa }
     this.disponibles = new Map();  // id → versión publicada
+    this.sinPublicar = new Set();  // ids de las que todavía no tienen ninguna versión para descargar
   }
 
   app(id) {
@@ -104,13 +105,17 @@ class Apps {
     return manifiesto ? leerManifiesto(await r.text(), manifiesto) : leerPublicaciones(await r.json(), app.fuente);
   }
 
+  /** Busca la última versión de cada app. Devuelve los nombres de las que no se pudieron revisar; esas conservan lo que había. */
   async revisarVersiones() {
+    const fallaron = [];
     await Promise.all(this.catalogo.map(async app => {
       try {
         const publicada = await this.publicada(app);
-        if (publicada) this.disponibles.set(app.id, publicada.version);
-      } catch { /* sin internet: se queda lo que había */ }
+        if (publicada) { this.disponibles.set(app.id, publicada.version); this.sinPublicar.delete(app.id); }
+        else { this.disponibles.delete(app.id); this.sinPublicar.add(app.id); }
+      } catch { fallaron.push(app.nombre); }
     }));
+    return fallaron;
   }
 
   hayNueva(id) {

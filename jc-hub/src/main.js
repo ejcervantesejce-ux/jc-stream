@@ -4,25 +4,27 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { catalogo, hub } = require('./catalogo');
+const { Catalogo, hub } = require('./catalogo');
 const { Apps, compararVersiones } = require('./apps');
 const { Red } = require('./red');
 const { Puente } = require('./puente');
 const { AQUI, PUERTO_LYRICS, versionLyrics } = require('./protocolo');
 
 const REVISAR_APPS_CADA = 4000;
-const REVISAR_VERSIONES_CADA = 6 * 3600 * 1000;
+const REVISAR_VERSIONES_CADA = 3600 * 1000;
 const ENLACES = ['https://github.com/ejcervantesejce-ux/', 'https://obsproject.com/'];
 const ICONO = path.join(__dirname, '..', 'recursos', 'icono.png');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 
 let ventana = null, bandeja = null, saliendo = false;
-let apps, red, puente, ajustes;
+let apps, catalogo, red, puente, ajustes;
 let abiertas = new Set();
 let lyricsAqui = null;          // versión de JC Lyrics abierta en esta computadora
 let preparando = true;
 let hubNuevo = null;            // versión publicada de JC Hub, si es más nueva que esta
+let revision = null;            // la búsqueda de versiones en marcha
+let revisado = null;            // { hora, fallaron } de la última búsqueda
 const tareas = new Map();       // id de app → { progreso } mientras se instala
 
 // ------------------------------------------------ ajustes
@@ -45,15 +47,19 @@ function estado() {
     preparando,
     nombre: ajustes.nombre,
     windows: process.platform === 'win32',
-    apps: catalogo.map(a => ({
-      id: a.id, nombre: a.nombre, descripcion: a.descripcion, icono: a.icono,
+    apps: apps.catalogo.map(a => ({
+      id: a.id, nombre: a.nombre, descripcion: a.descripcion, icono: a.imagen,
       desdeArchivo: !!a.fuente.dentro && !apps.disponibles.has(a.id),
       instalada: apps.instaladas.has(a.id),
       version: (apps.instaladas.get(a.id) || {}).version || '',
       nueva: apps.hayNueva(a.id) ? apps.disponibles.get(a.id) : null,
+      disponible: apps.disponibles.get(a.id) || null,
+      sinPublicar: apps.sinPublicar.has(a.id),
       abierta: abiertas.has(a.id) || (a.id === 'lyrics' && !!lyricsAqui),
       tarea: tareas.get(a.id) || null,
     })),
+    revisando: !!revision,
+    revisado,
     lyricsAqui,
     puente: { estado: puente.estado, destino: puente.destino },
     computadoras: red.computadoras(),
@@ -76,6 +82,33 @@ async function revisarApps() {
   try { abiertas = await apps.abiertas(); } catch { /* se intenta en la próxima vuelta */ }
   lyricsAqui = await versionLyrics(AQUI, PUERTO_LYRICS);
   avisar();
+}
+
+// ------------------------------------------------ versiones nuevas
+/** Busca apps nuevas en el catálogo y la última versión de cada una y de JC Hub. Solo avisa: instalar lo decide la persona. */
+function revisarVersiones() {
+  revision ??= (async () => {
+    const fallaron = [];
+    // Con una instalación en marcha no se cambia la lista de apps
+    if (!tareas.size) {
+      try {
+        await catalogo.actualizar();
+        apps.catalogo = catalogo.apps;
+      } catch { fallaron.push('la lista de apps'); }
+      // JC Lyrics también se actualiza por su cuenta: la versión instalada pudo cambiar
+      try { await apps.detectar(); } catch (e) { console.error('No se pudo revisar qué apps están instaladas:', e); }
+      preparando = false;
+      avisar();
+    }
+    fallaron.push(...await apps.revisarVersiones());
+    try {
+      const publicada = await apps.publicada(hub);
+      hubNuevo = publicada && compararVersiones(publicada.version, app.getVersion()) > 0 ? publicada.version : null;
+    } catch { fallaron.push(hub.nombre); }
+    revisado = { hora: Date.now(), fallaron };
+  })().finally(() => { revision = null; avisar(); });
+  avisar();
+  return revision;
 }
 
 // ------------------------------------------------ conexión con JC Lyrics
@@ -107,6 +140,7 @@ const acciones = {
   },
   estado: () => estado(),
   buscar: () => { red.buscar(); },
+  buscarVersiones: () => revisarVersiones(),
   conectar,
   desconectar,
   nombre(nombre) {
@@ -186,7 +220,8 @@ app.on('window-all-closed', () => {});
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   leerAjustes();
-  apps = new Apps({ catalogo, carpeta: path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Programs'), temporal: app.getPath('temp') });
+  catalogo = new Catalogo({ carpeta: path.join(app.getPath('userData'), 'catalogo') });
+  apps = new Apps({ catalogo: catalogo.apps, carpeta: path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Programs'), temporal: app.getPath('temp') });
   red = new Red({
     id: ajustes.id,
     ficha: () => ({ nombre: ajustes.nombre, lyrics: lyricsAqui, stream: abiertas.has('stream'), usaLyricsDe: puente.destino ? puente.destino.clave : null }),
@@ -206,14 +241,6 @@ app.whenReady().then(async () => {
   try { await apps.detectar(); } catch (e) { console.error('No se pudo revisar qué apps están instaladas:', e); }
   preparando = false;
   avisar();
-  const revisarVersiones = async () => {
-    await apps.revisarVersiones();
-    try {
-      const publicada = await apps.publicada(hub);
-      hubNuevo = publicada && compararVersiones(publicada.version, app.getVersion()) > 0 ? publicada.version : null;
-    } catch { /* sin internet: se intenta en la próxima vuelta */ }
-    avisar();
-  };
   revisarVersiones();
   setInterval(revisarVersiones, REVISAR_VERSIONES_CADA);
 });

@@ -60,7 +60,10 @@ StatusText Describe(const Status &status, const Destination &destination)
 	case State::Idle:
 		break;
 	}
-	return {QTStr(destination.NeedsNewKey() ? "JCStream.State.NeedsKey" : "JCStream.State.Ready"), nullptr};
+	if (!destination.IsComplete()) {
+		return {QTStr("JCStream.State.NeedsKey"), nullptr};
+	}
+	return {QTStr(destination.NeedsNewKey() ? "JCStream.State.NeedsNewKey" : "JCStream.State.Ready"), nullptr};
 }
 
 QToolButton *AddButton(QWidget *parent, const char *iconClass, const QString &text)

@@ -1,0 +1,41 @@
+{
+  "name": "jc-hub",
+  "version": "0.1.0",
+  "description": "JC Hub: instala y abre las apps JC y las conecta entre computadoras.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test pruebas/*.test.js",
+    "instalador": "electron-builder --win --publish never"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "author": "J.C.",
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "gt.jc.hub",
+    "productName": "JC Hub",
+    "copyright": "J.C.",
+    "directories": {
+      "output": "instaladores",
+      "buildResources": "recursos"
+    },
+    "files": ["src/**/*", "ui/**/*", "recursos/icono.*"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "recursos/icono.ico",
+      "artifactName": "JC-Hub-${version}-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "JC Hub",
+      "language": "3082"
+    }
+  }
+}

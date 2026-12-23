@@ -1,0 +1,104 @@
+/* Dibuja el estado que manda el programa. Los nombres vienen de otras computadoras: siempre como texto, nunca como HTML. */
+const $ = id => document.getElementById(id);
+
+function crear(etiqueta, propiedades = {}, ...hijos) {
+  const nodo = Object.assign(document.createElement(etiqueta), propiedades);
+  nodo.append(...hijos.filter(Boolean));
+  return nodo;
+}
+
+async function pedir(nombre, dato) {
+  $('error').hidden = true;
+  const r = await hub.accion(nombre, dato);
+  if (r.error) { $('error').textContent = r.error; $('error').hidden = false; }
+  return r.ok;
+}
+
+const boton = (texto, accion, dato, principal, clave) =>
+  crear('button', { textContent: texto, className: principal ? 'principal' : '', onclick: () => pedir(accion, dato), id: `${accion}-${clave || dato}` });
+
+// ------------------------------------------------ apps
+function dibujarApp(a, e) {
+  const instalar = a.desdeArchivo ? 'instalarArchivo' : 'instalar';
+  let detalle = a.version ? `Versión ${a.version}` : 'Instalada';
+  if (e.preparando) detalle = 'Revisando…';
+  else if (a.tarea) detalle = a.tarea.progreso === null ? 'Instalando…' : `Descargando… ${Math.round(a.tarea.progreso * 100)} %`;
+  else if (a.abierta) detalle = 'Abierta';
+  else if (!e.windows) detalle = 'Por ahora, solo en Windows';
+  else if (!a.instalada) detalle = 'Sin instalar';
+
+  const pie = crear('div', { className: 'pie' }, crear('span', { className: `detalle${a.abierta && !a.tarea ? ' vivo' : ''}`, textContent: detalle }));
+  if (!e.preparando && !a.tarea && e.windows) {
+    if (a.instalada && a.desdeArchivo) pie.append(boton('Actualizar desde archivo…', instalar, a.id));
+    if (a.nueva) pie.append(boton(`Actualizar a ${a.nueva}`, instalar, a.id));
+    if (a.instalada) pie.append(boton('Abrir', 'abrir', a.id, true));
+    else pie.append(boton(a.desdeArchivo ? 'Instalar desde archivo…' : 'Instalar', instalar, a.id, true));
+  }
+
+  const barra = a.tarea && crear('progress', { max: 1 });
+  if (barra && a.tarea.progreso !== null) barra.value = a.tarea.progreso;
+  return crear('article', { className: 'app' },
+    crear('img', { src: a.icono, alt: '' }), crear('h3', { textContent: a.nombre }), crear('p', { textContent: a.descripcion }), pie, barra);
+}
+
+// ------------------------------------------------ conexión
+function textoConexion(e) {
+  const { estado, destino } = e.puente;
+  if (!destino) {
+    return e.lyricsAqui ? ['bien', 'JC Lyrics está abierto en esta computadora', 'JC Stream lo usa directamente. Las otras computadoras con JC Hub también pueden conectarse a él.'] : null;
+  }
+  const pc = e.computadoras.find(c => c.clave === destino.clave);
+  if (estado === 'conectado') return ['bien', `Conectado a JC Lyrics en ${destino.nombre}`, 'Abre JC Stream: la letra ya le llega. Deja JC Hub abierto durante el culto.'];
+  if (estado === 'ocupado') return ['mal', 'JC Lyrics también está abierto en esta computadora', `Ciérralo para poder usar el de ${destino.nombre}.`];
+  if (pc && pc.conHub && !pc.lyricsAbierto) return ['mal', `JC Lyrics está cerrado en ${destino.nombre}`, 'Ábrelo allá y se conecta solo.'];
+  return ['mal', `Buscando a ${destino.nombre}…`, 'Se conecta solo en cuanto conteste. Revisa que las dos computadoras estén en la misma red, por Wi-Fi o por cable.'];
+}
+
+function dibujarPc(pc, e) {
+  const elegida = !!e.puente.destino && e.puente.destino.clave === pc.clave;
+  const partes = [];
+  if (pc.lyrics) partes.push('JC Lyrics abierto');
+  else if (pc.lyricsAbierto) partes.push('JC Lyrics abierto, pero el firewall de esa computadora no deja llegar a él');
+  if (pc.stream) partes.push('JC Stream abierto');
+  if (pc.usaLyricsDe === e.miId) partes.push('usa el JC Lyrics de esta computadora');
+  if (!partes.length) partes.push('Sin apps abiertas');
+  let accion = null;
+  if (elegida) accion = boton('Desconectar', 'desconectar', undefined, false, pc.clave);
+  else if (pc.lyrics) accion = boton('Conectar', 'conectar', pc.clave, true);
+  return crear('article', { className: `pc${elegida ? ' elegida' : ''}` },
+    crear('div', {}, crear('h3', { textContent: pc.nombre }), crear('p', { textContent: partes.join(' · ') })), accion);
+}
+
+let anterior = '';
+function dibujar(e) {
+  const ahora = JSON.stringify(e);
+  if (ahora === anterior) return;
+  anterior = ahora;
+  // Al volver a dibujar, el teclado se queda en el mismo botón
+  const enfocado = document.activeElement && document.activeElement.id;
+
+  if (enfocado !== 'nombre') $('nombre').value = e.nombre;
+  $('apps').replaceChildren(...e.apps.map(a => dibujarApp(a, e)));
+
+  const conexion = textoConexion(e);
+  $('conexion').className = conexion ? conexion[0] : '';
+  $('conexion').replaceChildren(...(conexion ? [crear('strong', { textContent: conexion[1] }), conexion[2]] : []));
+  // Si la computadora elegida no está a la vista, igual se puede desconectar
+  const pcs = [...e.computadoras];
+  const d = e.puente.destino;
+  if (d && !pcs.some(c => c.clave === d.clave)) pcs.unshift({ clave: d.clave, nombre: d.nombre, ips: [] });
+  $('computadoras').replaceChildren(...pcs.map(pc => dibujarPc(pc, e)));
+
+  $('buscar').disabled = e.buscando;
+  $('buscar').textContent = e.buscando ? 'Buscando…' : 'Buscar';
+  $('vacio').textContent = pcs.length || e.buscando ? '' :
+    'No encontré otra computadora. Abre JC Hub o JC Lyrics en la otra, conéctala a la misma red y presiona Buscar. Si Windows pregunta por la red, elige Permitir.';
+
+  if (enfocado && document.getElementById(enfocado)) document.getElementById(enfocado).focus();
+}
+
+$('buscar').onclick = () => pedir('buscar');
+$('nombre').onchange = () => { pedir('nombre', $('nombre').value); $('nombre').blur(); };
+$('nombre').onkeydown = ev => { if (ev.key === 'Enter') $('nombre').blur(); };
+hub.alCambiar(dibujar);
+pedir('estado').then(dibujar);

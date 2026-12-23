@@ -1,76 +1,91 @@
 [
  {
-  "t": 1798049106.0280046,
+  "t": 1798050295.5816622,
   "tipo": "bien",
   "texto": "JC Hub abre en la computadora de la transmisión: 0.2 s"
  },
  {
-  "t": 1798049107.0982826,
+  "t": 1798050295.5844646,
   "tipo": "bien",
-  "texto": "JC Hub encuentra solo a la computadora de las letras: 1.1 s"
+  "texto": "JC Hub encuentra solo a la computadora de las letras: 0.0 s"
  },
  {
-  "t": 1798049107.1002958,
+  "t": 1798050296.090903,
   "tipo": "bien",
-  "texto": "JC Hub termina de revisar las apps: 0.0 s"
+  "texto": "JC Hub termina de revisar las apps: 0.5 s"
  },
  {
-  "t": 1798049119.9172852,
+  "t": 1798050308.3497052,
   "tipo": "bien",
-  "texto": "JC Hub instala JC Stream: 6.1 s"
+  "texto": "JC Hub instala JC Stream: 5.6 s"
  },
  {
-  "t": 1798049120.1775928,
+  "t": 1798050308.6082468,
   "tipo": "bien",
   "texto": "JC Hub se conecta al JC Lyrics de la otra computadora: 0.3 s"
  },
  {
-  "t": 1798049120.330949,
+  "t": 1798050308.75854,
   "tipo": "puente",
   "texto": "conectado"
  },
  {
-  "t": 1798049129.9418097,
+  "t": 1798050317.0576968,
   "tipo": "bien",
-  "texto": "JC Stream abre desde JC Hub: 9.6 s"
+  "texto": "JC Stream abre desde JC Hub: 8.3 s"
  },
  {
-  "t": 1798049137.3328042,
+  "t": 1798050324.5133965,
   "tipo": "letra",
   "texto": "Santo, santo es el Señor"
  },
  {
-  "t": 1798049139.0996606,
+  "t": 1798050326.3441093,
   "tipo": "FALLA",
   "texto": "JC Stream ofrece la cámara virtual de Windows (como Camo): iPhone 1"
  },
  {
-  "t": 1798049140.6604285,
-  "tipo": "FALLA",
-  "texto": "Se elige el iPhone 1: iPhone 2"
- },
- {
-  "t": 1798049141.5503535,
+  "t": 1798050327.0227642,
   "tipo": "bien",
   "texto": "Se elige el iPhone 1: iPhone 1"
  },
  {
-  "t": 1798049142.4412935,
+  "t": 1798050327.025764,
   "tipo": "bien",
   "texto": "Se elige el iPhone 1: iPhone 1"
  },
  {
-  "t": 1798049162.9019408,
-  "tipo": "FALLA",
-  "texto": "El culto llegó hasta el final: pywinauto.timings.TimeoutError: timed out"
+  "t": 1798050327.0287607,
+  "tipo": "bien",
+  "texto": "Se elige el iPhone 1: iPhone 1"
  },
  {
-  "t": 1798049163.0500624,
+  "t": 1798050331.5165975,
   "tipo": "nota",
-  "texto": "JC Hub: {\"preparando\": false, \"nombre\": \"runnervm8z2it\", \"windows\": true, \"apps\": [{\"id\": \"lyrics\", \"nombre\": \"JC Lyrics\", \"descripcion\": \"Letras, Biblia y anuncios para el proyector y la transmisión.\", \"icono\": \"jc-lyrics.png\", \"desdeArchivo\": false, \"instalada\": false, \"version\": \"\", \"nueva\": null, \"disponible\": \"0.15.2\", \"sinPublicar\": false, \"abierta\": false, \"tarea\": null}, {\"id\": \"stream\", \"nombre\": \"JC Stream\", \"descripcion\": \"Transmite el culto a Facebook, Instagram, TikTok y YouTube a la vez.\", \"icono\": \"jc-stream.png\", \"desdeArchivo\": true, \"instalada\": true, \"version\": \"0.2.0\", \"nueva\": null, \"disponible\": null, \"sinPublicar\": true, \"abierta\": true, \"tarea\": null}], \"revisando\": false, \"revisado\": {\"hora\": 1798049107985, \"fallaron\": []}, \"lyricsAqui\": null, \"puente\": {\"estado\": \"conectado\", \"destino\": {\"clave\": \"f2774257-0649-4f5b-8414-f55baad67485\", \"nombre\": \"pc-letras\", \"ip\": \"172.30.0.50\"}}, \"computadoras\": [{\"clave\": \"f2774257-0649-4f5b-8414-f55baad67485\", \"nombre\": \"pc-letras\", \"conHub\": true, \"ips\": [\"172.30.0.50\"], \"lyrics\": \"0.15.2\", \"lyricsAbierto\": true, \"stream\": false, \"usaLyricsDe\": null}], \"buscando\": false, \"visible\": true, \"miId\": \"68dbe96b-65c5-424a-b977-50626471aa48\", \"hub\": {\"version\": \"0.3.0\", \"nueva\": null, \"tarea\": null}}"
+  "texto": "Preparar escenas sigue abierto después del clic 1 en Guardar"
  },
  {
-  "t": 1798049163.073618,
+  "t": 1798050337.1521196,
+  "tipo": "bien",
+  "texto": "El código para el iPhone trae la dirección de esta computadora: srt://10.1.1.38:5001"
+ },
+ {
+  "t": 1798050382.5549262,
+  "tipo": "FALLA",
+  "texto": "Llega el video del iPhone por la red: no ocurrió en 45 s"
+ },
+ {
+  "t": 1798050382.5569625,
+  "tipo": "FALLA",
+  "texto": "El culto llegó hasta el final: RuntimeError: Llega el video del iPhone por la red"
+ },
+ {
+  "t": 1798050382.7626455,
+  "tipo": "nota",
+  "texto": "JC Hub: {\"preparando\": false, \"nombre\": \"runnervm8z2it\", \"windows\": true, \"apps\": [{\"id\": \"lyrics\", \"nombre\": \"JC Lyrics\", \"descripcion\": \"Letras, Biblia y anuncios para el proyector y la transmisión.\", \"icono\": \"jc-lyrics.png\", \"desdeArchivo\": false, \"instalada\": false, \"version\": \"\", \"nueva\": null, \"disponible\": \"0.15.2\", \"sinPublicar\": false, \"abierta\": false, \"tarea\": null}, {\"id\": \"stream\", \"nombre\": \"JC Stream\", \"descripcion\": \"Transmite el culto a Facebook, Instagram, TikTok y YouTube a la vez.\", \"icono\": \"jc-stream.png\", \"desdeArchivo\": true, \"instalada\": true, \"version\": \"0.2.0\", \"nueva\": null, \"disponible\": null, \"sinPublicar\": true, \"abierta\": true, \"tarea\": null}], \"revisando\": false, \"revisado\": {\"hora\": 1798050297027, \"fallaron\": []}, \"lyricsAqui\": null, \"puente\": {\"estado\": \"conectado\", \"destino\": {\"clave\": \"62c021e5-34f0-41b4-9415-0d26736196eb\", \"nombre\": \"pc-letras\", \"ip\": \"172.23.96.50\"}}, \"computadoras\": [{\"clave\": \"62c021e5-34f0-41b4-9415-0d26736196eb\", \"nombre\": \"pc-letras\", \"conHub\": true, \"ips\": [\"172.23.96.50\"], \"lyrics\": \"0.15.2\", \"lyricsAbierto\": true, \"stream\": false, \"usaLyricsDe\": null}], \"buscando\": false, \"visible\": true, \"miId\": \"8d8d2e64-7ccc-4491-baed-de8671ab03df\", \"hub\": {\"version\": \"0.3.0\", \"nueva\": null, \"tarea\": null}}"
+ },
+ {
+  "t": 1798050382.8012242,
   "tipo": "nota",
   "texto": [
    [
@@ -78,50 +93,99 @@
     "127.0.0.1:4000",
     "0.0.0.0:0",
     "LISTENING",
-    "2804"
+    "6800"
    ],
    [
     "TCP",
-    "172.30.0.1:55891",
-    "172.30.0.50:4000",
+    "172.23.96.1:54918",
+    "172.23.96.50:4000",
+    "ESTABLISHED",
+    "6800"
+   ],
+   [
+    "TCP",
+    "172.23.96.1:55644",
+    "172.23.96.50:4000",
+    "ESTABLISHED",
+    "6800"
+   ],
+   [
+    "TCP",
+    "172.23.96.1:58082",
+    "172.23.96.50:4000",
     "TIME_WAIT",
     "0"
    ],
    [
     "TCP",
-    "172.30.0.1:56973",
-    "172.30.0.50:4000",
+    "172.23.96.1:58123",
+    "172.23.96.50:4000",
     "TIME_WAIT",
     "0"
    ],
    [
     "TCP",
-    "172.30.0.1:57000",
-    "172.30.0.50:4000",
+    "172.23.96.1:59266",
+    "172.23.96.50:4000",
     "TIME_WAIT",
     "0"
    ],
    [
     "TCP",
-    "172.30.0.1:57014",
-    "172.30.0.50:4000",
+    "172.23.96.1:59281",
+    "172.23.96.50:4000",
     "TIME_WAIT",
     "0"
+   ],
+   [
+    "TCP",
+    "172.23.96.1:59282",
+    "172.23.96.50:4000",
+    "TIME_WAIT",
+    "0"
+   ],
+   [
+    "TCP",
+    "172.23.96.1:59292",
+    "172.23.96.50:4000",
+    "TIME_WAIT",
+    "0"
+   ],
+   [
+    "TCP",
+    "172.23.96.1:59313",
+    "172.23.96.50:4000",
+    "ESTABLISHED",
+    "6800"
+   ],
+   [
+    "TCP",
+    "172.23.96.1:59728",
+    "172.23.96.50:4000",
+    "ESTABLISHED",
+    "6800"
+   ],
+   [
+    "TCP",
+    "172.23.96.1:59729",
+    "172.23.96.50:4000",
+    "ESTABLISHED",
+    "6800"
    ]
   ]
  },
  {
-  "t": 1798049163.2702823,
+  "t": 1798050383.0358975,
   "tipo": "nota",
-  "texto": "Textos de JC Stream: ['Elige la cámara de cada momento. Puedes repetir la misma y cambiarla después. Los iPhone envían su video por Wi-Fi con la app Blackmagic Camera; al guardar verás cómo conectarlos.', 'Cámara de bienvenida', 'Cámara de alabanza', 'Cámara de la prédica', 'Dirección de JC Lyrics', 'Atrasar el sonido', 'Si JC Lyrics está en otra computadora de la misma red, por Wi-Fi o por cable, ábrelo allá y presiona Buscar. También puedes escribir su dirección, por ejemplo 192.168.1.20:4000.', 'La imagen del iPhone llega un poco tarde. Si el sonido de la consola se oye antes de ver los labios, atrásalo hasta que coincidan. Empieza con 1000 ms.', '59%', 'Ninguna fuente seleccionada', '00:00:00', '00:00:00', 'CPU: 40.9%', '30.00 / 30.00 FPS', 'Duración', 'Agrega las plataformas donde quieres transmitir.', 'Prepara las escenas del culto: bienvenida, alabanza con la letra de JC Lyrics, prédica y versículo.']"
+  "texto": "Textos de JC Stream: ['1. Conecta el iPhone al mismo Wi-Fi que esta computadora y ten instalada la app Blackmagic Camera, que es gratis.\\n2. Escanea este código con la cámara del iPhone y descarga el archivo.\\n3. En Blackmagic Camera entra en Ajustes, Live Stream, Platform, elige Import Stream Settings y abre el archivo.\\n4. Elige la calidad HD y activa Live Stream.', 'http://10.1.1.38:59314/1', 'iPhone 1: esperando video', 'Si Windows pregunta, permite que JC Stream use la red. Los pasos 2 y 3 se repiten solo si cambias de teléfono o si cambia la dirección de esta computadora. El sonido del iPhone empieza silenciado en el mezclador, porque el del culto llega por la consola.', '55%', 'iPhone 1', '00:00:00', '00:00:00', 'CPU: 40.3%', '30.00 / 30.00 FPS', 'iPhone 1', '0.0 dB', 'Activo', 'Duración', 'Agrega las plataformas donde quieres transmitir.', 'JC Lyrics conectado', 'iPhone 1: esperando video']"
  },
  {
-  "t": 1798049163.7352233,
+  "t": 1798050383.6109478,
   "tipo": "nota",
-  "texto": "[('Window', 'Preparar escenas'), ('MenuBar', 'System'), ('MenuItem', 'System'), ('Button', 'Close'), ('ComboBox', 'Cámara de bienvenida'), ('ComboBox', 'Cámara de alabanza'), ('ComboBox', 'Cámara de la prédica'), ('Edit', 'localhost:4000'), ('Button', 'Buscar'), ('Spinner', '0 ms'), ('Button', 'Cancelar'), ('Button', 'Guardar'), ('Text', 'Elige la cámara de cada momento. Puedes repetir la misma y cambiarla después. Los iPhone envían su video por Wi-Fi con la app Blackmagic Camera; al guardar verás cómo conectarlos.'), ('Text', 'Cámara de bienvenida'), ('Text', 'Cámara de alabanza'), ('Text', 'Cámara de la prédica'), ('Text', 'Dirección de JC Lyrics'), ('Text', 'Atrasar el sonido'), ('Text', 'Si JC Lyrics está en otra computadora de la misma red, por Wi-Fi o por cable, ábrelo allá y presiona Buscar. También puedes escribir su dirección, por ejemplo 192.168.1.20:4000.'), ('Text', 'La imagen del iPhone llega un poco tarde. Si el sonido de la consola se oye antes de ver los labios, atrásalo hasta que coincidan. Empieza con 1000 ms.'), ('MenuBar', 'System'), ('MenuItem', 'System'), ('Button', 'Minimize'), ('Button', 'Restore'), ('Button', 'Close'), ('Button', 'Alejar'), ('Text', '59%'), ('Button', 'Acercar'), ('Text', 'Ninguna fuente seleccionada'), ('Button', 'Propiedades'), ('Button', 'Filtros'), ('MenuItem', 'Archivo (F)'), ('MenuItem', 'Editar'), ('MenuItem', 'Vista'), ('MenuItem', 'Paneles (D)'), ('MenuItem', 'Perfil'), ('MenuItem', 'Colección de Escenas'), ('MenuItem', 'Herramientas'), ('MenuItem', 'Ayuda (H)'), ('Text', '00:00:00'), ('Text', '00:00:00'), ('Text', 'CPU: 40.9%'), ('Text', '30.00 / 30.00 FPS'), ('Pane', 'Escenas'), ('ListItem', 'Escena'), ('Button', 'Agregar'), ('Button', 'Eliminar'), ('Button', 'Abrir filtros de la escena'), ('Button', 'Mover arriba'), ('Button', 'Mover abajo'), ('Button', 'Float'), ('Pane', 'Fuentes'), ('Button', 'Agregar'), ('Button', 'Eliminar'), ('Button', 'Propiedades'), ('Button', 'Mover arriba'), ('Button', 'Mover abajo'), ('Button', 'Float'), ('Pane', 'Mezclador de audio'), ('CheckBox', '0 oculto/s'), ('Button', 'Propiedades de Audio avanzadas'), ('Button', 'Opciones'), ('Button', 'Float'), ('Pane', 'Transiciones de escena'), ('ComboBox', 'Transición'), ('Text', 'Duración'), ('Spinner', '300 ms'), ('Button', 'Añadir transición configurable'), ('Button', 'Quitar transición configurable'), ('Button', 'Propiedades de la transición'), ('Button', 'Float'), ('Pane', 'Controles'), ('Button', 'Iniciar Transmisión'), ('Button', 'Iniciar Grabación'), ('Button', 'Modo Estudio'), ('Button', 'Ajustes'), ('Button', 'Float'), ('Pane', 'Vertical'), ('ComboBox', 'Encuadre'), ('Slider', 'Parte de la imagen que se conserva'), ('Button', 'Cerrar'), ('Button', 'Float'), ('Pane', 'Multistream'), ('Text', 'Agrega las plataformas donde quieres transmitir.'), ('Button', 'Agregar plataforma'), ('Button', 'Calidad'), ('Button', 'Transmitir a todas'), ('Button', 'Cerrar'), ('Button', 'Float'), ('Pane', 'Servicio'), ('Text', 'Prepara las escenas del culto: bienvenida, alabanza con la letra de JC Lyrics, prédica y versículo.'), ('Button', 'Preparar escenas'), ('Button', 'Cerrar'), ('Button', 'Float')]"
+  "texto": "[('Window', 'Conectar iPhone'), ('MenuBar', 'System'), ('MenuItem', 'System'), ('Button', 'Close'), ('Text', '1. Conecta el iPhone al mismo Wi-Fi que esta computadora y ten instalada la app Blackmagic Camera, que es gratis.\\n2. Escanea este código con la cámara del iPhone y descarga el archivo.\\n3. En Blackmagic Camera entra en Ajustes, Live Stream, Platform, elige Import Stream Settings y abre el archivo.\\n4. Elige la calidad HD y activa Live Stream.'), ('Text', 'http://10.1.1.38:59314/1'), ('Text', 'iPhone 1: esperando video'), ('Text', 'Si Windows pregunta, permite que JC Stream use la red. Los pasos 2 y 3 se repiten solo si cambias de teléfono o si cambia la dirección de esta computadora. El sonido del iPhone empieza silenciado en el mezclador, porque el del culto llega por la consola.'), ('Button', 'Cerrar'), ('MenuBar', 'System'), ('MenuItem', 'System'), ('Button', 'Minimize'), ('Button', 'Restore'), ('Button', 'Close'), ('Button', 'Alejar'), ('Text', '55%'), ('Button', 'Acercar'), ('Text', 'iPhone 1'), ('Button', 'Propiedades'), ('Button', 'Filtros'), ('MenuItem', 'Archivo (F)'), ('MenuItem', 'Editar'), ('MenuItem', 'Vista'), ('MenuItem', 'Paneles (D)'), ('MenuItem', 'Perfil'), ('MenuItem', 'Colección de Escenas'), ('MenuItem', 'Herramientas'), ('MenuItem', 'Ayuda (H)'), ('Text', '00:00:00'), ('Text', '00:00:00'), ('Text', 'CPU: 40.3%'), ('Text', '30.00 / 30.00 FPS'), ('Pane', 'Escenas'), ('ListItem', 'Escena'), ('ListItem', 'Bienvenida'), ('ListItem', 'Alabanza'), ('ListItem', 'Prédica'), ('ListItem', 'Versículo'), ('Button', 'Agregar'), ('Button', 'Eliminar'), ('Button', 'Abrir filtros de la escena'), ('Button', 'Mover arriba'), ('Button', 'Mover abajo'), ('Button', 'Float'), ('Pane', 'Fuentes'), ('ListItem', 'iPhone 1'), ('Button', 'Agregar'), ('Button', 'Eliminar'), ('Button', 'Propiedades'), ('Button', 'Mover arriba'), ('Button', 'Mover abajo'), ('Button', 'Float'), ('Pane', 'Mezclador de audio'), ('Button', 'iPhone 1'), ('Text', 'iPhone 1'), ('CheckBox', \"Silenciar 'iPhone 1'\"), ('Text', '0.0 dB'), ('Text', 'Activo'), ('Slider', \"Deslizador de volumen para 'iPhone 1': (actualmente silenciado)\"), ('CheckBox', '0 oculto/s'), ('Button', 'Propiedades de Audio avanzadas'), ('Button', 'Opciones'), ('Button', 'Float'), ('Pane', 'Transiciones de escena'), ('ComboBox', 'Transición'), ('Text', 'Duración'), ('Spinner', '300 ms'), ('Button', 'Añadir transición configurable'), ('Button', 'Quitar transición configurable'), ('Button', 'Propiedades de la transición'), ('Button', 'Float'), ('Pane', 'Controles'), ('Button', 'Iniciar Transmisión'), ('Button', 'Iniciar Grabación'), ('Button', 'Modo Estudio'), ('Button', 'Ajustes'), ('Button', 'Float'), ('Pane', 'Vertical'), ('ComboBox', 'Encuadre'), ('Slider', 'Parte de la imagen que se conserva'), ('Button', 'Cerrar'), ('Button', 'Float'), ('Pane', 'Multistream'), ('Text', 'Agrega las plataformas donde quieres transmitir.'), ('Button', 'Agregar plataforma'), ('Button', 'Calidad'), ('Button', 'Transmitir a todas'), ('Button', 'Cerrar'), ('Button', 'Float'), ('Pane', 'Servicio'), ('CheckBox', 'Bienvenida'), ('CheckBox', 'Alabanza'), ('CheckBox', 'Prédica'), ('CheckBox', 'Versículo'), ('Text', 'JC Lyrics conectado'), ('Text', 'iPhone 1: esperando video'), ('Button', 'Conectar iPhone'), ('Button', 'Cámaras y JC Lyrics'), ('Button', 'Cerrar'), ('Button', 'Float')]"
  },
  {
-  "t": 1798049163.7362309,
+  "t": 1798050383.6119523,
   "tipo": "fin",
   "texto": "3 fallas"
  }

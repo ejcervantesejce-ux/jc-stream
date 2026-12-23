@@ -243,20 +243,29 @@ def culto():
     opciones = cuadro.descendants(control_type="ComboBox")[:3]
 
     def elegir(lista, nombre):
+        # Escribir el nombre de lo que ya está elegido saltaría a lo siguiente
+        if lista.legacy_properties().get("Value", "") == nombre:
+            return nombre
         lista.set_focus()
         send_keys(nombre, with_spaces=True, pause=0.01)
         time.sleep(0.8)
         return lista.legacy_properties().get("Value", "")
 
-    camara = elegir(opciones[0], "OBS")
-    comprobar("JC Stream ofrece la cámara virtual de Windows (como Camo)", "Virtual" in camara, camara)
+    camara = elegir(opciones[0], "Camara de prueba")
+    comprobar("JC Stream ofrece la cámara virtual de Windows (como Camo)", camara == "Camara de prueba", camara)
     foto("stream-2-preparar-escenas")
     subprocess.run(["powershell", "-Command", "Get-CimInstance Win32_Process -Filter \"CommandLine LIKE '%camara.py%'\" | "
                     "Where-Object Name -like 'python*' | ForEach-Object { Stop-Process $_.ProcessId -Force }"])
     for lista in opciones:
         camara = elegir(lista, "iPhone 1")
         comprobar("Se elige el iPhone 1", camara == "iPhone 1", camara)
-    boton(cuadro, "Guardar").click_input()
+    for intento in range(1, 4):
+        boton(cuadro, "Guardar").click_input()
+        time.sleep(4)
+        if not cuadro.exists():
+            break
+        anotar("nota", f"Preparar escenas sigue abierto después del clic {intento} en Guardar")
+        foto(f"stream-2-guardar-{intento}")
 
     cuadro = principal().child_window(title="Conectar iPhone", control_type="Window")
     cuadro.wait("visible", 20)

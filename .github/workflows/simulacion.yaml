@@ -69,6 +69,8 @@ jobs:
           7z x C:\sim\obs.zip -oC:\sim\obs data\obs-plugins\win-dshow | Out-Null
           $dll = (Get-ChildItem C:\sim\obs -Recurse -Filter obs-virtualcam-module64.dll)[0].FullName
           Start-Process regsvr32 -ArgumentList "/s `"$dll`"" -Wait
+          # Con otro nombre, para saber si JC Stream la descarta por llamarse como la de OBS
+          Set-ItemProperty 'Registry::HKEY_CLASSES_ROOT\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\{A3FCE0F5-3493-419F-958A-ABA1250EC20B}' FriendlyName 'Camara de prueba'
           Start-Process python -ArgumentList "$env:GITHUB_WORKSPACE\test\simulacion\camara.py" -WorkingDirectory C:\sim -WindowStyle Hidden `
             -RedirectStandardOutput C:\sim\camara.txt -RedirectStandardError C:\sim\camara-error.txt
           for ($i = 0; $i -lt 90 -and !(Select-String lista C:\sim\camara.txt -Quiet); $i++) { Start-Sleep 1 }
@@ -76,7 +78,7 @@ jobs:
           if (!(Select-String lista C:\sim\camara.txt -Quiet)) { throw 'La cámara no arrancó' }
           $ff = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
           & $ff -hide_banner -list_devices true -f dshow -i x 2>&1 | Out-String
-          & $ff -hide_banner -list_options true -f dshow -i "video=OBS Virtual Camera" 2>&1 | Select-Object -First 12 | Out-String
+          & $ff -hide_banner -list_options true -f dshow -i "video=Camara de prueba" 2>&1 | Select-Object -First 12 | Out-String
           exit 0
       - name: El culto
         timeout-minutes: 16

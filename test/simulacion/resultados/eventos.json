@@ -1,192 +1,782 @@
 [
  {
-  "t": 1798050295.5816622,
+  "t": 1798051270.2226698,
   "tipo": "bien",
   "texto": "JC Hub abre en la computadora de la transmisión: 0.2 s"
  },
  {
-  "t": 1798050295.5844646,
+  "t": 1798051270.224662,
   "tipo": "bien",
   "texto": "JC Hub encuentra solo a la computadora de las letras: 0.0 s"
  },
  {
-  "t": 1798050296.090903,
+  "t": 1798051271.2367394,
   "tipo": "bien",
-  "texto": "JC Hub termina de revisar las apps: 0.5 s"
+  "texto": "JC Hub termina de revisar las apps: 1.0 s"
  },
  {
-  "t": 1798050308.3497052,
+  "t": 1798051283.9164898,
   "tipo": "bien",
-  "texto": "JC Hub instala JC Stream: 5.6 s"
+  "texto": "JC Hub instala JC Stream: 5.9 s"
  },
  {
-  "t": 1798050308.6082468,
+  "t": 1798051284.1760237,
   "tipo": "bien",
   "texto": "JC Hub se conecta al JC Lyrics de la otra computadora: 0.3 s"
  },
  {
-  "t": 1798050308.75854,
+  "t": 1798051284.3365834,
   "tipo": "puente",
   "texto": "conectado"
  },
  {
-  "t": 1798050317.0576968,
+  "t": 1798051292.936078,
   "tipo": "bien",
-  "texto": "JC Stream abre desde JC Hub: 8.3 s"
+  "texto": "JC Stream abre desde JC Hub: 8.6 s"
  },
  {
-  "t": 1798050324.5133965,
+  "t": 1798051300.2764146,
   "tipo": "letra",
   "texto": "Santo, santo es el Señor"
  },
  {
-  "t": 1798050326.3441093,
+  "t": 1798051302.0787096,
   "tipo": "FALLA",
   "texto": "JC Stream ofrece la cámara virtual de Windows (como Camo): iPhone 1"
  },
  {
-  "t": 1798050327.0227642,
+  "t": 1798051302.7144058,
   "tipo": "bien",
   "texto": "Se elige el iPhone 1: iPhone 1"
  },
  {
-  "t": 1798050327.025764,
+  "t": 1798051302.71741,
   "tipo": "bien",
   "texto": "Se elige el iPhone 1: iPhone 1"
  },
  {
-  "t": 1798050327.0287607,
+  "t": 1798051302.721013,
   "tipo": "bien",
   "texto": "Se elige el iPhone 1: iPhone 1"
  },
  {
-  "t": 1798050331.5165975,
+  "t": 1798051307.1991825,
   "tipo": "nota",
   "texto": "Preparar escenas sigue abierto después del clic 1 en Guardar"
  },
  {
-  "t": 1798050337.1521196,
+  "t": 1798051312.8969445,
   "tipo": "bien",
-  "texto": "El código para el iPhone trae la dirección de esta computadora: srt://10.1.1.38:5001"
+  "texto": "El código para el iPhone trae la dirección de esta computadora: srt://10.1.0.105:5001"
  },
  {
-  "t": 1798050382.5549262,
-  "tipo": "FALLA",
-  "texto": "Llega el video del iPhone por la red: no ocurrió en 45 s"
+  "t": 1798051316.518402,
+  "tipo": "bien",
+  "texto": "Llega el video del iPhone por la red: 0.3 s"
  },
  {
-  "t": 1798050382.5569625,
-  "tipo": "FALLA",
-  "texto": "El culto llegó hasta el final: RuntimeError: Llega el video del iPhone por la red"
+  "t": 1798051318.6567533,
+  "tipo": "bien",
+  "texto": "Aparecen los cuatro momentos: 1.5 s"
  },
  {
-  "t": 1798050382.7626455,
+  "t": 1798051319.0243456,
+  "tipo": "bien",
+  "texto": "JC Stream recibe a JC Lyrics por el puente de JC Hub: 0.4 s"
+ },
+ {
+  "t": 1798051321.0915797,
+  "tipo": "bien",
+  "texto": "Facebook se elige y toma su formato: Facebook"
+ },
+ {
+  "t": 1798051325.682727,
+  "tipo": "bien",
+  "texto": "Facebook queda guardada en Horizontal: rtmp://172.20.0.50:1935/facebook"
+ },
+ {
+  "t": 1798051328.1501195,
+  "tipo": "bien",
+  "texto": "Instagram se elige y toma su formato: Instagram"
+ },
+ {
+  "t": 1798051332.754094,
+  "tipo": "bien",
+  "texto": "Instagram queda guardada en Vertical: rtmp://172.20.0.50:1936/instagram"
+ },
+ {
+  "t": 1798051335.4628427,
+  "tipo": "bien",
+  "texto": "TikTok se elige y toma su formato: TikTok"
+ },
+ {
+  "t": 1798051339.6124566,
+  "tipo": "bien",
+  "texto": "TikTok queda guardada en Vertical: rtmp://172.20.0.50:1937/tiktok"
+ },
+ {
+  "t": 1798051345.3971646,
+  "tipo": "transmision",
+  "texto": "Transmitir a todas"
+ },
+ {
+  "t": 1798051345.7146544,
+  "tipo": "bien",
+  "texto": "Las tres plataformas reciben la señal: 0.3 s"
+ },
+ {
+  "t": 1798051346.2925334,
+  "tipo": "cuadros",
+  "texto": "10.31 / 30.00 FPS"
+ },
+ {
+  "t": 1798051346.3665435,
+  "tipo": "momento",
+  "texto": "Bienvenida"
+ },
+ {
+  "t": 1798051348.2948415,
+  "tipo": "cuadros",
+  "texto": "10.31 / 30.00 FPS"
+ },
+ {
+  "t": 1798051350.3349066,
+  "tipo": "cuadros",
+  "texto": "6.18 / 30.00 FPS"
+ },
+ {
+  "t": 1798051352.4580388,
+  "tipo": "cuadros",
+  "texto": "7.06 / 30.00 FPS"
+ },
+ {
+  "t": 1798051354.557819,
+  "tipo": "cuadros",
+  "texto": "7.06 / 30.00 FPS"
+ },
+ {
+  "t": 1798051356.5705884,
+  "tipo": "cuadros",
+  "texto": "6.56 / 30.00 FPS"
+ },
+ {
+  "t": 1798051358.6546335,
+  "tipo": "cuadros",
+  "texto": "6.77 / 30.00 FPS"
+ },
+ {
+  "t": 1798051360.6765563,
+  "tipo": "cuadros",
+  "texto": "6.77 / 30.00 FPS"
+ },
+ {
+  "t": 1798051362.1790423,
+  "tipo": "momento",
+  "texto": "Alabanza"
+ },
+ {
+  "t": 1798051362.7131276,
+  "tipo": "cuadros",
+  "texto": "7.06 / 30.00 FPS"
+ },
+ {
+  "t": 1798051364.925139,
+  "tipo": "cuadros",
+  "texto": "3.16 / 30.00 FPS"
+ },
+ {
+  "t": 1798051367.1505966,
+  "tipo": "cuadros",
+  "texto": "5.14 / 30.00 FPS"
+ },
+ {
+  "t": 1798051369.1563702,
+  "tipo": "cuadros",
+  "texto": "5.14 / 30.00 FPS"
+ },
+ {
+  "t": 1798051371.1684058,
+  "tipo": "cuadros",
+  "texto": "5.29 / 30.00 FPS"
+ },
+ {
+  "t": 1798051371.4252827,
+  "tipo": "letra",
+  "texto": "Grande es tu fidelidad"
+ },
+ {
+  "t": 1798051373.2190557,
+  "tipo": "cuadros",
+  "texto": "4.84 / 30.00 FPS"
+ },
+ {
+  "t": 1798051375.2375743,
+  "tipo": "cuadros",
+  "texto": "4.84 / 30.00 FPS"
+ },
+ {
+  "t": 1798051377.4193914,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051379.5207176,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051380.8385177,
+  "tipo": "letra",
+  "texto": "Con mi voz te alabaré"
+ },
+ {
+  "t": 1798051381.5971353,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051383.6839797,
+  "tipo": "cuadros",
+  "texto": "4.55 / 30.00 FPS"
+ },
+ {
+  "t": 1798051385.7221878,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051387.7455482,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051389.7998867,
+  "tipo": "cuadros",
+  "texto": "5.14 / 30.00 FPS"
+ },
+ {
+  "t": 1798051390.0990171,
+  "tipo": "letra",
+  "texto": "Aleluya, aleluya"
+ },
+ {
+  "t": 1798051391.8636823,
+  "tipo": "cuadros",
+  "texto": "5.63 / 30.00 FPS"
+ },
+ {
+  "t": 1798051393.9618912,
+  "tipo": "cuadros",
+  "texto": "6.36 / 30.00 FPS"
+ },
+ {
+  "t": 1798051396.0613744,
+  "tipo": "cuadros",
+  "texto": "6.36 / 30.00 FPS"
+ },
+ {
+  "t": 1798051398.088167,
+  "tipo": "cuadros",
+  "texto": "5.29 / 30.00 FPS"
+ },
+ {
+  "t": 1798051398.5105803,
+  "tipo": "momento",
+  "texto": "Prédica"
+ },
+ {
+  "t": 1798051400.0937753,
+  "tipo": "cuadros",
+  "texto": "4.62 / 30.00 FPS"
+ },
+ {
+  "t": 1798051402.17818,
+  "tipo": "cuadros",
+  "texto": "4.62 / 30.00 FPS"
+ },
+ {
+  "t": 1798051404.337202,
+  "tipo": "cuadros",
+  "texto": "5.81 / 30.00 FPS"
+ },
+ {
+  "t": 1798051406.3999498,
+  "tipo": "cuadros",
+  "texto": "6.49 / 30.00 FPS"
+ },
+ {
+  "t": 1798051408.4297736,
+  "tipo": "cuadros",
+  "texto": "6.49 / 30.00 FPS"
+ },
+ {
+  "t": 1798051410.6847503,
+  "tipo": "cuadros",
+  "texto": "6.77 / 30.00 FPS"
+ },
+ {
+  "t": 1798051412.752221,
+  "tipo": "cuadros",
+  "texto": "6.56 / 30.00 FPS"
+ },
+ {
+  "t": 1798051414.8663967,
+  "tipo": "cuadros",
+  "texto": "5.63 / 30.00 FPS"
+ },
+ {
+  "t": 1798051416.8788297,
+  "tipo": "cuadros",
+  "texto": "5.63 / 30.00 FPS"
+ },
+ {
+  "t": 1798051418.893756,
+  "tipo": "cuadros",
+  "texto": "6.56 / 30.00 FPS"
+ },
+ {
+  "t": 1798051420.9481387,
+  "tipo": "cuadros",
+  "texto": "5.83 / 30.00 FPS"
+ },
+ {
+  "t": 1798051421.0072947,
+  "tipo": "momento",
+  "texto": "Versículo"
+ },
+ {
+  "t": 1798051423.006213,
+  "tipo": "cuadros",
+  "texto": "5.83 / 30.00 FPS"
+ },
+ {
+  "t": 1798051425.040998,
+  "tipo": "cuadros",
+  "texto": "7.71 / 30.00 FPS"
+ },
+ {
+  "t": 1798051427.0541892,
+  "tipo": "cuadros",
+  "texto": "8.71 / 30.00 FPS"
+ },
+ {
+  "t": 1798051429.1492114,
+  "tipo": "cuadros",
+  "texto": "8.71 / 30.00 FPS"
+ },
+ {
+  "t": 1798051431.1945932,
+  "tipo": "cuadros",
+  "texto": "7.94 / 30.00 FPS"
+ },
+ {
+  "t": 1798051433.271735,
+  "tipo": "cuadros",
+  "texto": "7.74 / 30.00 FPS"
+ },
+ {
+  "t": 1798051434.2772863,
+  "tipo": "letra",
+  "texto": "Santo, santo es el Señor"
+ },
+ {
+  "t": 1798051434.6970015,
+  "tipo": "momento",
+  "texto": "Alabanza"
+ },
+ {
+  "t": 1798051435.613866,
+  "tipo": "cuadros",
+  "texto": "7.74 / 30.00 FPS"
+ },
+ {
+  "t": 1798051437.735633,
+  "tipo": "cuadros",
+  "texto": "3.75 / 30.00 FPS"
+ },
+ {
+  "t": 1798051439.7691,
+  "tipo": "cuadros",
+  "texto": "5.68 / 30.00 FPS"
+ },
+ {
+  "t": 1798051441.8605995,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051443.8688228,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051444.134479,
+  "tipo": "corte",
+  "texto": "Se cae la red entre las dos computadoras"
+ },
+ {
+  "t": 1798051446.0482304,
+  "tipo": "cuadros",
+  "texto": "4.84 / 30.00 FPS"
+ },
+ {
+  "t": 1798051448.1251705,
+  "tipo": "cuadros",
+  "texto": "4.74 / 30.00 FPS"
+ },
+ {
+  "t": 1798051450.1000206,
+  "tipo": "letra",
+  "texto": "Con mi voz te alabaré"
+ },
+ {
+  "t": 1798051450.2101574,
+  "tipo": "cuadros",
+  "texto": "4.74 / 30.00 FPS"
+ },
+ {
+  "t": 1798051450.8417387,
+  "tipo": "puente",
+  "texto": "reconectando"
+ },
+ {
+  "t": 1798051451.4909358,
+  "tipo": "bien",
+  "texto": "JC Stream avisa que JC Lyrics no responde: 1.4 s"
+ },
+ {
+  "t": 1798051452.2557933,
+  "tipo": "cuadros",
+  "texto": "4.69 / 30.00 FPS"
+ },
+ {
+  "t": 1798051452.5095363,
+  "tipo": "bien",
+  "texto": "La transmisión sigue durante el corte de la red de letras: ['Enviando · 0:01:47 · 5010 kbps', 'Enviando · 0:01:47 · 4013 kbps', 'Enviando · 0:01:47 · 4013 kbps']"
+ },
+ {
+  "t": 1798051454.5046494,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051456.5252538,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051456.8103693,
+  "tipo": "corte",
+  "texto": "Vuelve la red"
+ },
+ {
+  "t": 1798051457.3413603,
+  "tipo": "puente",
+  "texto": "conectado"
+ },
+ {
+  "t": 1798051457.4359233,
+  "tipo": "bien",
+  "texto": "La letra se reconecta sola: 0.6 s"
+ },
+ {
+  "t": 1798051458.5698936,
+  "tipo": "cuadros",
+  "texto": "4.69 / 30.00 FPS"
+ },
+ {
+  "t": 1798051460.597212,
+  "tipo": "cuadros",
+  "texto": "3.75 / 30.00 FPS"
+ },
+ {
+  "t": 1798051462.622366,
+  "tipo": "cuadros",
+  "texto": "3.75 / 30.00 FPS"
+ },
+ {
+  "t": 1798051464.6403184,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051466.659579,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051468.0285108,
+  "tipo": "corte",
+  "texto": "El iPhone pierde el Wi-Fi"
+ },
+ {
+  "t": 1798051468.680759,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051470.801991,
+  "tipo": "cuadros",
+  "texto": "5.29 / 30.00 FPS"
+ },
+ {
+  "t": 1798051472.8283699,
+  "tipo": "cuadros",
+  "texto": "7.94 / 30.00 FPS"
+ },
+ {
+  "t": 1798051474.8889506,
+  "tipo": "cuadros",
+  "texto": "7.71 / 30.00 FPS"
+ },
+ {
+  "t": 1798051476.9037492,
+  "tipo": "cuadros",
+  "texto": "7.71 / 30.00 FPS"
+ },
+ {
+  "t": 1798051478.9344177,
+  "tipo": "cuadros",
+  "texto": "8.18 / 30.00 FPS"
+ },
+ {
+  "t": 1798051480.030585,
+  "tipo": "corte",
+  "texto": "El iPhone recupera el Wi-Fi"
+ },
+ {
+  "t": 1798051480.954703,
+  "tipo": "cuadros",
+  "texto": "6.77 / 30.00 FPS"
+ },
+ {
+  "t": 1798051482.3716357,
+  "tipo": "bien",
+  "texto": "El video del iPhone vuelve solo: 2.3 s"
+ },
+ {
+  "t": 1798051482.990318,
+  "tipo": "cuadros",
+  "texto": "6.77 / 30.00 FPS"
+ },
+ {
+  "t": 1798051485.1376677,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051487.1922982,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051489.214736,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051491.242361,
+  "tipo": "cuadros",
+  "texto": "5.81 / 30.00 FPS"
+ },
+ {
+  "t": 1798051492.286721,
+  "tipo": "corte",
+  "texto": "Se cae el internet"
+ },
+ {
+  "t": 1798051493.257081,
+  "tipo": "cuadros",
+  "texto": "5.63 / 30.00 FPS"
+ },
+ {
+  "t": 1798051495.2708044,
+  "tipo": "cuadros",
+  "texto": "5.63 / 30.00 FPS"
+ },
+ {
+  "t": 1798051497.520392,
+  "tipo": "cuadros",
+  "texto": "5.83 / 30.00 FPS"
+ },
+ {
+  "t": 1798051499.6193619,
+  "tipo": "cuadros",
+  "texto": "5.53 / 30.00 FPS"
+ },
+ {
+  "t": 1798051501.6445978,
+  "tipo": "cuadros",
+  "texto": "5.53 / 30.00 FPS"
+ },
+ {
+  "t": 1798051503.7136884,
+  "tipo": "cuadros",
+  "texto": "5.83 / 30.00 FPS"
+ },
+ {
+  "t": 1798051505.7368612,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051507.747745,
+  "tipo": "cuadros",
+  "texto": "5.45 / 30.00 FPS"
+ },
+ {
+  "t": 1798051509.7678282,
+  "tipo": "cuadros",
+  "texto": "5.81 / 30.00 FPS"
+ },
+ {
+  "t": 1798051511.8090944,
+  "tipo": "cuadros",
+  "texto": "8.18 / 30.00 FPS"
+ },
+ {
+  "t": 1798051513.836882,
+  "tipo": "cuadros",
+  "texto": "8.71 / 30.00 FPS"
+ },
+ {
+  "t": 1798051515.8421504,
+  "tipo": "cuadros",
+  "texto": "8.71 / 30.00 FPS"
+ },
+ {
+  "t": 1798051517.8621504,
+  "tipo": "cuadros",
+  "texto": "8.44 / 30.00 FPS"
+ },
+ {
+  "t": 1798051518.1003876,
   "tipo": "nota",
-  "texto": "JC Hub: {\"preparando\": false, \"nombre\": \"runnervm8z2it\", \"windows\": true, \"apps\": [{\"id\": \"lyrics\", \"nombre\": \"JC Lyrics\", \"descripcion\": \"Letras, Biblia y anuncios para el proyector y la transmisión.\", \"icono\": \"jc-lyrics.png\", \"desdeArchivo\": false, \"instalada\": false, \"version\": \"\", \"nueva\": null, \"disponible\": \"0.15.2\", \"sinPublicar\": false, \"abierta\": false, \"tarea\": null}, {\"id\": \"stream\", \"nombre\": \"JC Stream\", \"descripcion\": \"Transmite el culto a Facebook, Instagram, TikTok y YouTube a la vez.\", \"icono\": \"jc-stream.png\", \"desdeArchivo\": true, \"instalada\": true, \"version\": \"0.2.0\", \"nueva\": null, \"disponible\": null, \"sinPublicar\": true, \"abierta\": true, \"tarea\": null}], \"revisando\": false, \"revisado\": {\"hora\": 1798050297027, \"fallaron\": []}, \"lyricsAqui\": null, \"puente\": {\"estado\": \"conectado\", \"destino\": {\"clave\": \"62c021e5-34f0-41b4-9415-0d26736196eb\", \"nombre\": \"pc-letras\", \"ip\": \"172.23.96.50\"}}, \"computadoras\": [{\"clave\": \"62c021e5-34f0-41b4-9415-0d26736196eb\", \"nombre\": \"pc-letras\", \"conHub\": true, \"ips\": [\"172.23.96.50\"], \"lyrics\": \"0.15.2\", \"lyricsAbierto\": true, \"stream\": false, \"usaLyricsDe\": null}], \"buscando\": false, \"visible\": true, \"miId\": \"8d8d2e64-7ccc-4491-baed-de8671ab03df\", \"hub\": {\"version\": \"0.3.0\", \"nueva\": null, \"tarea\": null}}"
+  "texto": "Durante el corte de internet, JC Stream dice: ['Se perdió la conexión. Reconectando…', 'Se perdió la conexión. Reconectando…', 'Se perdió la conexión. Reconectando…']"
  },
  {
-  "t": 1798050382.8012242,
+  "t": 1798051518.9946895,
+  "tipo": "corte",
+  "texto": "Vuelve el internet"
+ },
+ {
+  "t": 1798051519.9108648,
+  "tipo": "cuadros",
+  "texto": "7.74 / 30.00 FPS"
+ },
+ {
+  "t": 1798051521.9192886,
+  "tipo": "cuadros",
+  "texto": "7.74 / 30.00 FPS"
+ },
+ {
+  "t": 1798051523.9454317,
+  "tipo": "cuadros",
+  "texto": "7.74 / 30.00 FPS"
+ },
+ {
+  "t": 1798051525.0808716,
+  "tipo": "bien",
+  "texto": "Las tres plataformas vuelven solas: 6.1 s"
+ },
+ {
+  "t": 1798051526.0796723,
+  "tipo": "cuadros",
+  "texto": "4.84 / 30.00 FPS"
+ },
+ {
+  "t": 1798051528.223694,
+  "tipo": "cuadros",
+  "texto": "4.84 / 30.00 FPS"
+ },
+ {
+  "t": 1798051530.2423456,
+  "tipo": "cuadros",
+  "texto": "5.29 / 30.00 FPS"
+ },
+ {
+  "t": 1798051532.3251789,
+  "tipo": "cuadros",
+  "texto": "5.29 / 30.00 FPS"
+ },
+ {
+  "t": 1798051534.3342395,
+  "tipo": "cuadros",
+  "texto": "5.29 / 30.00 FPS"
+ },
+ {
+  "t": 1798051536.453406,
+  "tipo": "cuadros",
+  "texto": "4.86 / 30.00 FPS"
+ },
+ {
+  "t": 1798051537.63112,
+  "tipo": "momento",
+  "texto": "Prédica"
+ },
+ {
+  "t": 1798051538.6183841,
+  "tipo": "cuadros",
+  "texto": "5.14 / 30.00 FPS"
+ },
+ {
+  "t": 1798051540.6452184,
+  "tipo": "cuadros",
+  "texto": "5.14 / 30.00 FPS"
+ },
+ {
+  "t": 1798051542.6752539,
+  "tipo": "cuadros",
+  "texto": "6.36 / 30.00 FPS"
+ },
+ {
+  "t": 1798051544.7597604,
+  "tipo": "cuadros",
+  "texto": "5.81 / 30.00 FPS"
+ },
+ {
+  "t": 1798051546.8892932,
+  "tipo": "cuadros",
+  "texto": "6.36 / 30.00 FPS"
+ },
+ {
+  "t": 1798051548.9524622,
+  "tipo": "cuadros",
+  "texto": "6.36 / 30.00 FPS"
+ },
+ {
+  "t": 1798051550.733251,
   "tipo": "nota",
-  "texto": [
-   [
-    "TCP",
-    "127.0.0.1:4000",
-    "0.0.0.0:0",
-    "LISTENING",
-    "6800"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:54918",
-    "172.23.96.50:4000",
-    "ESTABLISHED",
-    "6800"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:55644",
-    "172.23.96.50:4000",
-    "ESTABLISHED",
-    "6800"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:58082",
-    "172.23.96.50:4000",
-    "TIME_WAIT",
-    "0"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:58123",
-    "172.23.96.50:4000",
-    "TIME_WAIT",
-    "0"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:59266",
-    "172.23.96.50:4000",
-    "TIME_WAIT",
-    "0"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:59281",
-    "172.23.96.50:4000",
-    "TIME_WAIT",
-    "0"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:59282",
-    "172.23.96.50:4000",
-    "TIME_WAIT",
-    "0"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:59292",
-    "172.23.96.50:4000",
-    "TIME_WAIT",
-    "0"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:59313",
-    "172.23.96.50:4000",
-    "ESTABLISHED",
-    "6800"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:59728",
-    "172.23.96.50:4000",
-    "ESTABLISHED",
-    "6800"
-   ],
-   [
-    "TCP",
-    "172.23.96.1:59729",
-    "172.23.96.50:4000",
-    "ESTABLISHED",
-    "6800"
-   ]
-  ]
+  "texto": "Al final, JC Stream dice: ['Enviando · 0:03:25 · 6012 kbps', 'Enviando · 0:03:25 · 4210 kbps', 'Enviando · 0:03:25 · 4210 kbps']"
  },
  {
-  "t": 1798050383.0358975,
-  "tipo": "nota",
-  "texto": "Textos de JC Stream: ['1. Conecta el iPhone al mismo Wi-Fi que esta computadora y ten instalada la app Blackmagic Camera, que es gratis.\\n2. Escanea este código con la cámara del iPhone y descarga el archivo.\\n3. En Blackmagic Camera entra en Ajustes, Live Stream, Platform, elige Import Stream Settings y abre el archivo.\\n4. Elige la calidad HD y activa Live Stream.', 'http://10.1.1.38:59314/1', 'iPhone 1: esperando video', 'Si Windows pregunta, permite que JC Stream use la red. Los pasos 2 y 3 se repiten solo si cambias de teléfono o si cambia la dirección de esta computadora. El sonido del iPhone empieza silenciado en el mezclador, porque el del culto llega por la consola.', '55%', 'iPhone 1', '00:00:00', '00:00:00', 'CPU: 40.3%', '30.00 / 30.00 FPS', 'iPhone 1', '0.0 dB', 'Activo', 'Duración', 'Agrega las plataformas donde quieres transmitir.', 'JC Lyrics conectado', 'iPhone 1: esperando video']"
+  "t": 1798051551.020637,
+  "tipo": "cuadros",
+  "texto": "6.00 / 30.00 FPS"
  },
  {
-  "t": 1798050383.6109478,
-  "tipo": "nota",
-  "texto": "[('Window', 'Conectar iPhone'), ('MenuBar', 'System'), ('MenuItem', 'System'), ('Button', 'Close'), ('Text', '1. Conecta el iPhone al mismo Wi-Fi que esta computadora y ten instalada la app Blackmagic Camera, que es gratis.\\n2. Escanea este código con la cámara del iPhone y descarga el archivo.\\n3. En Blackmagic Camera entra en Ajustes, Live Stream, Platform, elige Import Stream Settings y abre el archivo.\\n4. Elige la calidad HD y activa Live Stream.'), ('Text', 'http://10.1.1.38:59314/1'), ('Text', 'iPhone 1: esperando video'), ('Text', 'Si Windows pregunta, permite que JC Stream use la red. Los pasos 2 y 3 se repiten solo si cambias de teléfono o si cambia la dirección de esta computadora. El sonido del iPhone empieza silenciado en el mezclador, porque el del culto llega por la consola.'), ('Button', 'Cerrar'), ('MenuBar', 'System'), ('MenuItem', 'System'), ('Button', 'Minimize'), ('Button', 'Restore'), ('Button', 'Close'), ('Button', 'Alejar'), ('Text', '55%'), ('Button', 'Acercar'), ('Text', 'iPhone 1'), ('Button', 'Propiedades'), ('Button', 'Filtros'), ('MenuItem', 'Archivo (F)'), ('MenuItem', 'Editar'), ('MenuItem', 'Vista'), ('MenuItem', 'Paneles (D)'), ('MenuItem', 'Perfil'), ('MenuItem', 'Colección de Escenas'), ('MenuItem', 'Herramientas'), ('MenuItem', 'Ayuda (H)'), ('Text', '00:00:00'), ('Text', '00:00:00'), ('Text', 'CPU: 40.3%'), ('Text', '30.00 / 30.00 FPS'), ('Pane', 'Escenas'), ('ListItem', 'Escena'), ('ListItem', 'Bienvenida'), ('ListItem', 'Alabanza'), ('ListItem', 'Prédica'), ('ListItem', 'Versículo'), ('Button', 'Agregar'), ('Button', 'Eliminar'), ('Button', 'Abrir filtros de la escena'), ('Button', 'Mover arriba'), ('Button', 'Mover abajo'), ('Button', 'Float'), ('Pane', 'Fuentes'), ('ListItem', 'iPhone 1'), ('Button', 'Agregar'), ('Button', 'Eliminar'), ('Button', 'Propiedades'), ('Button', 'Mover arriba'), ('Button', 'Mover abajo'), ('Button', 'Float'), ('Pane', 'Mezclador de audio'), ('Button', 'iPhone 1'), ('Text', 'iPhone 1'), ('CheckBox', \"Silenciar 'iPhone 1'\"), ('Text', '0.0 dB'), ('Text', 'Activo'), ('Slider', \"Deslizador de volumen para 'iPhone 1': (actualmente silenciado)\"), ('CheckBox', '0 oculto/s'), ('Button', 'Propiedades de Audio avanzadas'), ('Button', 'Opciones'), ('Button', 'Float'), ('Pane', 'Transiciones de escena'), ('ComboBox', 'Transición'), ('Text', 'Duración'), ('Spinner', '300 ms'), ('Button', 'Añadir transición configurable'), ('Button', 'Quitar transición configurable'), ('Button', 'Propiedades de la transición'), ('Button', 'Float'), ('Pane', 'Controles'), ('Button', 'Iniciar Transmisión'), ('Button', 'Iniciar Grabación'), ('Button', 'Modo Estudio'), ('Button', 'Ajustes'), ('Button', 'Float'), ('Pane', 'Vertical'), ('ComboBox', 'Encuadre'), ('Slider', 'Parte de la imagen que se conserva'), ('Button', 'Cerrar'), ('Button', 'Float'), ('Pane', 'Multistream'), ('Text', 'Agrega las plataformas donde quieres transmitir.'), ('Button', 'Agregar plataforma'), ('Button', 'Calidad'), ('Button', 'Transmitir a todas'), ('Button', 'Cerrar'), ('Button', 'Float'), ('Pane', 'Servicio'), ('CheckBox', 'Bienvenida'), ('CheckBox', 'Alabanza'), ('CheckBox', 'Prédica'), ('CheckBox', 'Versículo'), ('Text', 'JC Lyrics conectado'), ('Text', 'iPhone 1: esperando video'), ('Button', 'Conectar iPhone'), ('Button', 'Cámaras y JC Lyrics'), ('Button', 'Cerrar'), ('Button', 'Float')]"
+  "t": 1798051551.1018875,
+  "tipo": "transmision",
+  "texto": "Detener todas"
  },
  {
-  "t": 1798050383.6119523,
+  "t": 1798051552.9118767,
+  "tipo": "bien",
+  "texto": "La transmisión termina: 1.8 s"
+ },
+ {
+  "t": 1798051555.926469,
+  "tipo": "cuadros",
+  "texto": ""
+ },
+ {
+  "t": 1798051556.55528,
+  "tipo": "bien",
+  "texto": "JC Stream se cierra bien: 3.2 s"
+ },
+ {
+  "t": 1798051556.557294,
   "tipo": "fin",
-  "texto": "3 fallas"
+  "texto": "1 fallas"
  }
 ]

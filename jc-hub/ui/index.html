@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
 <title>JC Hub</title>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -10,13 +10,19 @@
 <header>
   <img src="logo.svg" alt="">
   <h1>JC Hub</h1>
+  <button id="ayuda" type="button">Ayuda</button>
   <label>Esta computadora <input id="nombre" maxlength="60" spellcheck="false"></label>
 </header>
 <main>
   <p id="error" role="alert" hidden></p>
+  <div id="hub-nuevo" role="status" hidden></div>
   <section aria-labelledby="t-apps">
-    <h2 id="t-apps">Apps</h2>
+    <div class="titulo">
+      <h2 id="t-apps">Apps</h2>
+      <button id="buscar-versiones">Buscar actualizaciones</button>
+    </div>
     <div id="apps"></div>
+    <p id="revision" class="suave" role="status"></p>
   </section>
   <section aria-labelledby="t-red">
     <div class="titulo">
@@ -28,6 +34,29 @@
     <p id="vacio" class="suave"></p>
   </section>
 </main>
+<dialog id="dialogo-ayuda" aria-labelledby="t-ayuda">
+  <h2 id="t-ayuda">Usar dos computadoras</h2>
+  <ol>
+    <li>Instala JC Hub en las dos y conéctalas a la misma red, por Wi-Fi o por cable. Si Windows pregunta por la red, elige <b>Permitir</b>.</li>
+    <li>Arriba, ponle un nombre a cada una, por ejemplo "Letras" y "Transmisión".</li>
+    <li>En la de las letras, abre JC Lyrics.</li>
+    <li>En la de la transmisión, presiona <b>Conectar</b> junto al nombre de la otra y abre JC Stream.</li>
+  </ol>
+  <p>La conexión se recuerda y vuelve sola si la red se corta. Deja JC Hub abierto en las dos.</p>
+  <h2>Si no aparece la otra computadora</h2>
+  <ul>
+    <li>Revisa que las dos estén en la misma red. El Wi-Fi para visitas suele impedir que se vean entre sí.</li>
+    <li>En Windows, marca la red como <b>Privada</b>: Configuración, Red e Internet, propiedades de la red.</li>
+    <li>Abre JC Lyrics en la otra y presiona <b>Buscar</b>. Si sigue igual, prueba con cable de red.</li>
+  </ul>
+  <h2>Acerca de</h2>
+  <p>JC Hub <span id="version"></span></p>
+  <p>JC Hub, JC Lyrics y JC Stream son software libre, con licencia GNU GPL versión 2 o posterior, y se entregan sin garantía.
+    Código: <a href="https://github.com/ejcervantesejce-ux/jc-stream" target="_blank">JC Hub y JC Stream</a>,
+    <a href="https://github.com/ejcervantesejce-ux/jc-lyrics" target="_blank">JC Lyrics</a>.</p>
+  <p>JC Stream está basado en <a href="https://obsproject.com/" target="_blank">OBS Studio</a>. No está afiliado al Proyecto OBS.</p>
+  <form method="dialog"><button class="principal">Cerrar</button></form>
+</dialog>
 <script src="ventana.js"></script>
 </body>
 </html>

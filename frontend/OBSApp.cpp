@@ -435,21 +435,21 @@ static bool MakeUserDirs()
 {
 	char path[512];
 
-	if (GetAppConfigPath(path, sizeof(path), "obs-studio/basic") <= 0) {
+	if (GetAppConfigPath(path, sizeof(path), "jc-stream/basic") <= 0) {
 		return false;
 	}
 	if (!do_mkdir(path)) {
 		return false;
 	}
 
-	if (GetAppConfigPath(path, sizeof(path), "obs-studio/logs") <= 0) {
+	if (GetAppConfigPath(path, sizeof(path), "jc-stream/logs") <= 0) {
 		return false;
 	}
 	if (!do_mkdir(path)) {
 		return false;
 	}
 
-	if (GetAppConfigPath(path, sizeof(path), "obs-studio/profiler_data") <= 0) {
+	if (GetAppConfigPath(path, sizeof(path), "jc-stream/profiler_data") <= 0) {
 		return false;
 	}
 	if (!do_mkdir(path)) {
@@ -457,7 +457,7 @@ static bool MakeUserDirs()
 	}
 
 #ifdef _WIN32
-	if (GetAppConfigPath(path, sizeof(path), "obs-studio/crashes") <= 0) {
+	if (GetAppConfigPath(path, sizeof(path), "jc-stream/crashes") <= 0) {
 		return false;
 	}
 	if (!do_mkdir(path)) {
@@ -465,14 +465,14 @@ static bool MakeUserDirs()
 	}
 #endif
 
-	if (GetAppConfigPath(path, sizeof(path), "obs-studio/updates") <= 0) {
+	if (GetAppConfigPath(path, sizeof(path), "jc-stream/updates") <= 0) {
 		return false;
 	}
 	if (!do_mkdir(path)) {
 		return false;
 	}
 
-	if (GetAppConfigPath(path, sizeof(path), "obs-studio/plugin_config") <= 0) {
+	if (GetAppConfigPath(path, sizeof(path), "jc-stream/plugin_config") <= 0) {
 		return false;
 	}
 	if (!do_mkdir(path)) {
@@ -482,9 +482,9 @@ static bool MakeUserDirs()
 	return true;
 }
 
-constexpr std::string_view OBSProfileSubDirectory = "obs-studio/basic/profiles";
-constexpr std::string_view OBSScenesSubDirectory = "obs-studio/basic/scenes";
-constexpr std::string_view OBSPluginManagerSubDirectory = "obs-studio/plugin_manager";
+constexpr std::string_view OBSProfileSubDirectory = "jc-stream/basic/profiles";
+constexpr std::string_view OBSScenesSubDirectory = "jc-stream/basic/scenes";
+constexpr std::string_view OBSPluginManagerSubDirectory = "jc-stream/plugin_manager";
 
 static bool MakeUserProfileDirs()
 {
@@ -565,7 +565,7 @@ bool OBSApp::InitGlobalConfig()
 {
 	char path[512];
 
-	int len = GetAppConfigPath(path, sizeof(path), "obs-studio/global.ini");
+	int len = GetAppConfigPath(path, sizeof(path), "jc-stream/global.ini");
 	if (len <= 0) {
 		return false;
 	}
@@ -637,7 +637,7 @@ bool OBSApp::InitGlobalConfig()
 
 bool OBSApp::InitUserConfig(std::filesystem::path &userConfigLocation, uint32_t lastVersion)
 {
-	const std::string userConfigFile = userConfigLocation.u8string() + "/obs-studio/user.ini";
+	const std::string userConfigFile = userConfigLocation.u8string() + "/jc-stream/user.ini";
 
 	int errorCode = userConfig.Open(userConfigFile.c_str(), CONFIG_OPEN_ALWAYS);
 
@@ -720,8 +720,8 @@ void OBSApp::MigrateLegacySettings(const uint32_t lastVersion)
 	}
 }
 
-static constexpr string_view OBSGlobalIniPath = "/obs-studio/global.ini";
-static constexpr string_view OBSUserIniPath = "/obs-studio/user.ini";
+static constexpr string_view OBSGlobalIniPath = "/jc-stream/global.ini";
+static constexpr string_view OBSUserIniPath = "/jc-stream/user.ini";
 
 bool OBSApp::MigrateGlobalSettings()
 {
@@ -761,6 +761,16 @@ bool OBSApp::MigrateGlobalSettings()
 	return true;
 }
 
+/* Strings that name JC Stream live in locale/jc, on top of the upstream files,
+ * so that upstream translations can be merged without conflicts. */
+static void AddBrandLocale(lookup_t *lookup, const std::string &lang)
+{
+	std::string path;
+	if (GetDataFilePath(("locale/jc/" + lang + ".ini").c_str(), path)) {
+		text_lookup_add(lookup, path.c_str());
+	}
+}
+
 bool OBSApp::InitLocale()
 {
 	ProfileScope("OBSApp::InitLocale");
@@ -790,6 +800,8 @@ bool OBSApp::InitLocale()
 		return false;
 	}
 
+	AddBrandLocale(textLookup, DEFAULT_LANG);
+
 	bool defaultLang = astrcmpi(lang, DEFAULT_LANG) == 0;
 
 	if (userLocale && defaultLang) {
@@ -814,6 +826,8 @@ bool OBSApp::InitLocale()
 				continue;
 			}
 
+			AddBrandLocale(textLookup, locale_);
+
 			blog(LOG_INFO, "Using preferred locale '%s'", locale_.c_str());
 			locale = locale_;
 
@@ -836,6 +850,7 @@ bool OBSApp::InitLocale()
 		if (!text_lookup_add(textLookup, path.c_str())) {
 			blog(LOG_ERROR, "Failed to add locale file '%s'", path.c_str());
 		}
+		AddBrandLocale(textLookup, lang);
 	} else {
 		blog(LOG_ERROR, "Could not find locale file '%s'", file.str().c_str());
 	}
@@ -883,7 +898,7 @@ bool LoadBranchesFile(vector<UpdateBranch> &out)
 	string error;
 	string branchesText;
 
-	BPtr<char> branchesFilePath = GetAppConfigPathPtr("obs-studio/updates/branches.json");
+	BPtr<char> branchesFilePath = GetAppConfigPathPtr("jc-stream/updates/branches.json");
 
 	QFile branchesFile(branchesFilePath.Get());
 	if (!branchesFile.open(QIODevice::ReadOnly)) {
@@ -999,7 +1014,7 @@ OBSApp::OBSApp(int &argc, char **argv, profiler_name_store_t *store)
 		crashHandler_ = std::make_unique<OBS::CrashHandler>(appLaunchUUID_);
 	}
 
-	sleepInhibitor = os_inhibit_sleep_create("OBS Video/audio");
+	sleepInhibitor = os_inhibit_sleep_create("JC Stream Video/audio");
 
 #ifndef __APPLE__
 	setWindowIcon(QIcon::fromTheme("obs", QIcon(":/res/images/obs.png")));
@@ -1021,7 +1036,7 @@ static void move_basic_to_profiles(void)
 {
 	char path[512];
 
-	if (GetAppConfigPath(path, 512, "obs-studio/basic") <= 0) {
+	if (GetAppConfigPath(path, 512, "jc-stream/basic") <= 0) {
 		return;
 	}
 
@@ -1032,7 +1047,7 @@ static void move_basic_to_profiles(void)
 	}
 
 	const std::filesystem::path profilesPath =
-		App()->userProfilesLocation / std::filesystem::u8path("obs-studio/basic/profiles");
+		App()->userProfilesLocation / std::filesystem::u8path("jc-stream/basic/profiles");
 
 	if (std::filesystem::exists(profilesPath)) {
 		return;
@@ -1085,7 +1100,7 @@ static void move_basic_to_scene_collections(void)
 {
 	char path[512];
 
-	if (GetAppConfigPath(path, 512, "obs-studio/basic") <= 0) {
+	if (GetAppConfigPath(path, 512, "jc-stream/basic") <= 0) {
 		return;
 	}
 
@@ -1096,7 +1111,7 @@ static void move_basic_to_scene_collections(void)
 	}
 
 	const std::filesystem::path sceneCollectionPath =
-		App()->userScenesLocation / std::filesystem::u8path("obs-studio/basic/scenes");
+		App()->userScenesLocation / std::filesystem::u8path("jc-stream/basic/scenes");
 
 	if (std::filesystem::exists(sceneCollectionPath)) {
 		return;
@@ -1188,10 +1203,9 @@ void OBSApp::AppInit()
 void OBSApp::checkForUncleanShutdown()
 {
 	bool hasUncleanShutdown = crashHandler_->hasUncleanShutdown();
-	bool hasNewCrashLog = crashHandler_->hasNewCrashLog();
 
 	if (hasUncleanShutdown) {
-		UncleanLaunchAction launchAction = handleUncleanShutdown(hasNewCrashLog);
+		UncleanLaunchAction launchAction = handleUncleanShutdown(false);
 
 		safe_mode = launchAction.useSafeMode;
 
@@ -1220,7 +1234,7 @@ static bool StartupOBS(const char *locale, profiler_name_store_t *store)
 {
 	char path[512];
 
-	if (GetAppConfigPath(path, sizeof(path), "obs-studio/plugin_config") <= 0) {
+	if (GetAppConfigPath(path, sizeof(path), "jc-stream/plugin_config") <= 0) {
 		return false;
 	}
 
@@ -1405,7 +1419,8 @@ bool OBSApp::IsPortableMode()
 
 bool OBSApp::IsUpdaterDisabled()
 {
-	return opt_disable_updater;
+	/* The upstream updater would replace JC Stream with OBS Studio. */
+	return true;
 }
 
 bool OBSApp::IsMissingFilesCheckDisabled()
@@ -1462,14 +1477,14 @@ void OBSApp::uploadLastAppLog() const
 {
 	OBSBasic *basicWindow = static_cast<OBSBasic *>(GetMainWindow());
 
-	basicWindow->UploadLog("obs-studio/logs", GetLastLog(), OBS::LogFileType::LastAppLog);
+	basicWindow->UploadLog("jc-stream/logs", GetLastLog(), OBS::LogFileType::LastAppLog);
 }
 
 void OBSApp::uploadCurrentAppLog() const
 {
 	OBSBasic *basicWindow = static_cast<OBSBasic *>(GetMainWindow());
 
-	basicWindow->UploadLog("obs-studio/logs", GetCurrentLog(), OBS::LogFileType::CurrentAppLog);
+	basicWindow->UploadLog("jc-stream/logs", GetCurrentLog(), OBS::LogFileType::CurrentAppLog);
 }
 
 void OBSApp::uploadLastCrashLog()
@@ -1481,8 +1496,7 @@ OBS::LogFileState OBSApp::getLogFileState(OBS::LogFileType type) const
 {
 	switch (type) {
 	case OBS::LogFileType::CrashLog: {
-		bool hasNewCrashLog = crashHandler_->hasNewCrashLog();
-
+	
 		return (hasNewCrashLog) ? OBS::LogFileState::New : OBS::LogFileState::Uploaded;
 	}
 	case OBS::LogFileType::CurrentAppLog:

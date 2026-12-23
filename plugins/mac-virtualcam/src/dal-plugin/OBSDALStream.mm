@@ -157,7 +157,7 @@
         NSURL *homeUrl = [fileManager homeDirectoryForCurrentUser];
         NSURL *customUrl =
             [homeUrl URLByAppendingPathComponent:
-                         @"Library/Application Support/obs-studio/plugin_config/mac-virtualcam/placeholder.png"];
+                         @"Library/Application Support/jc-stream/plugin_config/mac-virtualcam/placeholder.png"];
         NSString *customPlaceHolder = customUrl.path;
         if ([fileManager isReadableFileAtPath:customPlaceHolder])
             placeHolderPath = customPlaceHolder;
@@ -426,11 +426,11 @@
 {
     switch (address.mSelector) {
         case kCMIOObjectPropertyName:
-            *static_cast<CFStringRef *>(data) = CFSTR("OBS Virtual Camera");
+            *static_cast<CFStringRef *>(data) = CFSTR("JC Stream Virtual Camera");
             *dataUsed = sizeof(CFStringRef);
             break;
         case kCMIOObjectPropertyElementName:
-            *static_cast<CFStringRef *>(data) = CFSTR("OBS Virtual Camera Stream Element");
+            *static_cast<CFStringRef *>(data) = CFSTR("JC Stream Virtual Camera Stream Element");
             *dataUsed = sizeof(CFStringRef);
             break;
         case kCMIOObjectPropertyManufacturer:

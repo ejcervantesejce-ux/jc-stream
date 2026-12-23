@@ -101,11 +101,9 @@
         "OBS_CODESIGN_IDENTITY": {"type": "STRING", "value": "$penv{CODESIGN_IDENT}"},
         "OBS_CODESIGN_TEAM": {"type": "STRING", "value": "$penv{CODESIGN_TEAM}"},
         "OBS_PROVISIONING_PROFILE": {"type": "STRING", "value": "$penv{PROVISIONING_PROFILE}"},
-        "VIRTUALCAM_DEVICE_UUID": {"type": "STRING", "value": "7626645E-4425-469E-9D8B-97E0FA59AC75"},
-        "VIRTUALCAM_SINK_UUID": {"type": "STRING", "value": "A3F16177-7044-4DD8-B900-72E2419F7A9A"},
-        "VIRTUALCAM_SOURCE_UUID": {"type": "STRING", "value": "A8D7B8AA-65AD-4D21-9C42-66480DBFA8E1"},
-        "SPARKLE_APPCAST_URL": {"type": "STRING", "value": "https://obsproject.com/osx_update/updates_$(ARCHS)_v2.xml"},
-        "SPARKLE_PUBLIC_KEY": {"type": "STRING", "value": "HQ5/Ba9VHOuEWaM0jtVjZzgHKFJX9YTl+HNVpgNF0iM="},
+        "VIRTUALCAM_DEVICE_UUID": {"type": "STRING", "value": "C794BFD8-0CE3-4968-9EE7-5AD599C5415B"},
+        "VIRTUALCAM_SINK_UUID": {"type": "STRING", "value": "BD619C48-742B-4E1D-BE56-6D83B8EA5C6B"},
+        "VIRTUALCAM_SOURCE_UUID": {"type": "STRING", "value": "38AD2E5E-6305-4C08-8344-7024FDC50B24"},
         "ENABLE_BROWSER": true
       }
     },
@@ -169,7 +167,7 @@
       "toolset": "v143,version=14.44",
       "cacheVariables": {
         "GPU_PRIORITY_VAL": {"type": "STRING", "value": "$penv{GPU_PRIORITY_VAL}"},
-        "VIRTUALCAM_GUID": {"type": "STRING", "value": "A3FCE0F5-3493-419F-958A-ABA1250EC20B"},
+        "VIRTUALCAM_GUID": {"type": "STRING", "value": "3FA9A215-73F2-4FE0-A142-1E7766AA7DA8"},
         "ENABLE_BROWSER": true
       }
     },
@@ -198,7 +196,7 @@
       "generator": "Visual Studio 18 2026",
       "cacheVariables": {
         "GPU_PRIORITY_VAL": {"type": "STRING", "value": "$penv{GPU_PRIORITY_VAL}"},
-        "VIRTUALCAM_GUID": {"type": "STRING", "value": "A3FCE0F5-3493-419F-958A-ABA1250EC20B"},
+        "VIRTUALCAM_GUID": {"type": "STRING", "value": "3FA9A215-73F2-4FE0-A142-1E7766AA7DA8"},
         "ENABLE_AJA": false,
         "ENABLE_BROWSER": true,
         "ENABLE_SCRIPTING": false,

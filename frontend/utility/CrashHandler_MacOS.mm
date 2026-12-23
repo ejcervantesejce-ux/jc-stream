@@ -74,7 +74,7 @@ namespace OBS {
             NSString *fileName = nil;
             [entry getResourceValue:&fileName forKey:NSURLNameKey error:nil];
 
-            if ([fileName hasPrefix:@"OBS"] && [fileName hasSuffix:@".ips"]) {
+            if ([fileName hasPrefix:@"JCStream"] && [fileName hasSuffix:@".ips"]) {
                 [reportCandidates addObject:entry];
             }
         }

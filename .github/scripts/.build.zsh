@@ -200,9 +200,9 @@ build() {
         } else {
           run_xcodebuild ${build_args}
 
-          rm -rf OBS.app
-          mkdir OBS.app
-          ditto frontend/${config}/OBS.app OBS.app
+          rm -rf JCStream.app
+          mkdir JCStream.app
+          ditto frontend/${config}/JCStream.app JCStream.app
         }
       }
       popd

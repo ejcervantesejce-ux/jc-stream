@@ -41,12 +41,19 @@ if("${CMAKE_CURRENT_BINARY_DIR}" STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
 # Set default global project variables
-set(OBS_COMPANY_NAME "OBS Project")
-set(OBS_PRODUCT_NAME "OBS Studio")
+set(OBS_COMPANY_NAME "JC Stream")
+set(OBS_PRODUCT_NAME "JC Stream")
 set(OBS_WEBSITE "https://www.obsproject.com")
 set(OBS_COMMENTS "Free and open source software for video recording and live streaming")
 set(OBS_LEGAL_COPYRIGHT "(C) Lain Bailey")
 set(OBS_CMAKE_VERSION 3.0.0)
+
+# JC Stream has its own version. OBS_VERSION stays at the upstream release this
+# tree is based on, because plugins and scripts check it for compatibility.
+set(JC_STREAM_VERSION "0.1.0")
+if(NOT DEFINED OBS_VERSION_OVERRIDE)
+  set(OBS_VERSION_OVERRIDE "33.0.3")
+endif()
 
 # Configure default version strings
 set(_obs_default_version "0" "0" "1")

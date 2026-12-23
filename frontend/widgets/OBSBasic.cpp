@@ -1221,12 +1221,24 @@ void OBSBasic::OBSInit()
 
 #if defined(_WIN32) || defined(__APPLE__)
 	if (App()->IsUpdaterDisabled()) {
+		ui->actionCheckForUpdates->setVisible(false);
 		ui->actionCheckForUpdates->setEnabled(false);
 #if defined(_WIN32)
+		ui->actionRepair->setVisible(false);
 		ui->actionRepair->setEnabled(false);
 #endif
 	}
 #endif
+
+	/* These upload logs to, or open support channels of, the OBS Project,
+	 * which does not support this application. */
+	for (QAction *action : {ui->actionUploadCurrentLog, ui->actionUploadLastLog, ui->actionUploadLastCrashLog,
+				ui->actionWebsite, ui->actionDiscord}) {
+		if (action) {
+			action->setVisible(false);
+			action->setEnabled(false);
+		}
+	}
 
 #ifndef WHATSNEW_ENABLED
 	delete ui->actionShowWhatsNew;
@@ -1982,12 +1994,7 @@ void OBSBasic::UpdateTitleBar()
 	const char *profile = config_get_string(App()->GetUserConfig(), "Basic", "Profile");
 	const char *sceneCollection = config_get_string(App()->GetUserConfig(), "Basic", "SceneCollection");
 
-	name << "OBS ";
-	if (previewProgramMode) {
-		name << "Studio ";
-	}
-
-	name << App()->GetVersionString(false);
+	name << "JC Stream " << JC_STREAM_VERSION;
 	if (safe_mode) {
 		name << " (" << Str("TitleBar.SafeMode") << ")";
 	}

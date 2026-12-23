@@ -31,7 +31,8 @@
 !CODESTYLE.md
 !COPYING
 !INSTALL
-!README.rst
+!README.md
+!README.obs.rst
 
 # Exclude lock files
 *.lock.json

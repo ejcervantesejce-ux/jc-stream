@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <string_view>
 
 namespace JCStream {
 
@@ -112,10 +113,20 @@ void RenderScene(ProgramSource *source, const obs_video_info &program, size_t in
 	gs_enable_framebuffer_srgb(previous);
 }
 
+/** The transitions that look the same when the scenes are drawn one by one. */
+bool IsSimpleTransition(obs_source_t *transition)
+{
+	const std::string_view id = obs_source_get_unversioned_id(transition);
+	return id == "fade_transition" || id == "cut_transition";
+}
+
 /**
- * Draws the scenes one by one, instead of the finished program, when any of
- * them has lyrics with a vertical version. Transitions between them are
- * always a fade.
+ * Draws the scenes one by one, instead of the finished program. The program
+ * is usually 1080p, and its vertical crop is only 607 pixels wide. Drawing the
+ * scene again takes the crop from the camera at its own resolution, and allows
+ * replacing the lyrics with their vertical version.
+ *
+ * Returns false during the transitions that cannot be drawn this way.
  */
 bool RenderScenes(ProgramSource *source, const obs_video_info &program)
 {
@@ -125,9 +136,6 @@ bool RenderScenes(ProgramSource *source, const obs_video_info &program)
 	}
 
 	if (obs_source_get_type(output) != OBS_SOURCE_TYPE_TRANSITION) {
-		if (!VerticalTwins::SceneHasTwins(output)) {
-			return false;
-		}
 		RenderScene(source, program, 0, output, 1.0f);
 		return true;
 	}
@@ -135,7 +143,7 @@ bool RenderScenes(ProgramSource *source, const obs_video_info &program)
 	const float progress = obs_transition_get_time(output);
 	if (progress >= 1.0f) {
 		OBSSourceAutoRelease scene = obs_transition_get_active_source(output);
-		if (!scene || !VerticalTwins::SceneHasTwins(scene)) {
+		if (!scene) {
 			return false;
 		}
 		RenderScene(source, program, 0, scene, 1.0f);
@@ -144,7 +152,9 @@ bool RenderScenes(ProgramSource *source, const obs_video_info &program)
 
 	OBSSourceAutoRelease from = obs_transition_get_source(output, OBS_TRANSITION_SOURCE_A);
 	OBSSourceAutoRelease to = obs_transition_get_source(output, OBS_TRANSITION_SOURCE_B);
-	if (!(from && VerticalTwins::SceneHasTwins(from)) && !(to && VerticalTwins::SceneHasTwins(to))) {
+	/* The horizontal lyrics would be cropped, so with them it is always a fade. */
+	const bool hasTwins = (from && VerticalTwins::SceneHasTwins(from)) || (to && VerticalTwins::SceneHasTwins(to));
+	if (!hasTwins && !IsSimpleTransition(output)) {
 		return false;
 	}
 	if (from) {

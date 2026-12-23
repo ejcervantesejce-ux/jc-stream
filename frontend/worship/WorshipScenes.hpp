@@ -32,8 +32,13 @@ struct Camera {
 	/** Source that already exists. Empty if it has to be created for the device. */
 	QString sourceUuid;
 	QString device;
+	/** Number of the phone, or 0 if it is not one. */
+	int phone = 0;
 
-	bool operator==(const Camera &other) const { return sourceUuid == other.sourceUuid && device == other.device; }
+	bool operator==(const Camera &other) const
+	{
+		return sourceUuid == other.sourceUuid && device == other.device && phone == other.phone;
+	}
 };
 
 /**
@@ -91,6 +96,11 @@ public:
 	QUrl Address() const;
 	/** Creates what is missing. Keeps the changes made to the scenes that exist. */
 	void SetUp(const QUrl &address, const Cameras &cameras);
+
+	/** Milliseconds that the microphones wait for the image of the cameras. */
+	static bool HasMicrophone();
+	static int SoundDelay();
+	static void SetSoundDelay(int milliseconds);
 
 	LyricsState GetLyricsState() const { return lyricsState; }
 

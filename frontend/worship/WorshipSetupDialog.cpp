@@ -8,6 +8,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QVBoxLayout>
 
 #include "moc_WorshipSetupDialog.cpp"
@@ -96,6 +97,14 @@ WorshipSetupDialog::WorshipSetupDialog(QWidget *parent, const WorshipScenes *sce
 	searchResult->hide();
 	form->addRow(QString(), searchResult);
 
+	soundDelay = new QSpinBox(this);
+	soundDelay->setRange(0, 3000);
+	soundDelay->setSingleStep(50);
+	soundDelay->setSuffix(" ms");
+	soundDelay->setValue(WorshipScenes::SoundDelay());
+	soundDelay->setEnabled(WorshipScenes::HasMicrophone());
+	form->addRow(QTStr("JCStream.Worship.SoundDelay"), soundDelay);
+
 	auto buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
 	accept = buttons->addButton(QTStr("JCStream.Worship.Save"), QDialogButtonBox::AcceptRole);
 	accept->setDefault(true);
@@ -104,10 +113,10 @@ WorshipSetupDialog::WorshipSetupDialog(QWidget *parent, const WorshipScenes *sce
 	connect(address, &QComboBox::editTextChanged, this, [this]() { accept->setEnabled(Address().isValid()); });
 
 	auto layout = new QVBoxLayout(this);
-	layout->addWidget(
-		AddNote(this, cameras.empty() ? "JCStream.Worship.SetUp.NoCameras" : "JCStream.Worship.SetUp.Help"));
+	layout->addWidget(AddNote(this, "JCStream.Worship.SetUp.Help"));
 	layout->addLayout(form);
 	layout->addWidget(AddNote(this, "JCStream.Worship.Address.Help"));
+	layout->addWidget(AddNote(this, "JCStream.Worship.SoundDelay.Help"));
 	layout->addWidget(buttons);
 }
 
@@ -124,6 +133,11 @@ WorshipScenes::Cameras WorshipSetupDialog::SelectedCameras() const
 QUrl WorshipSetupDialog::Address() const
 {
 	return WorshipScenes::ParseAddress(address->currentText());
+}
+
+int WorshipSetupDialog::SoundDelay() const
+{
+	return soundDelay->value();
 }
 
 void WorshipSetupDialog::Search()

@@ -8,6 +8,7 @@
 class QComboBox;
 class QLabel;
 class QPushButton;
+class QSpinBox;
 
 namespace JCStream {
 
@@ -21,6 +22,7 @@ class WorshipSetupDialog : public QDialog {
 	QComboBox *address;
 	QPushButton *search;
 	QLabel *searchResult;
+	QSpinBox *soundDelay;
 	QPushButton *accept;
 
 	void Search();
@@ -31,6 +33,7 @@ public:
 
 	WorshipScenes::Cameras SelectedCameras() const;
 	QUrl Address() const;
+	int SoundDelay() const;
 };
 
 } // namespace JCStream

@@ -1,4 +1,5 @@
 #include "WorshipDock.hpp"
+#include "PhoneDialog.hpp"
 #include "WorshipSetupDialog.hpp"
 
 #include <OBSApp.hpp>
@@ -35,6 +36,8 @@ ButtonText Describe(Moment moment)
 	return {"", ""};
 }
 
+constexpr int phoneInterval = 2000;
+
 } // namespace
 
 WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
@@ -63,7 +66,16 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	lyrics->setWordWrap(true);
 	lyrics->setAlignment(Qt::AlignCenter);
 	layout->addWidget(lyrics);
+
+	phones = new QLabel(this);
+	phones->setWordWrap(true);
+	phones->setAlignment(Qt::AlignCenter);
+	layout->addWidget(phones);
 	layout->addStretch();
+
+	connectPhone = new QPushButton(QTStr("JCStream.Phone.Connect"), this);
+	connect(connectPhone, &QPushButton::clicked, this, &WorshipDock::ConnectPhone);
+	layout->addWidget(connectPhone);
 
 	setUp = new QPushButton(this);
 	setUp->setEnabled(WorshipScenes::Supported());
@@ -73,6 +85,9 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	connect(&scenes, &WorshipScenes::ScenesChanged, this, &WorshipDock::UpdateScenes);
 	connect(&scenes, &WorshipScenes::CurrentChanged, this, &WorshipDock::UpdateCurrent);
 	connect(&scenes, &WorshipScenes::LyricsStateChanged, this, &WorshipDock::UpdateLyricsState);
+
+	connect(&phoneTimer, &QTimer::timeout, this, &WorshipDock::UpdatePhones);
+	phoneTimer.start(phoneInterval);
 
 	UpdateScenes();
 	UpdateLyricsState();
@@ -88,6 +103,7 @@ void WorshipDock::UpdateScenes()
 	}
 	setUp->setText(QTStr(exists ? "JCStream.Worship.Change" : "JCStream.Worship.SetUp"));
 	UpdateCurrent();
+	UpdatePhones();
 }
 
 void WorshipDock::UpdateCurrent()
@@ -116,6 +132,29 @@ void WorshipDock::UpdateLyricsState()
 	}
 }
 
+void WorshipDock::UpdatePhones()
+{
+	const std::vector<int> inUse = PhoneCamera::InUse();
+	phones->setVisible(!inUse.empty());
+	connectPhone->setVisible(!inUse.empty());
+
+	monitor.Check();
+	bool allSending = true;
+	QStringList lines;
+	for (int phone : inUse) {
+		const bool sending = monitor.IsSending(phone);
+		allSending = allSending && sending;
+		lines.append(QTStr(sending ? "JCStream.Phone.Connected" : "JCStream.Phone.Waiting")
+				     .arg(PhoneCamera::Name(phone)));
+	}
+
+	const QString text = lines.join('\n');
+	if (phones->text() != text) {
+		phones->setText(text);
+		setClasses(phones, allSending ? "text-success" : "text-warning");
+	}
+}
+
 void WorshipDock::Show(Moment moment)
 {
 	if (scenes.Find(moment)) {
@@ -132,8 +171,18 @@ void WorshipDock::SetUp()
 {
 	WorshipSetupDialog dialog(this, &scenes);
 	if (dialog.exec() == QDialog::Accepted) {
+		const size_t phonesBefore = PhoneCamera::InUse().size();
 		scenes.SetUp(dialog.Address(), dialog.SelectedCameras());
+		WorshipScenes::SetSoundDelay(dialog.SoundDelay());
+		if (PhoneCamera::InUse().size() > phonesBefore) {
+			ConnectPhone();
+		}
 	}
+}
+
+void WorshipDock::ConnectPhone()
+{
+	PhoneDialog(this).exec();
 }
 
 } // namespace JCStream

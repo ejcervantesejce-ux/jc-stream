@@ -1,4 +1,5 @@
 #include "WorshipScenes.hpp"
+#include "PhoneCamera.hpp"
 
 #include <OBSApp.hpp>
 #include <multistream/VerticalTwins.hpp>
@@ -23,6 +24,7 @@ constexpr const char *defaultAddress = "http://localhost:4000";
 constexpr int defaultPort = 4000;
 constexpr int pollInterval = 3000;
 constexpr int fadeDuration = 700;
+constexpr int64_t nanosecondsPerMillisecond = 1000000;
 /* One lost answer is normal over Wi-Fi. */
 constexpr int maxMissedAnswers = 2;
 
@@ -119,6 +121,18 @@ void SetMark(obs_source_t *source, const char *name, const char *value)
 	obs_data_set_string(data, name, value);
 }
 
+/** The microphones of the audio settings, where the mixing console is connected. */
+template<typename Action> void ForEachMicrophone(Action action)
+{
+	/* Channels 1 and 2 are the sound of the computer. */
+	for (uint32_t channel = 3; channel <= 6; channel++) {
+		OBSSourceAutoRelease microphone = obs_get_output_source(channel);
+		if (microphone) {
+			action(microphone.Get());
+		}
+	}
+}
+
 std::vector<OBSSource> Inputs()
 {
 	std::vector<OBSSource> inputs;
@@ -187,7 +201,8 @@ QString DeviceOf(obs_source_t *source)
 
 Camera DescribeCamera(obs_source_t *source)
 {
-	return {QT_UTF8(obs_source_get_name(source)), QT_UTF8(obs_source_get_uuid(source)), DeviceOf(source)};
+	return {QT_UTF8(obs_source_get_name(source)), QT_UTF8(obs_source_get_uuid(source)), DeviceOf(source),
+		PhoneCamera::NumberOf(source)};
 }
 
 /** The camera that the setup placed in the scene. */
@@ -236,6 +251,15 @@ OBSSource GetOrCreateCamera(const Camera &camera)
 	if (!camera.sourceUuid.isEmpty()) {
 		OBSSourceAutoRelease source = obs_get_source_by_uuid(QT_TO_UTF8(camera.sourceUuid));
 		return source.Get();
+	}
+
+	if (camera.phone) {
+		for (const OBSSource &source : Inputs()) {
+			if (PhoneCamera::NumberOf(source) == camera.phone) {
+				return source;
+			}
+		}
+		return PhoneCamera::Create(camera.phone, UnusedName(camera.name));
 	}
 
 	/* Many cameras can only be opened once, so the scenes share the source. */
@@ -433,6 +457,13 @@ std::vector<Camera> WorshipScenes::AvailableCameras() const
 			cameras.push_back(std::move(device));
 		}
 	}
+
+	const std::vector<int> phones = PhoneCamera::InUse();
+	for (int phone = 1; phone <= PhoneCamera::maxPhones; phone++) {
+		if (std::find(phones.begin(), phones.end(), phone) == phones.end()) {
+			cameras.push_back({PhoneCamera::Name(phone), QString(), QString(), phone});
+		}
+	}
 	return cameras;
 }
 
@@ -528,6 +559,34 @@ void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras)
 
 	emit ScenesChanged();
 	Poll();
+}
+
+bool WorshipScenes::HasMicrophone()
+{
+	bool found = false;
+	ForEachMicrophone([&found](obs_source_t *) { found = true; });
+	return found;
+}
+
+int WorshipScenes::SoundDelay()
+{
+	int delay = 0;
+	ForEachMicrophone([&delay](obs_source_t *microphone) {
+		delay = std::max(delay, (int)(obs_source_get_sync_offset(microphone) / nanosecondsPerMillisecond));
+	});
+	return delay;
+}
+
+void WorshipScenes::SetSoundDelay(int milliseconds)
+{
+	/* Someone may have given each microphone its own delay in the mixer. */
+	if (milliseconds == SoundDelay()) {
+		return;
+	}
+	ForEachMicrophone([milliseconds](obs_source_t *microphone) {
+		obs_source_set_sync_offset(microphone, milliseconds * nanosecondsPerMillisecond);
+	});
+	obs_frontend_save();
 }
 
 void WorshipScenes::ResetTwins()

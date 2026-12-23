@@ -20,6 +20,10 @@ salen de [JC Lyrics](https://github.com/ejcervantesejce-ux/jc-lyrics), abierto e
 la red (**Buscar** la encuentra), con fuentes de navegador que apuntan a `/salida/…`. JC Lyrics no necesita ningún
 cambio. Si la red se corta, la letra que estaba al aire se queda y las páginas se vuelven a cargar cuando regresa.
 
+Hasta tres iPhone envían su video por Wi-Fi con la app Blackmagic Camera (`PhoneCamera`). Cada uno llama por SRT a su
+propio puerto UDP, del 5001 al 5003, y **Conectar iPhone** le da los ajustes con un código QR. Llega con cerca de un
+segundo de retraso; **Atrasar el sonido** ajusta los micrófonos.
+
 En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
 
 Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.

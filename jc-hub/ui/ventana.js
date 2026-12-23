@@ -89,6 +89,15 @@ function dibujar(e) {
   if (d && !pcs.some(c => c.clave === d.clave)) pcs.unshift({ clave: d.clave, nombre: d.nombre, ips: [] });
   $('computadoras').replaceChildren(...pcs.map(pc => dibujarPc(pc, e)));
 
+  $('version').textContent = e.hub.version;
+  $('hub-nuevo').hidden = !e.hub.nueva;
+  if (e.hub.nueva) {
+    const { tarea } = e.hub;
+    const texto = !tarea ? `Hay una versión nueva de JC Hub: ${e.hub.nueva}` :
+      tarea.progreso === null ? 'Preparando la actualización…' : `Descargando JC Hub… ${Math.round(tarea.progreso * 100)} %`;
+    $('hub-nuevo').replaceChildren(crear('span', { textContent: texto }), ...(tarea ? [] : [boton('Actualizar', 'actualizarHub', undefined, true, 'hub')]));
+  }
+
   $('buscar').disabled = e.buscando;
   $('buscar').textContent = e.buscando ? 'Buscando…' : 'Buscar';
   $('vacio').textContent = pcs.length || e.buscando ? '' :
@@ -98,6 +107,7 @@ function dibujar(e) {
 }
 
 $('buscar').onclick = () => pedir('buscar');
+$('ayuda').onclick = () => $('dialogo-ayuda').showModal();
 $('nombre').onchange = () => { pedir('nombre', $('nombre').value); $('nombre').blur(); };
 $('nombre').onkeydown = ev => { if (ev.key === 'Enter') $('nombre').blur(); };
 hub.alCambiar(dibujar);

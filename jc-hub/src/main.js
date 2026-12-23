@@ -1,17 +1,18 @@
 /* JC Hub: instala y abre las apps JC, y conecta JC Stream con el JC Lyrics de otra computadora. */
-const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, nativeImage, shell } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const catalogo = require('./catalogo');
-const { Apps } = require('./apps');
+const { catalogo, hub } = require('./catalogo');
+const { Apps, compararVersiones } = require('./apps');
 const { Red } = require('./red');
 const { Puente } = require('./puente');
 const { AQUI, PUERTO_LYRICS, versionLyrics } = require('./protocolo');
 
 const REVISAR_APPS_CADA = 4000;
 const REVISAR_VERSIONES_CADA = 6 * 3600 * 1000;
+const ENLACES = ['https://github.com/ejcervantesejce-ux/', 'https://obsproject.com/'];
 const ICONO = path.join(__dirname, '..', 'recursos', 'icono.png');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
@@ -21,6 +22,7 @@ let apps, red, puente, ajustes;
 let abiertas = new Set();
 let lyricsAqui = null;          // versión de JC Lyrics abierta en esta computadora
 let preparando = true;
+let hubNuevo = null;            // versión publicada de JC Hub, si es más nueva que esta
 const tareas = new Map();       // id de app → { progreso } mientras se instala
 
 // ------------------------------------------------ ajustes
@@ -45,7 +47,7 @@ function estado() {
     windows: process.platform === 'win32',
     apps: catalogo.map(a => ({
       id: a.id, nombre: a.nombre, descripcion: a.descripcion, icono: a.icono,
-      desdeArchivo: !!a.fuente.zip && !apps.disponibles.has(a.id),
+      desdeArchivo: !!a.fuente.dentro && !apps.disponibles.has(a.id),
       instalada: apps.instaladas.has(a.id),
       version: (apps.instaladas.get(a.id) || {}).version || '',
       nueva: apps.hayNueva(a.id) ? apps.disponibles.get(a.id) : null,
@@ -58,6 +60,7 @@ function estado() {
     buscando: !!red.buscando,
     visible: red.visible,
     miId: ajustes.id,
+    hub: { version: app.getVersion(), nueva: hubNuevo, tarea: tareas.get(hub.id) || null },
   };
 }
 
@@ -98,6 +101,10 @@ function recordarDestino() {
 
 // ------------------------------------------------ acciones de la ventana
 const acciones = {
+  async actualizarHub() {
+    await conTarea(hub.id, progreso => apps.actualizarHub(hub, progreso));
+    app.quit();
+  },
   estado: () => estado(),
   buscar: () => { red.buscar(); },
   conectar,
@@ -145,7 +152,10 @@ function mostrar() {
     width: 1000, height: 760, minWidth: 640, minHeight: 520, backgroundColor: '#0e1114', title: 'JC Hub', icon: ICONO, autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
-  ventana.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  ventana.webContents.setWindowOpenHandler(({ url }) => {
+    if (ENLACES.some(e => url.startsWith(e))) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   ventana.webContents.on('will-navigate', e => e.preventDefault());
   ventana.loadFile(path.join(__dirname, '..', 'ui', 'index.html'));
   // Al cerrar la ventana sigue en la bandeja, para no cortar la letra a mitad del culto
@@ -196,7 +206,14 @@ app.whenReady().then(async () => {
   try { await apps.detectar(); } catch (e) { console.error('No se pudo revisar qué apps están instaladas:', e); }
   preparando = false;
   avisar();
-  const revisarVersiones = () => apps.revisarVersiones().then(avisar);
+  const revisarVersiones = async () => {
+    await apps.revisarVersiones();
+    try {
+      const publicada = await apps.publicada(hub);
+      hubNuevo = publicada && compararVersiones(publicada.version, app.getVersion()) > 0 ? publicada.version : null;
+    } catch { /* sin internet: se intenta en la próxima vuelta */ }
+    avisar();
+  };
   revisarVersiones();
   setInterval(revisarVersiones, REVISAR_VERSIONES_CADA);
 });

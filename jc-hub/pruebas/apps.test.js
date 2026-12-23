@@ -7,7 +7,7 @@ const http = require('http');
 const crypto = require('crypto');
 const { once } = require('events');
 const { execFileSync } = require('child_process');
-const catalogo = require('../src/catalogo');
+const { catalogo, hub } = require('../src/catalogo');
 const { Apps, compararVersiones, leerManifiesto, leerPublicaciones } = require('../src/apps');
 
 function carpetaTemporal(t) {
@@ -45,6 +45,7 @@ test('elige la versión publicada más nueva de JC Stream', () => {
   ];
   assert.equal(leerPublicaciones(lista, fuente).version, '0.10.0');
   assert.equal(leerPublicaciones(lista.slice(3), fuente), null);
+  assert.equal(leerPublicaciones(lista, hub.fuente).archivo, 'JC-Hub-0.9.0-Windows.exe');
 });
 
 test('rechaza una descarga dañada', async t => {

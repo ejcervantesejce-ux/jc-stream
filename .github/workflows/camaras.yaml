@@ -1,0 +1,25 @@
+name: Comparar cámaras (temporal)
+on:
+  push:
+    branches: [claude/project-thread-eaxu6x]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  camaras:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - run: |
+          gh run download 51399922252 -n jc-stream-windows-x64 -D C:\t\z
+          7z x (Get-Item C:\t\z\jc-stream-*.zip)[0].FullName -oC:\t\jc | Out-Null
+          curl.exe -sSL --fail -o C:\t\obs.zip https://github.com/obsproject/obs-studio/releases/download/32.0.2/OBS-Studio-32.0.2-Windows-x64.zip
+          7z x C:\t\obs.zip -oC:\t\obs | Out-Null
+          pip install -q --disable-pip-version-check websocket-client pyvirtualcam numpy imageio-ffmpeg
+          $dll = (Get-ChildItem C:\t\obs -Recurse -Filter obs-virtualcam-module64.dll)[0].FullName
+          Start-Process regsvr32 -ArgumentList "/s `"$dll`"" -Wait
+      - run: python test/tmp/camaras.py

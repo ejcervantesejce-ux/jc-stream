@@ -15,4 +15,6 @@ target_sources(
     multistream/VerticalCanvas.hpp
     multistream/VerticalDock.cpp
     multistream/VerticalDock.hpp
+    multistream/VerticalTwins.cpp
+    multistream/VerticalTwins.hpp
 )

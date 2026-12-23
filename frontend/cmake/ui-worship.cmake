@@ -1,0 +1,10 @@
+target_sources(
+  obs-studio
+  PRIVATE
+    worship/WorshipDock.cpp
+    worship/WorshipDock.hpp
+    worship/WorshipScenes.cpp
+    worship/WorshipScenes.hpp
+    worship/WorshipSetupDialog.cpp
+    worship/WorshipSetupDialog.hpp
+)

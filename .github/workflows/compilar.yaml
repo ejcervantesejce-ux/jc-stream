@@ -46,6 +46,9 @@ jobs:
 
           Expand-Archive $zip prueba
           if (!(Test-Path prueba\bin\64bit\JCStream.exe)) { throw "Falta JCStream.exe en el zip" }
+      - name: Abrir JC Lyrics para la prueba
+        shell: bash
+        run: test/servicio/preparar.sh "$(cygpath "$APPDATA")/jc-stream"
       - name: Comprobar que arranca
         shell: pwsh
         working-directory: build_x64/prueba/bin/64bit
@@ -104,10 +107,7 @@ jobs:
       - name: Comprobar que arranca
         working-directory: build_macos
         run: |
-          # Da por vista la ventana de permisos, que esperaría a que alguien la cierre.
-          ajustes="$HOME/Library/Application Support/jc-stream"
-          mkdir -p "$ajustes"
-          printf '[General]\nMacOSPermissionsDialogLastShown=1\n' > "$ajustes/global.ini"
+          "$GITHUB_WORKSPACE/test/servicio/preparar.sh" "$HOME/Library/Application Support/jc-stream"
           "dmg/JC Stream.app/Contents/MacOS/JCStream" --multi > salida.txt 2>&1 &
           app=$!
           sleep 45

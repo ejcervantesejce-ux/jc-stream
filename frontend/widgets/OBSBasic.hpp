@@ -450,10 +450,11 @@ private:
 	QPointer<QDockWidget> statsDock;
 	QPointer<QDockWidget> verticalDock;
 	QPointer<QDockWidget> multistreamDock;
+	QPointer<QDockWidget> worshipDock;
 	std::unique_ptr<JCStream::MultistreamEngine> multistream;
 
 	void CreateMultistream();
-	/** Puts both docks in their default place, on the right side. */
+	/** Puts the docks in their default place, on the right side. */
 	void ResetMultistreamDocks();
 	void DestroyMultistream();
 	QByteArray startingDockLayout;

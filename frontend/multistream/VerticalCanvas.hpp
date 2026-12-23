@@ -7,7 +7,8 @@ namespace JCStream {
 /**
  * 9:16 canvas that shows the program output, either cropped to fill the
  * frame or whole with black bars. It follows scene changes and transitions
- * because it draws the finished program image.
+ * because it draws the finished program image. Scenes with lyrics are drawn
+ * with the version of the lyrics made for this format (see VerticalTwins).
  */
 class VerticalCanvas {
 	OBSCanvasAutoRelease canvas;

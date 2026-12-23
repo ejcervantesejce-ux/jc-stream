@@ -41,6 +41,7 @@
 #include <multistream/MultistreamDock.hpp>
 #include <multistream/MultistreamEngine.hpp>
 #include <multistream/VerticalDock.hpp>
+#include <multistream/VerticalTwins.hpp>
 #include <settings/OBSBasicSettings.hpp>
 #include <utility/QuickTransition.hpp>
 #include <utility/SceneRenameDelegate.hpp>
@@ -50,6 +51,7 @@
 #endif
 #include <widgets/AudioMixer.hpp>
 #include <widgets/OBSProjector.hpp>
+#include <worship/WorshipDock.hpp>
 
 #include <OBSStudioAPI.hpp>
 #ifdef BROWSER_AVAILABLE
@@ -262,7 +264,8 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	statsDock->resize(700, 200);
 
 	for (auto [dock, name, title] : {std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
-					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"}}) {
+					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"},
+					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"}}) {
 		*dock = new OBSDock(this);
 		(*dock)->setObjectName(name);
 		(*dock)->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable |
@@ -433,6 +436,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	SETUP_DOCK(statsDock);
 	SETUP_DOCK(verticalDock);
 	SETUP_DOCK(multistreamDock);
+	SETUP_DOCK(worshipDock);
 #undef SETUP_DOCK
 
 	// Register shortcuts for Undo/Redo
@@ -968,6 +972,7 @@ void OBSBasic::OBSInit()
 	CreateHotkeys();
 
 	InitPrimitives();
+	JCStream::VerticalTwins::RegisterTypes();
 
 	sceneDuplicationMode = config_get_bool(App()->GetUserConfig(), "BasicWindow", "SceneDuplicationMode");
 	swapScenesMode = config_get_bool(App()->GetUserConfig(), "BasicWindow", "SwapScenesMode");
@@ -1142,6 +1147,12 @@ void OBSBasic::OBSInit()
 		if (!restoreState(dockState)) {
 			on_resetDocks_triggered(true);
 		}
+	}
+
+	/* The layout saved by 0.1.0 does not have this dock, which would leave it hidden. */
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded")) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded", true);
+		worshipDock->setVisible(true);
 	}
 
 	bool pre23Defaults = config_get_bool(App()->GetUserConfig(), "General", "Pre23Defaults");
@@ -1599,15 +1610,17 @@ void OBSBasic::CreateMultistream()
 	multistream = std::make_unique<JCStream::MultistreamEngine>();
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
+	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
 }
 
 void OBSBasic::ResetMultistreamDocks()
 {
-	for (QDockWidget *dock : {verticalDock.data(), multistreamDock.data()}) {
+	for (QDockWidget *dock : {verticalDock.data(), multistreamDock.data(), worshipDock.data()}) {
 		dock->setFloating(false);
 		addDockWidget(Qt::RightDockWidgetArea, dock);
 		dock->setVisible(true);
 	}
+	splitDockWidget(worshipDock, verticalDock, Qt::Horizontal);
 	splitDockWidget(verticalDock, multistreamDock, Qt::Vertical);
 }
 
@@ -1616,6 +1629,7 @@ void OBSBasic::DestroyMultistream()
 	/* The widgets use the engine, so they go first. */
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
+	delete worshipDock->widget();
 	multistream.reset();
 }
 

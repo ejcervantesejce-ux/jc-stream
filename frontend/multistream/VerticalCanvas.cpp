@@ -1,4 +1,5 @@
 #include "VerticalCanvas.hpp"
+#include "VerticalTwins.hpp"
 
 #include <graphics/matrix4.h>
 #include <util/platform.h>
@@ -17,6 +18,18 @@ struct ProgramSource {
 	std::atomic<float> position = 0.5f;
 	std::atomic<uint32_t> width = 0;
 	std::atomic<uint32_t> height = 0;
+
+	/* Images of the two scenes of a transition. */
+	gs_texrender_t *scenes[2] = {};
+
+	~ProgramSource()
+	{
+		obs_enter_graphics();
+		for (gs_texrender_t *scene : scenes) {
+			gs_texrender_destroy(scene);
+		}
+		obs_leave_graphics();
+	}
 };
 
 void UpdateSource(void *data, obs_data_t *settings)
@@ -28,15 +41,9 @@ void UpdateSource(void *data, obs_data_t *settings)
 	source->height = (uint32_t)obs_data_get_int(settings, "height");
 }
 
-void RenderSource(void *data, gs_effect_t *)
+/** Places something with the size of the program on the vertical canvas. */
+void ApplyFraming(const ProgramSource *source, const obs_video_info &program)
 {
-	auto source = static_cast<ProgramSource *>(data);
-
-	obs_video_info program;
-	if (!obs_get_video_info(&program) || !program.base_width || !program.base_height) {
-		return;
-	}
-
 	const float width = (float)source->width;
 	const float height = (float)source->height;
 	const float scaleX = width / (float)program.base_width;
@@ -47,9 +54,124 @@ void RenderSource(void *data, gs_effect_t *)
 	const float extraX = width - (float)program.base_width * scale;
 	const float extraY = height - (float)program.base_height * scale;
 
-	gs_matrix_push();
 	gs_matrix_translate3f(extraX * (crop ? source->position.load() : 0.5f), extraY * 0.5f, 0.0f);
 	gs_matrix_scale3f(scale, scale, 1.0f);
+}
+
+/** Draws a scene with the vertical version of its lyrics, and adds the result to the canvas. */
+void RenderScene(ProgramSource *source, const obs_video_info &program, size_t index, obs_source_t *scene, float opacity)
+{
+	const uint32_t width = source->width;
+	const uint32_t height = source->height;
+
+	gs_texrender_t *&texrender = source->scenes[index];
+	if (!texrender) {
+		texrender = gs_texrender_create(GS_RGBA, GS_ZS_NONE);
+	}
+	gs_texrender_reset(texrender);
+	if (!gs_texrender_begin_with_color_space(texrender, width, height, GS_CS_SRGB)) {
+		return;
+	}
+
+	vec4 black;
+	vec4_set(&black, 0.0f, 0.0f, 0.0f, 1.0f);
+	gs_clear(GS_CLEAR_COLOR, &black, 0.0f, 0);
+	gs_ortho(0.0f, (float)width, 0.0f, (float)height, -100.0f, 100.0f);
+
+	gs_blend_state_push();
+	gs_reset_blend_state();
+
+	gs_matrix_push();
+	ApplyFraming(source, program);
+	VerticalTwins::RenderWithoutHorizontal(scene);
+	gs_matrix_pop();
+	VerticalTwins::RenderVertical(scene, (float)width, (float)height);
+
+	gs_blend_state_pop();
+	gs_texrender_end(texrender);
+
+	gs_texture_t *texture = gs_texrender_get_texture(texrender);
+	if (!texture) {
+		return;
+	}
+
+	const bool previous = gs_framebuffer_srgb_enabled();
+	gs_enable_framebuffer_srgb(true);
+
+	gs_effect_t *effect = obs_get_base_effect(OBS_EFFECT_DEFAULT);
+	gs_effect_set_texture_srgb(gs_effect_get_param_by_name(effect, "image"), texture);
+	gs_effect_set_float(gs_effect_get_param_by_name(effect, "multiplier"), opacity);
+
+	gs_blend_state_push();
+	gs_blend_function(GS_BLEND_ONE, GS_BLEND_ONE);
+	while (gs_effect_loop(effect, "DrawMultiply")) {
+		gs_draw_sprite(texture, 0, 0, 0);
+	}
+	gs_blend_state_pop();
+
+	gs_enable_framebuffer_srgb(previous);
+}
+
+/**
+ * Draws the scenes one by one, instead of the finished program, when any of
+ * them has lyrics with a vertical version. Transitions between them are
+ * always a fade.
+ */
+bool RenderScenes(ProgramSource *source, const obs_video_info &program)
+{
+	OBSSourceAutoRelease output = obs_get_output_source(0);
+	if (!output) {
+		return false;
+	}
+
+	if (obs_source_get_type(output) != OBS_SOURCE_TYPE_TRANSITION) {
+		if (!VerticalTwins::SceneHasTwins(output)) {
+			return false;
+		}
+		RenderScene(source, program, 0, output, 1.0f);
+		return true;
+	}
+
+	const float progress = obs_transition_get_time(output);
+	if (progress >= 1.0f) {
+		OBSSourceAutoRelease scene = obs_transition_get_active_source(output);
+		if (!scene || !VerticalTwins::SceneHasTwins(scene)) {
+			return false;
+		}
+		RenderScene(source, program, 0, scene, 1.0f);
+		return true;
+	}
+
+	OBSSourceAutoRelease from = obs_transition_get_source(output, OBS_TRANSITION_SOURCE_A);
+	OBSSourceAutoRelease to = obs_transition_get_source(output, OBS_TRANSITION_SOURCE_B);
+	if (!(from && VerticalTwins::SceneHasTwins(from)) && !(to && VerticalTwins::SceneHasTwins(to))) {
+		return false;
+	}
+	if (from) {
+		RenderScene(source, program, 0, from, 1.0f - progress);
+	}
+	if (to) {
+		RenderScene(source, program, 1, to, progress);
+	}
+	return true;
+}
+
+void RenderSource(void *data, gs_effect_t *)
+{
+	auto source = static_cast<ProgramSource *>(data);
+
+	obs_video_info program;
+	if (!obs_get_video_info(&program) || !program.base_width || !program.base_height || !source->width ||
+	    !source->height) {
+		return;
+	}
+
+	if (RenderScenes(source, program)) {
+		return;
+	}
+
+	gs_matrix_push();
+	ApplyFraming(source, program);
 	obs_render_main_texture();
 	gs_matrix_pop();
 }
@@ -83,6 +205,9 @@ void RegisterSource()
 	};
 	info.get_height = [](void *data) -> uint32_t {
 		return static_cast<ProgramSource *>(data)->height;
+	};
+	info.video_tick = [](void *, float) {
+		VerticalTwins::Tick();
 	};
 	info.video_render = RenderSource;
 	obs_register_source(&info);

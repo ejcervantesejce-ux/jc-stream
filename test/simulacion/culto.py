@@ -275,7 +275,12 @@ def culto():
     comprobar("El código para el iPhone trae la dirección de esta computadora", True, direccion)
     foto("stream-2-conectar-iphone")
     en_a("telefono", direccion)
-    esperar("Llega el video del iPhone por la red", lambda: any("recibiendo video" in t for t in textos(cuadro)), 45)
+    if not esperar("Llega el video del iPhone por la red", lambda: any("recibiendo video" in t for t in textos(cuadro)), 45, exigir=False):
+        for orden in (["wsl", "-d", "Ubuntu-24.04", "-u", "root", "--", "tail", "-n", "20", "/srv/telefono.txt"],
+                      ["powershell", "-Command", "Get-NetUDPEndpoint -LocalPort 5001 | Out-String; Get-NetFirewallApplicationFilter | "
+                       "Where-Object Program -like '*JCStream*' | Get-NetFirewallRule | Select-Object DisplayName, Action, Enabled | Out-String"]):
+            subprocess.run(orden, timeout=90)
+        raise RuntimeError("Sin video del iPhone")
     foto("stream-2-iphone-conectado")
     send_keys("{ESC}")
     cuadro.wait_not("visible", 10)

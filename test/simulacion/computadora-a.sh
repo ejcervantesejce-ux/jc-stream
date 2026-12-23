@@ -52,7 +52,9 @@ telefono) # <cortar|volver|dirección srt://>: un iPhone con Blackmagic Camera e
     iptables $accion OUTPUT -p udp --dport 5001 -j DROP
     iptables $accion INPUT -p udp --sport 5001 -j DROP
     ;;
-  *) setsid nohup bash "$0" enviar "$2" > /srv/telefono.txt 2>&1 < /dev/null & ;;
+  *) setsid nohup bash "$0" enviar "$2" > /srv/telefono.txt 2>&1 < /dev/null &
+    # Si este guion termina antes de que arranque, WSL se lo lleva
+    sleep 3 ;;
   esac
   ;;
 enviar)

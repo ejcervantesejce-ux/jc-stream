@@ -124,26 +124,3 @@ jobs:
             build_macos/captura-mac.png
           if-no-files-found: error
           retention-days: 14
-
-  publicar:
-    name: Publicar versión de prueba
-    needs: [windows, mac]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: read
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Subir los programas a Releases
-        run: |
-          version=$(sed -n 's/^set(JC_STREAM_VERSION "\(.*\)").*/\1/p' cmake/common/bootstrap.cmake)
-          etiqueta="v$version-prueba"
-          gh run download ${{ github.run_id }} --dir archivos
-          gh release view "$etiqueta" > /dev/null 2>&1 ||
-            gh release create "$etiqueta" --prerelease --target "$GITHUB_SHA" --title "JC Stream $version (prueba)" \
-              --notes "Versión de prueba sin firmar. Windows y Mac muestran un aviso al abrirla por primera vez."
-          find archivos -type f -exec gh release upload "$etiqueta" --clobber {} +

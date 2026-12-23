@@ -30,12 +30,12 @@ function leerManifiesto(yml, url) {
 }
 
 /** La versión más nueva de una app en la lista de versiones de GitHub, o null si no hay ninguna. */
-function leerPublicaciones(lista, { etiqueta, zip }) {
+function leerPublicaciones(lista, { etiqueta, archivo }) {
   const versiones = [];
   for (const p of lista) {
     if (p.draft || p.prerelease || !p.tag_name.startsWith(etiqueta)) continue;
     for (const a of p.assets) {
-      const [, version] = a.name.match(zip) || [];
+      const [, version] = a.name.match(archivo) || [];
       const [, valor] = (a.digest || '').match(/^sha256:([0-9a-f]{64})$/) || [];
       if (version && valor) versiones.push({ version, archivo: a.name, huella: { tipo: 'sha256', forma: 'hex', valor }, url: a.browser_download_url });
     }
@@ -49,6 +49,7 @@ class Apps {
     Object.assign(this, { catalogo, carpeta, temporal });
     this.instaladas = new Map();   // id → { version, programa }
     this.disponibles = new Map();  // id → versión publicada
+    this.sinPublicar = new Set();  // ids de las que todavía no tienen ninguna versión para descargar
   }
 
   app(id) {
@@ -104,13 +105,17 @@ class Apps {
     return manifiesto ? leerManifiesto(await r.text(), manifiesto) : leerPublicaciones(await r.json(), app.fuente);
   }
 
+  /** Busca la última versión de cada app. Devuelve los nombres de las que no se pudieron revisar; esas conservan lo que había. */
   async revisarVersiones() {
+    const fallaron = [];
     await Promise.all(this.catalogo.map(async app => {
       try {
         const publicada = await this.publicada(app);
-        if (publicada) this.disponibles.set(app.id, publicada.version);
-      } catch { /* sin internet: se queda lo que había */ }
+        if (publicada) { this.disponibles.set(app.id, publicada.version); this.sinPublicar.delete(app.id); }
+        else { this.disponibles.delete(app.id); this.sinPublicar.add(app.id); }
+      } catch { fallaron.push(app.nombre); }
     }));
+    return fallaron;
   }
 
   hayNueva(id) {
@@ -133,7 +138,7 @@ class Apps {
     try {
       await this.descargar(publicada.url, archivo, publicada.huella, progreso);
       progreso(null);
-      if (app.fuente.zip) await this.instalarZip(id, archivo);
+      if (app.fuente.dentro) await this.instalarZip(id, archivo);
       else await ejecutar(archivo, ['/S']);
     } finally {
       fs.rmSync(carpeta, { recursive: true, force: true, maxRetries: 5 });
@@ -171,14 +176,14 @@ class Apps {
       let nueva = path.join(obra, 'a');
       await this.extraer(zip, nueva);
       let nombreZip = path.basename(zip);
-      const interior = fs.readdirSync(nueva).find(n => app.fuente.zip.test(n));
+      const interior = fs.readdirSync(nueva).find(n => app.fuente.archivo.test(n));
       if (interior) {
         await this.extraer(path.join(nueva, interior), path.join(obra, 'b'));
         nueva = path.join(obra, 'b');
         nombreZip = interior;
       }
       if (!fs.existsSync(path.join(nueva, app.fuente.dentro))) throw new Error(`Ese archivo no es ${app.nombre} para Windows.`);
-      const version = (nombreZip.match(app.fuente.zip) || [])[1] || '';
+      const version = (nombreZip.match(app.fuente.archivo) || [])[1] || '';
       fs.writeFileSync(path.join(nueva, 'jc-hub-version.txt'), version);
 
       const destino = path.join(this.carpeta, app.nombre);
@@ -202,6 +207,22 @@ class Apps {
     try { await ejecutar(programa, argumentos); } catch { throw new Error('No se pudo abrir ese archivo. ¿Se descargó completo?'); }
   }
 
+  // ------------------------------------------------ actualizar JC Hub
+  /** Descarga el instalador nuevo de JC Hub y lo lanza. Al volver, hay que cerrar JC Hub: el instalador lo abre otra vez. */
+  async actualizarHub(hub, progreso) {
+    if (!WINDOWS) throw new Error('Por ahora JC Hub se actualiza solo en Windows.');
+    // Actualizar corta la letra unos segundos: nunca a mitad de una transmisión
+    if ((await this.abiertas()).has('stream')) throw new Error('Cierra JC Stream antes de actualizar JC Hub.');
+    const publicada = await this.publicada(hub);
+    if (!publicada) throw new Error('No hay una versión nueva de JC Hub.');
+    const carpeta = path.join(this.temporal, 'jc-hub-actualizacion');
+    fs.rmSync(carpeta, { recursive: true, force: true });
+    fs.mkdirSync(carpeta, { recursive: true });
+    const archivo = path.join(carpeta, publicada.archivo);
+    await this.descargar(publicada.url, archivo, publicada.huella, progreso);
+    await this.lanzar(archivo, ['/S', '--updated', '--force-run']);
+  }
+
   async exigirCerrada(app) {
     if ((await this.abiertas()).has(app.id)) throw new Error(`Cierra ${app.nombre} antes de instalarlo.`);
   }
@@ -210,9 +231,13 @@ class Apps {
   abrir(id) {
     const instalada = this.instaladas.get(id);
     if (!instalada) throw new Error(`${this.app(id).nombre} no está instalado.`);
+    return this.lanzar(instalada.programa, []);
+  }
+
+  lanzar(programa, argumentos) {
     return new Promise((resolver, rechazar) => {
       // JC Stream busca sus archivos a partir de la carpeta del programa
-      const proceso = spawn(instalada.programa, [], { cwd: path.dirname(instalada.programa), detached: true, stdio: 'ignore' });
+      const proceso = spawn(programa, argumentos, { cwd: path.dirname(programa), detached: true, stdio: 'ignore' });
       proceso.once('error', rechazar);
       proceso.once('spawn', () => { proceso.unref(); resolver(); });
     });

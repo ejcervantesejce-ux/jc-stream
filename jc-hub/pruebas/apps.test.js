@@ -7,7 +7,7 @@ const http = require('http');
 const crypto = require('crypto');
 const { once } = require('events');
 const { execFileSync } = require('child_process');
-const catalogo = require('../src/catalogo');
+const { Catalogo, catalogo, leerCatalogo, hub } = require('../src/catalogo');
 const { Apps, compararVersiones, leerManifiesto, leerPublicaciones } = require('../src/apps');
 
 function carpetaTemporal(t) {
@@ -45,6 +45,54 @@ test('elige la versión publicada más nueva de JC Stream', () => {
   ];
   assert.equal(leerPublicaciones(lista, fuente).version, '0.10.0');
   assert.equal(leerPublicaciones(lista.slice(3), fuente), null);
+  assert.equal(leerPublicaciones(lista, hub.fuente).archivo, 'JC-Hub-0.9.0-Windows.exe');
+});
+
+const NUEVA = {
+  id: 'anuncios', nombre: 'JC Anuncios', descripcion: 'Prueba', icono: 'jc-anuncios.png', programa: 'JCAnuncios.exe', nombreWindows: 'JC Anuncios',
+  fuente: { manifiesto: 'https://github.com/ejcervantesejce-ux/jc-anuncios/releases/latest/download/latest.yml' },
+};
+
+test('no acepta apps de otra cuenta ni rutas fuera de su carpeta', () => {
+  const con = cambio => ({ formato: 1, apps: [NUEVA, { ...NUEVA, ...cambio }] });
+  const zip = { publicaciones: 'https://api.github.com/repos/ejcervantesejce-ux/x/releases', etiqueta: 'x-v', archivo: 'x-{version}.zip' };
+  assert.equal(leerCatalogo(con({ fuente: { ...zip, dentro: 'bin/x.exe' } })).length, 2);
+  for (const malo of [
+    { fuente: { manifiesto: 'https://github.com/otra/x/latest.yml' } },
+    { fuente: { manifiesto: 'https://github.com/ejcervantesejce-ux/../otra/latest.yml' } },
+    { fuente: { ...zip, dentro: '../../x.exe' } }, { nombre: '..' }, { programa: 'a/b.exe' }, { icono: '../x.png' }, { fuente: undefined },
+  ]) assert.equal(leerCatalogo(con(malo)).length, 1, JSON.stringify(malo));
+  assert.throws(() => leerCatalogo({ formato: 2, apps: [NUEVA] }));
+});
+
+test('una app nueva del catálogo publicado aparece sola y se recuerda sin internet', async t => {
+  let codigo = 404;
+  const servidor = http.createServer((p, r) => {
+    r.statusCode = codigo;
+    r.end(p.url === '/catalogo.json' ? JSON.stringify({ formato: 1, apps: [NUEVA] }) : p.url === '/ui/jc-anuncios.png' ? 'png' : '');
+  });
+  await once(servidor.listen(0, '127.0.0.1'), 'listening');
+  t.after(() => { servidor.closeAllConnections(); servidor.close(); });
+  const opciones = { carpeta: path.join(carpetaTemporal(t), 'catalogo'), origen: `http://127.0.0.1:${servidor.address().port}/` };
+  const c = new Catalogo(opciones);
+  await c.actualizar();
+  assert.deepEqual(c.apps.map(a => a.id), ['lyrics', 'stream']);
+  codigo = 200;
+  await c.actualizar();
+  assert.equal(c.apps[0].imagen, `data:image/png;base64,${Buffer.from('png').toString('base64')}`);
+  codigo = 500;
+  await assert.rejects(c.actualizar());
+  assert.deepEqual(new Catalogo(opciones).apps.map(a => a.id), ['anuncios']);
+});
+
+test('dice qué apps no pudo revisar y cuáles no tienen descarga', async t => {
+  const servidor = http.createServer((p, r) => { r.statusCode = p.url === '/falla' ? 500 : 200; r.end('[]'); });
+  await once(servidor.listen(0, '127.0.0.1'), 'listening');
+  t.after(() => { servidor.closeAllConnections(); servidor.close(); });
+  const de = (id, ruta) => ({ id, nombre: id, fuente: { publicaciones: `http://127.0.0.1:${servidor.address().port}/${ruta}`, etiqueta: 'v', archivo: /x/ } });
+  const apps = new Apps({ catalogo: [de('a', 'falla'), de('b', 'vacia')], carpeta: '', temporal: '' });
+  assert.deepEqual(await apps.revisarVersiones(), ['a']);
+  assert.deepEqual([...apps.sinPublicar], ['b']);
 });
 
 test('rechaza una descarga dañada', async t => {

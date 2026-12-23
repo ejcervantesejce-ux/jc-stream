@@ -100,6 +100,7 @@ void OBSBasic::on_resetDocks_triggered(bool force)
 	resizeDocks({ui->scenesDock, ui->sourcesDock}, {sideDockWidth, sideDockWidth}, Qt::Horizontal);
 	resizeDocks({verticalDock, multistreamDock}, {sideDockWidth, sideDockWidth}, Qt::Horizontal);
 	resizeDocks({verticalDock, multistreamDock}, {height() / 2, height() / 2}, Qt::Vertical);
+	resizeDocks({worshipDock}, {180}, Qt::Horizontal);
 
 	activateWindow();
 }
@@ -122,6 +123,7 @@ void OBSBasic::on_lockDocks_toggled(bool lock)
 	statsDock->setFeatures(features);
 	verticalDock->setFeatures(features);
 	multistreamDock->setFeatures(features);
+	worshipDock->setFeatures(features);
 
 	for (int i = extraDocks.size() - 1; i >= 0; i--) {
 		extraDocks[i]->setFeatures(features);
@@ -210,7 +212,8 @@ bool OBSBasic::IsDockObjectNameUsed(const QString &name)
 	     << "controlsDock"
 	     << "statsDock"
 	     << "verticalDock"
-	     << "multistreamDock";
+	     << "multistreamDock"
+	     << "worshipDock";
 	list << extraDockNames;
 	list << extraCustomDockNames;
 

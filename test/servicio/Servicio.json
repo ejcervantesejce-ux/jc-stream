@@ -1,0 +1,178 @@
+{
+ "name": "Servicio",
+ "current_scene": "Alabanza",
+ "current_program_scene": "Alabanza",
+ "scene_order": [
+  {
+   "name": "Bienvenida"
+  },
+  {
+   "name": "Alabanza"
+  },
+  {
+   "name": "Prédica"
+  },
+  {
+   "name": "Versículo"
+  }
+ ],
+ "sources": [
+  {
+   "id": "color_source",
+   "versioned_id": "color_source_v3",
+   "name": "Cámara",
+   "uuid": "00000000-0000-4000-8000-000000000001",
+   "settings": {
+    "color": 4289221180,
+    "width": 1920,
+    "height": 1080
+   }
+  },
+  {
+   "id": "browser_source",
+   "name": "Letra",
+   "uuid": "00000000-0000-4000-8000-000000000002",
+   "muted": true,
+   "settings": {
+    "url": "http://localhost:4000/salida/jcstream-letra?camara=1&formato=horizontal&monitor=1",
+    "width": 1920,
+    "height": 1080,
+    "reroute_audio": true
+   },
+   "private_settings": {
+    "jcstream_lyrics": "band"
+   }
+  },
+  {
+   "id": "browser_source",
+   "name": "Pantalla",
+   "uuid": "00000000-0000-4000-8000-000000000003",
+   "muted": true,
+   "settings": {
+    "url": "http://localhost:4000/salida/jcstream-pantalla?camara=0&formato=horizontal&monitor=1",
+    "width": 1920,
+    "height": 1080,
+    "reroute_audio": true
+   },
+   "private_settings": {
+    "jcstream_lyrics": "screen"
+   }
+  },
+  {
+   "id": "scene",
+   "name": "Bienvenida",
+   "uuid": "00000000-0000-4000-8000-000000000011",
+   "settings": {
+    "custom_size": false,
+    "id_counter": 1,
+    "items": [
+     {
+      "name": "Cámara",
+      "source_uuid": "00000000-0000-4000-8000-000000000001",
+      "id": 1,
+      "visible": true,
+      "align": 5,
+      "pos": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "scale": {"x": 0.5, "y": 0.5}
+     }
+    ]
+   },
+   "private_settings": {
+    "jcstream_moment": "welcome"
+   }
+  },
+  {
+   "id": "scene",
+   "name": "Alabanza",
+   "uuid": "00000000-0000-4000-8000-000000000012",
+   "settings": {
+    "custom_size": false,
+    "id_counter": 2,
+    "items": [
+     {
+      "name": "Cámara",
+      "source_uuid": "00000000-0000-4000-8000-000000000001",
+      "id": 1,
+      "visible": true,
+      "align": 5,
+      "pos": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "scale": {"x": 0.5, "y": 0.5}
+     },
+     {
+      "name": "Letra",
+      "source_uuid": "00000000-0000-4000-8000-000000000002",
+      "id": 2,
+      "visible": true,
+      "align": 5,
+      "pos": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "scale": {"x": 0.5, "y": 0.5}
+     }
+    ]
+   },
+   "private_settings": {
+    "jcstream_moment": "worship"
+   }
+  },
+  {
+   "id": "scene",
+   "name": "Prédica",
+   "uuid": "00000000-0000-4000-8000-000000000013",
+   "settings": {
+    "custom_size": false,
+    "id_counter": 1,
+    "items": [
+     {
+      "name": "Cámara",
+      "source_uuid": "00000000-0000-4000-8000-000000000001",
+      "id": 1,
+      "visible": true,
+      "align": 5,
+      "pos": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "scale": {"x": 0.5, "y": 0.5}
+     }
+    ]
+   },
+   "private_settings": {
+    "jcstream_moment": "sermon"
+   }
+  },
+  {
+   "id": "scene",
+   "name": "Versículo",
+   "uuid": "00000000-0000-4000-8000-000000000014",
+   "settings": {
+    "custom_size": false,
+    "id_counter": 1,
+    "items": [
+     {
+      "name": "Pantalla",
+      "source_uuid": "00000000-0000-4000-8000-000000000003",
+      "id": 1,
+      "visible": true,
+      "align": 5,
+      "pos": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "scale": {"x": 0.5, "y": 0.5}
+     }
+    ]
+   },
+   "private_settings": {
+    "jcstream_moment": "verse"
+   }
+  }
+ ]
+}

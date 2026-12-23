@@ -1,6 +1,6 @@
 {
   "name": "jc-hub",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "description": "JC Hub: instala y abre las apps JC y las conecta entre computadoras.",
   "main": "src/main.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "node --test pruebas/*.test.js",
     "instalador": "electron-builder --win --publish never"
   },
-  "license": "UNLICENSED",
+  "license": "GPL-2.0-or-later",
   "private": true,
   "author": "J.C.",
   "devDependencies": {
@@ -25,8 +25,10 @@
     },
     "files": [
       "src/**/*",
+      "catalogo.json",
       "ui/**/*",
-      "recursos/icono.*"
+      "recursos/icono.*",
+      "LICENSE"
     ],
     "win": {
       "target": [

@@ -6,8 +6,8 @@ const http = require('http');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { Apps } = require('../src/apps');
-const catalogo = require('../src/catalogo');
-const { AQUI, versionLyrics } = require('../src/protocolo');
+const { catalogo, hub } = require('../src/catalogo');
+const { AQUI, versionLyrics, fichaHub } = require('../src/protocolo');
 
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 async function esperar(que, condicion, segundos) {
@@ -43,6 +43,12 @@ async function main() {
   await foto('2-instalando.png');
   await esperar('JC Lyrics queda instalado', async () => { const a = await estado('lyrics'); return a.instalada && !a.tarea; }, 240);
 
+  await evaluar("document.getElementById('buscar-versiones').click()");
+  await esperar('busca versiones nuevas y JC Lyrics queda al día', async () => {
+    const e = await estado(); const a = e.apps.find(x => x.id === 'lyrics');
+    return e.revisado && !e.revisando && !e.revisado.fallaron.includes('JC Lyrics') && a.version && a.version === a.disponible;
+  }, 60);
+
   // JC Stream, con un servidor que imita las versiones publicadas en GitHub
   const zip = fs.readFileSync(path.join(process.env.TEMP, 'jc-stream-0.0.1-windows-x64.zip'));
   const github = http.createServer((pedido, r) => r.end(pedido.url === '/zip' ? zip : JSON.stringify([{
@@ -72,6 +78,27 @@ async function main() {
   execFileSync('taskkill.exe', ['/F', '/IM', 'J.C. Lyrics.exe']);
   await esperar('JC Hub nota que se cerró', async () => !(await estado('lyrics')).abierta, 15);
   await foto('4-instaladas.png');
+
+  // JC Hub se actualiza: el mismo instalador hace de versión nueva, y JC Hub debe volver a abrirse solo
+  const nombre = fs.readdirSync('instaladores').find(n => hub.fuente.archivo.test(n));
+  const instalador = fs.readFileSync(path.join('instaladores', nombre));
+  const version = nombre.match(hub.fuente.archivo)[1];
+  const servidor = http.createServer((pedido, r) => r.end(pedido.url === '/exe' ? instalador : JSON.stringify([{
+    tag_name: `jc-hub-v${version}`, draft: false, prerelease: false, assets: [{
+      name: nombre, browser_download_url: `${origen}/exe`, digest: `sha256:${crypto.createHash('sha256').update(instalador).digest('hex')}`,
+    }],
+  }])));
+  await new Promise(r => servidor.listen(0, '127.0.0.1', r));
+  const origen = `http://127.0.0.1:${servidor.address().port}`;
+  await esperar('el JC Stream de mentira ya se cerró', async () => !(await apps.abiertas()).has('stream'), 20);
+  const antes = execFileSync('tasklist.exe', ['/FI', 'IMAGENAME eq JC Hub.exe', '/FO', 'CSV', '/NH'], { encoding: 'utf8' });
+  await apps.actualizarHub({ ...hub, fuente: { ...hub.fuente, publicaciones: origen } }, () => {});
+  cable.close();
+  execFileSync('taskkill.exe', ['/F', '/IM', 'JC Hub.exe'], { stdio: 'ignore' });
+  await esperar('JC Hub se actualiza y se vuelve a abrir', async () => {
+    const ahora = execFileSync('tasklist.exe', ['/FI', 'IMAGENAME eq JC Hub.exe', '/FO', 'CSV', '/NH'], { encoding: 'utf8' });
+    return ahora.includes('JC Hub.exe') && ahora !== antes && fichaHub('127.0.0.1');
+  }, 90);
 }
 
 main().then(() => process.exit(0), e => { console.error(e); process.exit(1); });

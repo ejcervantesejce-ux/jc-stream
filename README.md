@@ -9,8 +9,24 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 
 - [x] Base de OBS con nombre, icono, carpeta de ajustes y cámara virtual propios.
 - [x] Panel de multistream y formato vertical.
+- [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
+
+## Panel Servicio y JC Lyrics
+
+**Preparar escenas** crea las cuatro escenas del culto y pide la cámara de cada una. La letra y los versículos
+salen de [JC Lyrics](https://github.com/ejcervantesejce-ux/jc-lyrics), abierto en la misma computadora o en otra de
+la red (**Buscar** la encuentra), con fuentes de navegador que apuntan a `/salida/…`. JC Lyrics no necesita ningún
+cambio. Si la red se corta, la letra que estaba al aire se queda y las páginas se vuelven a cargar cuando regresa.
+
+Hasta tres iPhone envían su video por Wi-Fi con la app Blackmagic Camera (`PhoneCamera`). Cada uno llama por SRT a su
+propio puerto UDP, del 5001 al 5003, y **Conectar iPhone** le da los ajustes con un código QR. Llega con cerca de un
+segundo de retraso; **Atrasar el sonido** ajusta los micrófonos.
+
+En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
+
+Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.
 
 ## Compilar
 

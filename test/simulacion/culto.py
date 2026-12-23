@@ -154,19 +154,6 @@ def momento(nombre):
     anotar("momento", nombre)
 
 
-def pedir_a_obs(tipo, **datos):
-    """Un pedido por obs-websocket, solo para poner la cámara de repuesto."""
-    cable = websocket.create_connection("ws://127.0.0.1:4455", timeout=15)
-    cable.recv()
-    cable.send(json.dumps({"op": 1, "d": {"rpcVersion": 1}}))
-    cable.recv()
-    cable.send(json.dumps({"op": 6, "d": {"requestType": tipo, "requestId": "1", "requestData": datos}}))
-    while (r := json.loads(cable.recv()))["op"] != 7:
-        pass
-    cable.close()
-    return r["d"]
-
-
 def vigilar_cuadros():
     """Cada dos segundos anota a cuántos cuadros por segundo va JC Stream, según su barra de abajo."""
     comtypes.CoInitializeEx(0)
@@ -239,10 +226,6 @@ def culto():
     # Solo se deja puesto el idioma, que en la computadora de J sale de Windows
     AJUSTES.mkdir(parents=True, exist_ok=True)
     (AJUSTES / "user.ini").write_text("[General]\nLanguage=es-ES\n", "utf8")
-    ajustes_ws = AJUSTES / "plugin_config" / "obs-websocket"
-    ajustes_ws.mkdir(parents=True, exist_ok=True)
-    (ajustes_ws / "config.json").write_text(json.dumps({"alerts_enabled": False, "auth_required": False, "first_load": False,
-                                                        "server_enabled": True, "server_password": "", "server_port": 4455}), "utf8")
     hub.pulsar("abrir-stream")
     esperar("JC Stream abre desde JC Hub", lambda: principal().exists() and boton(principal(), "Preparar escenas").exists(), 120)
     time.sleep(5)
@@ -254,25 +237,39 @@ def culto():
     time.sleep(2)
 
     cancion(0)
-    def preparar():
-        boton(principal(), "Preparar escenas").click_input()
-        cuadro = principal().child_window(title="Preparar escenas", control_type="Window")
-        cuadro.wait("visible", 20)
-        return cuadro, cuadro.descendants(control_type="ComboBox")[0].legacy_properties().get("Value", "")
+    boton(principal(), "Preparar escenas").click_input()
+    cuadro = principal().child_window(title="Preparar escenas", control_type="Window")
+    cuadro.wait("visible", 20)
+    opciones = cuadro.descendants(control_type="ComboBox")[:3]
 
-    cuadro, camara = preparar()
+    def elegir(lista, nombre):
+        lista.set_focus()
+        send_keys(nombre, with_spaces=True, pause=0.01)
+        time.sleep(0.8)
+        return lista.legacy_properties().get("Value", "")
+
+    camara = elegir(opciones[0], "OBS")
+    comprobar("JC Stream ofrece la cámara virtual de Windows (como Camo)", "Virtual" in camara, camara)
     foto("stream-2-preparar-escenas")
-    if not comprobar("JC Stream ofrece la cámara virtual de Windows", "Virtual" in camara, camara):
-        boton(cuadro, "Cancelar").click_input()
-        cuadro.wait_not("visible", 10)
-        r = pedir_a_obs("CreateInput", sceneName="Escena", inputName="Cámara de prueba", inputKind="ffmpeg_source", inputSettings={
-            "local_file": r"C:\sim\camara.mp4", "looping": True, "restart_on_activate": False, "close_when_inactive": False})
-        anotar("nota", f"Cámara de repuesto: {r}")
-        time.sleep(2)
-        cuadro, camara = preparar()
-        comprobar("JC Stream ofrece la cámara de repuesto", "prueba" in camara, camara)
-        foto("stream-2-con-camara")
+    subprocess.run(["powershell", "-Command", "Get-CimInstance Win32_Process -Filter \"CommandLine LIKE '%camara.py%'\" | "
+                    "Where-Object Name -like 'python*' | ForEach-Object { Stop-Process $_.ProcessId -Force }"])
+    for lista in opciones:
+        camara = elegir(lista, "iPhone 1")
+        comprobar("Se elige el iPhone 1", camara == "iPhone 1", camara)
     boton(cuadro, "Guardar").click_input()
+
+    cuadro = principal().child_window(title="Conectar iPhone", control_type="Window")
+    cuadro.wait("visible", 20)
+    enlace = next(t for t in textos(cuadro) if t.startswith("http://"))
+    ajustes = urllib.request.urlopen(enlace, timeout=10).read().decode()
+    direccion = re.search(r"srt://[\d.]+:\d+", ajustes)[0]
+    comprobar("El código para el iPhone trae la dirección de esta computadora", True, direccion)
+    foto("stream-2-conectar-iphone")
+    en_a("telefono", direccion)
+    esperar("Llega el video del iPhone por la red", lambda: any("recibiendo video" in t for t in textos(cuadro)), 45)
+    foto("stream-2-iphone-conectado")
+    send_keys("{ESC}")
+    cuadro.wait_not("visible", 10)
     esperar("Aparecen los cuatro momentos", lambda: all(boton_momento(m).exists() for m in ("Bienvenida", "Alabanza", "Prédica", "Versículo")), 30)
     esperar("JC Stream recibe a JC Lyrics por el puente de JC Hub", lambda: "JC Lyrics conectado" in textos(), 30)
 
@@ -323,10 +320,19 @@ def culto():
     time.sleep(8)
     foto("corte-2-red-de-vuelta")
 
+    en_a("telefono", "cortar")
+    anotar("corte", "El iPhone pierde el Wi-Fi")
+    time.sleep(10)
+    foto("corte-3-iphone")
+    en_a("telefono", "volver")
+    anotar("corte", "El iPhone recupera el Wi-Fi")
+    esperar("El video del iPhone vuelve solo", lambda: any("iPhone 1: recibiendo" in t for t in textos()), 60, exigir=False)
+    time.sleep(8)
+
     en_a("internet", "cortar")
     anotar("corte", "Se cae el internet")
     time.sleep(25)
-    foto("corte-3-internet")
+    foto("corte-4-internet")
     anotar("nota", f"Durante el corte de internet, JC Stream dice: {estados()}")
     en_a("internet", "volver")
     anotar("corte", "Vuelve el internet")

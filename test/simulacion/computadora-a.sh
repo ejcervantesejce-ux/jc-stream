@@ -45,6 +45,23 @@ encender)
   ;;
 red) regla "$2" 4000,4050 ;;
 internet) regla "$2" 1935,1936,1937 ;;
+telefono) # <cortar|volver|dirección srt://>: un iPhone con Blackmagic Camera en el mismo Wi-Fi
+  case "$2" in
+  cortar|volver)
+    accion=-A; [ "$2" = volver ] && accion=-D
+    iptables $accion OUTPUT -p udp --dport 5001 -j DROP
+    iptables $accion INPUT -p udp --sport 5001 -j DROP
+    ;;
+  *) setsid nohup bash "$0" enviar "$2" > /srv/telefono.txt 2>&1 < /dev/null & ;;
+  esac
+  ;;
+enviar)
+  while true; do
+    ffmpeg -hide_banner -loglevel warning -re -stream_loop -1 -i /mnt/c/sim/camara.mp4 -f lavfi -i sine=frequency=440 \
+      -map 0:v -map 1:a -c:v copy -c:a aac -f mpegts "$2?mode=caller&latency=300000" || true
+    sleep 1
+  done
+  ;;
 plataforma)
   mkdir -p "/srv/grabado/$2"
   while true; do

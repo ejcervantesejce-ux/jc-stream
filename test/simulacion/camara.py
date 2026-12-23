@@ -75,10 +75,9 @@ def nv12(ffmpeg):
     p.stdin.close()
     if p.wait():
         raise SystemExit("No se pudo preparar la cámara")
-    # La misma imagen en un video, por si JC Stream no ofrece la cámara virtual
+    # La misma imagen en un video, que manda el teléfono simulado
     subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "nv12", "-s", f"{SALIDA[0]}x{SALIDA[1]}", "-r", str(FPS),
-                    "-i", "camara.nv12", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-bf", "0", "-g", "60", "ciclo.mp4"], check=True)
-    subprocess.run([ffmpeg, "-v", "error", "-y", "-stream_loop", "300", "-i", "ciclo.mp4", "-c", "copy", "camara.mp4"], check=True)
+                    "-i", "camara.nv12", "-c:v", "libx264", "-preset", "veryfast", "-b:v", "12M", "-bf", "0", "-g", "30", "-pix_fmt", "yuv420p", "camara.mp4"], check=True)
 
 
 def main():

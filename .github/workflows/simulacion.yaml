@@ -79,28 +79,39 @@ jobs:
           & $ff -hide_banner -list_options true -f dshow -i "video=OBS Virtual Camera" 2>&1 | Select-Object -First 12 | Out-String
           exit 0
       - name: El culto
+        timeout-minutes: 16
         run: |
+          New-NetFirewallRule -DisplayName 'JC Stream (Permitir)' -Direction Inbound -Protocol UDP -LocalPort 5001-5003 -Action Allow | Out-Null
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
           Start-Process (Get-ChildItem C:\sim\hub -Recurse -Filter JC-Hub-*.exe)[0].FullName -ArgumentList '/S' -Wait
           Start-Process "$env:LOCALAPPDATA\Programs\jc-hub\JC Hub.exe" -ArgumentList '--remote-debugging-port=9222'
           python test/simulacion/culto.py
-      - name: Revisar lo que recibieron las plataformas
+      - name: Guardar las capturas en la rama
         if: always()
         run: |
+          Get-Process JCStream, 'JC Hub' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Copy-Item "$env:APPDATA\jc-stream\logs\*.txt" $env:SALIDA -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force test\simulacion\resultados -ErrorAction SilentlyContinue
+          Copy-Item -Recurse $env:SALIDA test\simulacion\resultados
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f test/simulacion/resultados
+          git commit -q -m "Resultados de la simulación"
+          git pull -q --rebase origin $env:GITHUB_REF_NAME
+          git push -q origin "HEAD:$env:GITHUB_REF_NAME"
+      - name: Revisar lo que recibieron las plataformas
+        if: always()
+        timeout-minutes: 9
+        run: |
+          # Lo que quede abierto ocuparía el procesador mientras se prepara el informe
+          Get-Process JCStream, 'JC Hub', obs-browser-page -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-CimInstance Win32_Process -Filter "CommandLine LIKE '%camara.py%'" | ForEach-Object { Stop-Process $_.ProcessId -Force -ErrorAction SilentlyContinue }
           Get-Content C:\sim\camara.txt, C:\sim\camara-error.txt -ErrorAction SilentlyContinue
           Copy-Item "$env:APPDATA\jc-stream\logs\*.txt" $env:SALIDA -ErrorAction SilentlyContinue
           wsl -d Ubuntu-24.04 -u root -- bash -c 'mkdir -p /mnt/c/sim/grabado; sleep 12; cp -r /srv/grabado/. /mnt/c/sim/grabado/; tail -n 15 /srv/*.txt'
           python test/simulacion/informe.py $env:SALIDA C:\sim\grabado
           Copy-Item -Recurse C:\sim\grabado grabado
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: simulacion
-          path: |
-            resultados-simulacion
-            grabado
-          retention-days: 14
-      - name: Guardar las capturas en la rama
+      - name: Guardar el informe y el video en la rama
         if: always()
         run: |
           Remove-Item -Recurse -Force test\simulacion\resultados -ErrorAction SilentlyContinue
@@ -111,3 +122,12 @@ jobs:
           git commit -q -m "Resultados de la simulación"
           git pull -q --rebase origin $env:GITHUB_REF_NAME
           git push -q origin "HEAD:$env:GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        timeout-minutes: 5
+        with:
+          name: simulacion
+          path: |
+            resultados-simulacion
+            grabado
+          retention-days: 14

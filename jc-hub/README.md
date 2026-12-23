@@ -37,3 +37,7 @@ En GitHub: **Actions → Publicar → Run workflow**, y elegir la app. Publica e
 Es siempre a mano: nada se publica solo. JC Hub avisa cuando hay una versión nueva, de las apps o de sí mismo, y se actualiza con un botón.
 
 El ícono está en `recursos/` (`icono.ico` y `icono.png`) y el logo de la ventana en `ui/logo.svg`.
+
+## Licencia
+
+GNU GPL versión 2 o posterior, la misma de JC Stream. El texto está en `LICENSE`.

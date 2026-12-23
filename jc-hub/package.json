@@ -8,7 +8,7 @@
     "test": "node --test pruebas/*.test.js",
     "instalador": "electron-builder --win --publish never"
   },
-  "license": "UNLICENSED",
+  "license": "GPL-2.0-or-later",
   "private": true,
   "author": "J.C.",
   "devDependencies": {
@@ -26,7 +26,8 @@
     "files": [
       "src/**/*",
       "ui/**/*",
-      "recursos/icono.*"
+      "recursos/icono.*",
+      "LICENSE"
     ],
     "win": {
       "target": [

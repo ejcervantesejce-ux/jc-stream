@@ -23,6 +23,13 @@ constexpr const char *defaultAddress = "http://localhost:4000";
 constexpr int defaultPort = 4000;
 constexpr int pollInterval = 3000;
 constexpr int fadeDuration = 700;
+/* One lost answer is normal over Wi-Fi. */
+constexpr int maxMissedAnswers = 2;
+
+/* The default of the browser source, and without the notice that JC Lyrics
+ * shows over the picture when the network fails: it would go on air. */
+constexpr const char *pageCss = "body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; } "
+				"#aviso { display: none !important; }";
 
 /* Marks in the private settings, which are saved with the scene collection. */
 constexpr const char *momentMark = "jcstream_moment";
@@ -249,6 +256,7 @@ OBSSource GetOrCreateLyrics(const QUrl &address, Page page)
 {
 	OBSDataAutoRelease settings = obs_data_create();
 	obs_data_set_string(settings, "url", QT_TO_UTF8(PageUrl(address, page, false)));
+	obs_data_set_string(settings, "css", pageCss);
 
 	if (OBSSource existing = FindLyrics(page)) {
 		obs_source_update(existing, settings);
@@ -333,7 +341,7 @@ void WorshipScenes::FrontendEvent(enum obs_frontend_event event, void *data)
 		break;
 	case OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED:
 		worship->ResetTwins();
-		worship->pagesFailed = worship->lyricsState != LyricsState::Online;
+		worship->ForgetLyricsState();
 		emit worship->ScenesChanged();
 		worship->Poll();
 		break;
@@ -509,10 +517,8 @@ void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras)
 
 	ResetTwins();
 	if (addressChanged) {
-		lyricsState = LyricsState::Unknown;
-		emit LyricsStateChanged();
+		ForgetLyricsState();
 	}
-	pagesFailed = lyricsState != LyricsState::Online;
 
 	/* Never while there is something to see on air. */
 	if (startWithWelcome) {
@@ -537,6 +543,7 @@ void WorshipScenes::ResetTwins()
 
 		OBSDataAutoRelease settings = obs_data_create();
 		obs_data_set_string(settings, "url", QT_TO_UTF8(PageUrl(address, page, true)));
+		obs_data_set_string(settings, "css", pageCss);
 		obs_data_set_int(settings, "width", 1080);
 		obs_data_set_int(settings, "height", 1920);
 		obs_data_set_bool(settings, "reroute_audio", true);
@@ -550,6 +557,22 @@ void WorshipScenes::ResetTwins()
 		twins.push_back({horizontal, vertical.Get()});
 	}
 	VerticalTwins::Set(twins);
+}
+
+void WorshipScenes::ForgetLyricsState()
+{
+	missedAnswers = 0;
+	lyricsState = LyricsState::Unknown;
+	emit LyricsStateChanged();
+}
+
+bool WorshipScenes::IsLyricsAnswer(QNetworkReply *reply)
+{
+	if (reply->error() != QNetworkReply::NoError) {
+		return false;
+	}
+	const QJsonObject answer = QJsonDocument::fromJson(reply->readAll()).object();
+	return answer["ok"].toBool() && answer["version"].isString();
 }
 
 void WorshipScenes::Poll()
@@ -573,24 +596,24 @@ void WorshipScenes::Poll()
 			Poll();
 			return;
 		}
-		const QJsonObject answer = QJsonDocument::fromJson(reply->readAll()).object();
-		PollFinished(reply->error() == QNetworkReply::NoError && answer["ok"].toBool());
+		PollFinished(IsLyricsAnswer(reply));
 	});
 }
 
 void WorshipScenes::PollFinished(bool online)
 {
-	const LyricsState state = online ? LyricsState::Online : LyricsState::Offline;
-
-	/* Once a page has loaded, it reconnects by itself, so loading it again
-	 * would only make the lyrics blink. */
-	if (online && pagesFailed) {
-		if (lyricsState == LyricsState::Offline) {
-			ReloadPages();
-		}
-		pagesFailed = false;
+	missedAnswers = online ? 0 : missedAnswers + 1;
+	if (!online && lyricsState == LyricsState::Online && missedAnswers < maxMissedAnswers) {
+		return;
 	}
 
+	/* The pages may have failed to load. And if the network was cut, they can
+	 * take minutes to notice and would keep showing the old lyrics. */
+	if (online && lyricsState == LyricsState::Offline) {
+		ReloadPages();
+	}
+
+	const LyricsState state = online ? LyricsState::Online : LyricsState::Offline;
 	if (lyricsState != state) {
 		lyricsState = state;
 		emit LyricsStateChanged();

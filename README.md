@@ -17,7 +17,8 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 
 **Preparar escenas** crea las cuatro escenas del culto y pide la cámara de cada una. La letra y los versículos
 salen de [JC Lyrics](https://github.com/ejcervantesejce-ux/jc-lyrics), abierto en la misma computadora o en otra de
-la red, con fuentes de navegador que apuntan a `/salida/…`. JC Lyrics no necesita ningún cambio.
+la red (**Buscar** la encuentra), con fuentes de navegador que apuntan a `/salida/…`. JC Lyrics no necesita ningún
+cambio. Si la red se corta, la letra que estaba al aire se queda y las páginas se vuelven a cargar cuando regresa.
 
 En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
 

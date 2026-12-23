@@ -13,6 +13,8 @@
 #include <optional>
 #include <vector>
 
+class QNetworkReply;
+
 namespace JCStream {
 
 /** Moments of a church service. Each one has a scene. */
@@ -53,14 +55,15 @@ private:
 	QNetworkAccessManager network;
 	QTimer pollTimer;
 	LyricsState lyricsState = LyricsState::Unknown;
-	/** The pages may have been opened while JC Lyrics was closed, so they would have to be loaded again. */
-	bool pagesFailed = true;
+	/** In a row. */
+	int missedAnswers = 0;
 	bool polling = false;
 
 	static void FrontendEvent(enum obs_frontend_event event, void *data);
 
 	void Poll();
 	void PollFinished(bool online);
+	void ForgetLyricsState();
 	void ReloadPages();
 	/** Updates the vertical version of the lyrics after the sources change. */
 	void ResetTwins();
@@ -73,6 +76,8 @@ public:
 	static bool Supported();
 	/** Address without a path, or an invalid one if the text is not an address. */
 	static QUrl ParseAddress(const QString &text);
+	/** Whether the answer to "/api/ping" comes from JC Lyrics. */
+	static bool IsLyricsAnswer(QNetworkReply *reply);
 
 	OBSSource Find(Moment moment) const;
 	bool Exists() const;

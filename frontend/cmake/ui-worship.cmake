@@ -1,6 +1,8 @@
 target_sources(
   obs-studio
   PRIVATE
+    worship/LyricsFinder.cpp
+    worship/LyricsFinder.hpp
     worship/WorshipDock.cpp
     worship/WorshipDock.hpp
     worship/WorshipScenes.cpp

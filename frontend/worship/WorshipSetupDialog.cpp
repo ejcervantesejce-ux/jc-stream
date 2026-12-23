@@ -5,8 +5,8 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QHBoxLayout>
 #include <QLabel>
-#include <QLineEdit>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -76,15 +76,32 @@ WorshipSetupDialog::WorshipSetupDialog(QWidget *parent, const WorshipScenes *sce
 		form->addRow(QTStr(CameraLabel(moment)), selector);
 	}
 
-	address = new QLineEdit(scenes->Address().toString(), this);
-	form->addRow(QTStr("JCStream.Worship.Address"), address);
+	address = new QComboBox(this);
+	address->setEditable(true);
+	address->setInsertPolicy(QComboBox::NoInsert);
+	address->setEditText(scenes->Address().authority());
+
+	search = new QPushButton(QTStr("JCStream.Worship.Search"), this);
+	search->setAutoDefault(false);
+	connect(search, &QPushButton::clicked, this, &WorshipSetupDialog::Search);
+	connect(&finder, &LyricsFinder::Finished, this, &WorshipSetupDialog::SearchFinished);
+
+	auto addressRow = new QHBoxLayout;
+	addressRow->addWidget(address, 1);
+	addressRow->addWidget(search);
+	form->addRow(QTStr("JCStream.Worship.Address"), addressRow);
+
+	searchResult = new QLabel(this);
+	searchResult->setWordWrap(true);
+	searchResult->hide();
+	form->addRow(QString(), searchResult);
 
 	auto buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
 	accept = buttons->addButton(QTStr("JCStream.Worship.Save"), QDialogButtonBox::AcceptRole);
 	accept->setDefault(true);
 	connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-	connect(address, &QLineEdit::textChanged, this, [this]() { accept->setEnabled(Address().isValid()); });
+	connect(address, &QComboBox::editTextChanged, this, [this]() { accept->setEnabled(Address().isValid()); });
 
 	auto layout = new QVBoxLayout(this);
 	layout->addWidget(
@@ -106,7 +123,35 @@ WorshipScenes::Cameras WorshipSetupDialog::SelectedCameras() const
 
 QUrl WorshipSetupDialog::Address() const
 {
-	return WorshipScenes::ParseAddress(address->text());
+	return WorshipScenes::ParseAddress(address->currentText());
+}
+
+void WorshipSetupDialog::Search()
+{
+	search->setEnabled(false);
+	searchResult->setText(QTStr("JCStream.Worship.Search.Running"));
+	searchResult->show();
+	finder.Start();
+}
+
+void WorshipSetupDialog::SearchFinished(const QStringList &addresses)
+{
+	search->setEnabled(true);
+
+	if (addresses.isEmpty()) {
+		searchResult->setText(QTStr("JCStream.Worship.Search.None"));
+		return;
+	}
+
+	const QString current = address->currentText();
+	address->clear();
+	address->addItems(addresses);
+	/* What already works stays selected. */
+	if (addresses.contains(current)) {
+		address->setCurrentText(current);
+	}
+	searchResult->setText(addresses.size() == 1 ? QTStr("JCStream.Worship.Search.Found")
+						    : QTStr("JCStream.Worship.Search.Several"));
 }
 
 } // namespace JCStream

@@ -1,11 +1,12 @@
 #pragma once
 
+#include "LyricsFinder.hpp"
 #include "WorshipScenes.hpp"
 
 #include <QDialog>
 
 class QComboBox;
-class QLineEdit;
+class QLabel;
 class QPushButton;
 
 namespace JCStream {
@@ -16,8 +17,14 @@ class WorshipSetupDialog : public QDialog {
 
 	std::vector<Camera> cameras;
 	std::map<Moment, QComboBox *> selectors;
-	QLineEdit *address;
+	LyricsFinder finder;
+	QComboBox *address;
+	QPushButton *search;
+	QLabel *searchResult;
 	QPushButton *accept;
+
+	void Search();
+	void SearchFinished(const QStringList &addresses);
 
 public:
 	WorshipSetupDialog(QWidget *parent, const WorshipScenes *scenes);

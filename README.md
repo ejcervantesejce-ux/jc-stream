@@ -10,6 +10,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [x] Base de OBS con nombre, icono, carpeta de ajustes y cámara virtual propios.
 - [x] Panel de multistream y formato vertical.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
+- [x] Entrada y salida ASIO (Windows) y plugins VST3 (Windows y Mac), traídos de OBS 33.1.0-beta1.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
 
@@ -27,6 +28,17 @@ segundo de retraso; **Atrasar el sonido** ajusta los micrófonos.
 En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
 
 Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.
+
+## Consola por USB (ASIO) y plugins VST3
+
+En Windows, con el driver ASIO de la consola o interfaz instalado, agrega a una escena la fuente **Entrada ASIO**,
+elige el driver y qué canal va a la izquierda y cuál a la derecha. Al guardar **Preparar escenas**, la fuente se
+añade a las cuatro escenas del culto, para que el sonido no se corte al cambiar, y **Atrasar el sonido** también la ajusta.
+
+Un plugin VST3 se agrega como filtro de audio. Se buscan en las carpetas normales del sistema.
+
+Estos módulos (`win-asio`, `asio-output-ui`, `obs-vst3`) y el mezclador de monitoreo son los de OBS 33.1.0-beta1, copiados
+commit por commit. Al pasar a OBS 33.1 estable hay que quedarse con la versión de OBS.
 
 ## Compilar
 
@@ -51,4 +63,7 @@ git merge <versión>   # y actualizar OBS_VERSION_OVERRIDE en bootstrap.cmake
 
 ## Licencia
 
-GNU GPL, versión 2 o posterior. Ver [COPYING](COPYING) y [AUTHORS](AUTHORS).
+El código de JC Stream es GNU GPL, versión 2 o posterior. Ver [COPYING](COPYING) y [AUTHORS](AUTHORS).
+
+Los módulos ASIO y VST3 son GNU GPL, versión 3 o posterior, así que los programas compilados que los incluyen se
+distribuyen con la [versión 3](plugins/win-asio/data/COPYING.GPLv3). ASIO es una marca de Steinberg Media Technologies GmbH.

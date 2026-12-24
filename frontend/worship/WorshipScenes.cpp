@@ -345,7 +345,7 @@ WorshipScenes::WorshipScenes(QObject *parent) : QObject(parent)
 WorshipScenes::~WorshipScenes()
 {
 	obs_frontend_remove_event_callback(FrontendEvent, this);
-	VerticalTwins::Clear();
+	VerticalTwins::Clear(this);
 }
 
 void WorshipScenes::FrontendEvent(enum obs_frontend_event event, void *data)
@@ -361,7 +361,7 @@ void WorshipScenes::FrontendEvent(enum obs_frontend_event event, void *data)
 		break;
 	case OBS_FRONTEND_EVENT_SCENE_COLLECTION_CLEANUP:
 	case OBS_FRONTEND_EVENT_EXIT:
-		VerticalTwins::Clear();
+		VerticalTwins::Clear(worship);
 		break;
 	case OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED:
 		worship->ResetTwins();
@@ -615,7 +615,7 @@ void WorshipScenes::ResetTwins()
 		obs_source_set_muted(vertical, true);
 		twins.push_back({horizontal, vertical.Get()});
 	}
-	VerticalTwins::Set(twins);
+	VerticalTwins::Set(this, twins);
 }
 
 void WorshipScenes::ForgetLyricsState()

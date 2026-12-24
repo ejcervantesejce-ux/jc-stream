@@ -10,6 +10,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [x] Base de OBS con nombre, icono, carpeta de ajustes y cámara virtual propios.
 - [x] Panel de multistream y formato vertical.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
+- [x] Panel Cintillos: nombres, temas y avisos sobre la imagen con un clic.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
 
@@ -27,6 +28,13 @@ segundo de retraso; **Atrasar el sonido** ajusta los micrófonos.
 En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
 
 Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.
+
+## Panel Cintillos
+
+Cada cintillo tiene nombre, segunda línea, estilo, color, lugar y los segundos que tarda en quitarse solo. Un clic lo
+muestra sobre la escena al aire y otro lo quita; al cambiar de escena también se quita. Se dibuja con
+`frontend/worship/lower-third.html` en una fuente de navegador, sin internet ni JC Lyrics, y el lienzo vertical recibe
+su propia versión 9:16. La lista está en `lower-thirds.json`, en la carpeta de ajustes, y sirve para todas las escenas.
 
 ## Compilar
 

@@ -51,6 +51,7 @@
 #endif
 #include <widgets/AudioMixer.hpp>
 #include <widgets/OBSProjector.hpp>
+#include <worship/LowerThirdsDock.hpp>
 #include <worship/WorshipDock.hpp>
 
 #include <OBSStudioAPI.hpp>
@@ -265,7 +266,8 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 
 	for (auto [dock, name, title] : {std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
 					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"},
-					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"}}) {
+					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"},
+					 std::tuple{&lowerThirdsDock, "lowerThirdsDock", "JCStream.LowerThirds"}}) {
 		*dock = new OBSDock(this);
 		(*dock)->setObjectName(name);
 		(*dock)->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable |
@@ -437,6 +439,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	SETUP_DOCK(verticalDock);
 	SETUP_DOCK(multistreamDock);
 	SETUP_DOCK(worshipDock);
+	SETUP_DOCK(lowerThirdsDock);
 #undef SETUP_DOCK
 
 	// Register shortcuts for Undo/Redo
@@ -1139,6 +1142,11 @@ void OBSBasic::OBSInit()
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded", true);
 		worshipDock->setVisible(true);
 	}
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "LowerThirdsDockAdded")) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "LowerThirdsDockAdded", true);
+		splitDockWidget(worshipDock, lowerThirdsDock, Qt::Vertical);
+		lowerThirdsDock->setVisible(true);
+	}
 
 	bool pre23Defaults = config_get_bool(App()->GetUserConfig(), "General", "Pre23Defaults");
 	if (pre23Defaults) {
@@ -1596,17 +1604,20 @@ void OBSBasic::CreateMultistream()
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
 	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
+	lowerThirdsDock->setWidget(new JCStream::LowerThirdsDock(lowerThirdsDock));
 }
 
 void OBSBasic::ResetMultistreamDocks()
 {
-	for (QDockWidget *dock : {verticalDock.data(), multistreamDock.data(), worshipDock.data()}) {
+	for (QDockWidget *dock :
+	     {verticalDock.data(), multistreamDock.data(), worshipDock.data(), lowerThirdsDock.data()}) {
 		dock->setFloating(false);
 		addDockWidget(Qt::RightDockWidgetArea, dock);
 		dock->setVisible(true);
 	}
 	splitDockWidget(worshipDock, verticalDock, Qt::Horizontal);
 	splitDockWidget(verticalDock, multistreamDock, Qt::Vertical);
+	splitDockWidget(worshipDock, lowerThirdsDock, Qt::Vertical);
 }
 
 void OBSBasic::DestroyMultistream()
@@ -1615,6 +1626,7 @@ void OBSBasic::DestroyMultistream()
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
 	delete worshipDock->widget();
+	delete lowerThirdsDock->widget();
 	multistream.reset();
 }
 

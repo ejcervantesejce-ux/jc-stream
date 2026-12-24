@@ -23,10 +23,10 @@ struct Twin {
 /** Must be called before loading the scenes, because they save the filter that hides the horizontal source. */
 void RegisterTypes();
 
-/** Replaces the whole list. Call it from the UI thread. */
-void Set(const std::vector<Twin> &twins);
-/** Must be called before the scenes are unloaded. */
-void Clear();
+/** Replaces the twins of the owner. Call it from the UI thread. */
+void Set(const void *owner, const std::vector<Twin> &twins);
+/** Each owner must call it before the scenes are unloaded. */
+void Clear(const void *owner);
 
 /** The following functions belong to the graphics thread. */
 

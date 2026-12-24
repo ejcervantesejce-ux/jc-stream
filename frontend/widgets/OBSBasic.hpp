@@ -451,6 +451,7 @@ private:
 	QPointer<QDockWidget> verticalDock;
 	QPointer<QDockWidget> multistreamDock;
 	QPointer<QDockWidget> worshipDock;
+	QPointer<QDockWidget> lowerThirdsDock;
 	std::unique_ptr<JCStream::MultistreamEngine> multistream;
 
 	void CreateMultistream();

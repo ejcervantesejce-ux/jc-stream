@@ -50,7 +50,7 @@ set(OBS_CMAKE_VERSION 3.0.0)
 
 # JC Stream has its own version. OBS_VERSION stays at the upstream release this
 # tree is based on, because plugins and scripts check it for compatibility.
-set(JC_STREAM_VERSION "0.2.0")
+set(JC_STREAM_VERSION "0.3.0")
 if(NOT DEFINED OBS_VERSION_OVERRIDE)
   set(OBS_VERSION_OVERRIDE "33.0.3")
 endif()

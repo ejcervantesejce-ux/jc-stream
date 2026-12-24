@@ -117,6 +117,9 @@ WorshipSetupDialog::WorshipSetupDialog(QWidget *parent, const WorshipScenes *sce
 	layout->addLayout(form);
 	layout->addWidget(AddNote(this, "JCStream.Worship.Address.Help"));
 	layout->addWidget(AddNote(this, "JCStream.Worship.SoundDelay.Help"));
+	if (WorshipScenes::SupportsConsole()) {
+		layout->addWidget(AddNote(this, "JCStream.Worship.Console.Help"));
+	}
 	layout->addWidget(buttons);
 }
 

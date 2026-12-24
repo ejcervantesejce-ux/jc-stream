@@ -29,9 +29,26 @@
    }
   },
   {
+   "id": "asio_input_capture",
+   "name": "Consola",
+   "uuid": "00000000-0000-4000-8000-000000000004",
+   "settings": {}
+  },
+  {
    "id": "browser_source",
    "name": "Letra",
    "uuid": "00000000-0000-4000-8000-000000000002",
+   "filters": [
+    {
+     "id": "vst3_filter",
+     "name": "Eco",
+     "settings": {
+      "vst3_plugin": "0CDBB66985D548A9BFD8371909D24BB3",
+      "vst3_name": "ADelay",
+      "vst3_path": "RUTA_VST3"
+     }
+    }
+   ],
    "muted": true,
    "settings": {
     "url": "http://localhost:4000/salida/jcstream-letra?camara=1&formato=horizontal&monitor=1",

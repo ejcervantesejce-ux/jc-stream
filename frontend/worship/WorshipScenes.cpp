@@ -20,6 +20,8 @@ namespace JCStream {
 namespace {
 
 constexpr const char *browserId = "browser_source";
+/* Only exists on Windows. */
+constexpr const char *asioId = "asio_input_capture";
 constexpr const char *defaultAddress = "http://localhost:4000";
 constexpr int defaultPort = 4000;
 constexpr int pollInterval = 3000;
@@ -37,6 +39,8 @@ constexpr const char *pageCss = "body { background-color: rgba(0, 0, 0, 0); marg
 constexpr const char *momentMark = "jcstream_moment";
 constexpr const char *lyricsMark = "jcstream_lyrics";
 constexpr const char *cameraMark = "jcstream_camera";
+/** "shared" once the setup has put the console in all the scenes. */
+constexpr const char *consoleMark = "jcstream_console";
 
 #if defined(_WIN32)
 constexpr const char *cameraId = "dshow_input";
@@ -121,18 +125,6 @@ void SetMark(obs_source_t *source, const char *name, const char *value)
 	obs_data_set_string(data, name, value);
 }
 
-/** The microphones of the audio settings, where the mixing console is connected. */
-template<typename Action> void ForEachMicrophone(Action action)
-{
-	/* Channels 1 and 2 are the sound of the computer. */
-	for (uint32_t channel = 3; channel <= 6; channel++) {
-		OBSSourceAutoRelease microphone = obs_get_output_source(channel);
-		if (microphone) {
-			action(microphone.Get());
-		}
-	}
-}
-
 std::vector<OBSSource> Inputs()
 {
 	std::vector<OBSSource> inputs;
@@ -144,6 +136,33 @@ std::vector<OBSSource> Inputs()
 	};
 	obs_enum_sources(collect, &inputs);
 	return inputs;
+}
+
+/** The ASIO sources, which give the channels of a mixing console connected by USB. */
+std::vector<OBSSource> Consoles()
+{
+	std::vector<OBSSource> consoles;
+	for (const OBSSource &source : Inputs()) {
+		if (strcmp(obs_source_get_unversioned_id(source), asioId) == 0) {
+			consoles.push_back(source);
+		}
+	}
+	return consoles;
+}
+
+/** The microphones of the audio settings and the ASIO sources, where the mixing console is connected. */
+template<typename Action> void ForEachMicrophone(Action action)
+{
+	/* Channels 1 and 2 are the sound of the computer. */
+	for (uint32_t channel = 3; channel <= 6; channel++) {
+		OBSSourceAutoRelease microphone = obs_get_output_source(channel);
+		if (microphone) {
+			action(microphone.Get());
+		}
+	}
+	for (const OBSSource &console : Consoles()) {
+		action(console.Get());
+	}
 }
 
 OBSSource FindLyrics(Page page)
@@ -379,6 +398,11 @@ bool WorshipScenes::Supported()
 	return obs_source_get_display_name(browserId) != nullptr;
 }
 
+bool WorshipScenes::SupportsConsole()
+{
+	return obs_source_get_display_name(asioId) != nullptr;
+}
+
 QUrl WorshipScenes::ParseAddress(const QString &text)
 {
 	QString address = text.trimmed();
@@ -500,6 +524,7 @@ void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras)
 	const bool addressChanged = address != Address();
 
 	OBSSourceAutoRelease current = obs_frontend_get_current_scene();
+	const std::vector<OBSSource> consoles = Consoles();
 	const bool startWithWelcome = current && IsEmpty(current) && !Current();
 
 	/* Each new scene goes to the list right below the current one, so the last one goes first. */
@@ -544,6 +569,17 @@ void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras)
 				AddFullScreen(scene, lyrics, OBS_BOUNDS_SCALE_INNER);
 			}
 		}
+
+		/* The sound of the console must not stop when the scene changes. If someone took it
+		 * out of a scene later, it stays out. */
+		for (const OBSSource &console : consoles) {
+			if ((isNew || !HasMark(console, consoleMark, "shared")) && !Contains(scene, console)) {
+				obs_scene_add(scene, console);
+			}
+		}
+	}
+	for (const OBSSource &console : consoles) {
+		SetMark(console, consoleMark, "shared");
 	}
 
 	ResetTwins();

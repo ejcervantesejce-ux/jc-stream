@@ -46,9 +46,12 @@ jobs:
 
           Expand-Archive $zip prueba
           if (!(Test-Path prueba\bin\64bit\JCStream.exe)) { throw "Falta JCStream.exe en el zip" }
+      - name: Preparar el plugin VST3 de prueba
+        shell: bash
+        run: test/vst3/preparar.sh "/c/Program Files/Common Files/VST3"
       - name: Abrir JC Lyrics para la prueba
         shell: bash
-        run: test/servicio/preparar.sh "$(cygpath "$APPDATA")/jc-stream"
+        run: test/servicio/preparar.sh "$(cygpath "$APPDATA")/jc-stream" "C:/Program Files/Common Files/VST3"
       - name: Comprobar que arranca
         shell: pwsh
         working-directory: build_x64/prueba/bin/64bit
@@ -63,6 +66,9 @@ jobs:
           Get-Content "$env:APPDATA\jc-stream\logs\*.txt"
           if ($app.HasExited) { throw "La app se cerró sola con código $($app.ExitCode)" }
           if (!(Select-String 'Startup complete' "$env:APPDATA\jc-stream\logs\*.txt")) { throw "La app no terminó de arrancar" }
+          foreach ($texto in 'ASIO plugin loaded successfully', '[VST3 Scanner]   ADelay', 'Plugin ADelay was successfully initialized') {
+            if (!(Select-String -SimpleMatch $texto "$env:APPDATA\jc-stream\logs\*.txt")) { throw "Falta en el registro: $texto" }
+          }
           Stop-Process $app
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -107,7 +113,9 @@ jobs:
       - name: Comprobar que arranca
         working-directory: build_macos
         run: |
-          "$GITHUB_WORKSPACE/test/servicio/preparar.sh" "$HOME/Library/Application Support/jc-stream"
+          vst3="$HOME/Library/Audio/Plug-Ins/VST3"
+          "$GITHUB_WORKSPACE/test/vst3/preparar.sh" "$vst3"
+          "$GITHUB_WORKSPACE/test/servicio/preparar.sh" "$HOME/Library/Application Support/jc-stream" "$vst3"
           "dmg/JC Stream.app/Contents/MacOS/JCStream" --multi > salida.txt 2>&1 &
           app=$!
           sleep 45
@@ -115,6 +123,8 @@ jobs:
           cat salida.txt
           kill -0 $app
           grep -q "Startup complete" salida.txt
+          grep -qF "[VST3 Scanner]   ADelay" salida.txt
+          grep -q "Plugin ADelay was successfully initialized" salida.txt
           kill $app
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

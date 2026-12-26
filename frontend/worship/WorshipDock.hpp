@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PhoneCamera.hpp"
+#include "SceneButtonsPanel.hpp"
 #include "WorshipScenes.hpp"
 
 #include <QWidget>
@@ -9,6 +10,8 @@ class QLabel;
 class QPushButton;
 
 namespace JCStream {
+
+class SceneButton;
 
 /** One big button for each moment of the service. */
 class WorshipDock : public QWidget {
@@ -19,9 +22,10 @@ class WorshipDock : public QWidget {
 	PhoneCamera::Monitor monitor;
 
 	QLabel *help;
-	std::map<Moment, QPushButton *> buttons;
+	std::map<Moment, SceneButton *> buttons;
 	QLabel *lyrics;
 	QLabel *phones;
+	SceneButtonsPanel *sceneButtons;
 	QPushButton *connectPhone;
 	QPushButton *setUp;
 
@@ -31,6 +35,7 @@ class WorshipDock : public QWidget {
 	void UpdatePhones();
 
 	void Show(Moment moment);
+	void Rename(Moment moment);
 	void SetUp();
 	void ConnectPhone();
 

@@ -1,6 +1,7 @@
 #include "VerticalTwins.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <mutex>
 #include <utility>
 
@@ -11,6 +12,7 @@ namespace {
 constexpr const char *filterId = "jcstream_horizontal_only";
 
 struct Entry {
+	const void *owner;
 	OBSWeakSource horizontal;
 	OBSSource vertical;
 	bool active = false;
@@ -93,30 +95,36 @@ void RegisterTypes()
 	obs_register_source(&info);
 }
 
-void Set(const std::vector<Twin> &twins)
+void Set(const void *owner, const std::vector<Twin> &twins)
 {
-	std::vector<Entry> replacement;
+	std::vector<Entry> added;
 	for (const Twin &twin : twins) {
 		AddFilter(twin.horizontal);
-		replacement.push_back({OBSGetWeakRef(twin.horizontal), twin.vertical});
+		added.push_back({owner, OBSGetWeakRef(twin.horizontal), twin.vertical});
 	}
 
+	std::vector<Entry> removed;
 	{
 		std::lock_guard lock(mutex);
-		std::swap(entries, replacement);
+		const auto first = std::stable_partition(entries.begin(), entries.end(), [owner](const Entry &entry) {
+			return entry.owner != owner;
+		});
+		removed.assign(std::make_move_iterator(first), std::make_move_iterator(entries.end()));
+		entries.erase(first, entries.end());
+		std::move(added.begin(), added.end(), std::back_inserter(entries));
 	}
 
 	/* Outside of the lock, because it can destroy the sources. */
-	for (const Entry &entry : replacement) {
+	for (const Entry &entry : removed) {
 		if (entry.active) {
 			obs_source_dec_active(entry.vertical);
 		}
 	}
 }
 
-void Clear()
+void Clear(const void *owner)
 {
-	Set({});
+	Set(owner, {});
 }
 
 void Tick()

@@ -1,5 +1,6 @@
 #include "WorshipDock.hpp"
 #include "PhoneDialog.hpp"
+#include "SceneButton.hpp"
 #include "WorshipSetupDialog.hpp"
 
 #include <OBSApp.hpp>
@@ -7,7 +8,9 @@
 #include <qt-wrappers.hpp>
 
 #include <QLabel>
+#include <QMenu>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QVBoxLayout>
 
 #include "moc_WorshipDock.cpp"
@@ -42,8 +45,9 @@ constexpr int phoneInterval = 2000;
 
 WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 {
-	auto layout = new QVBoxLayout(this);
-	layout->setContentsMargins(4, 4, 4, 4);
+	auto content = new QWidget(this);
+	auto layout = new QVBoxLayout(content);
+	layout->setContentsMargins(0, 0, 0, 0);
 
 	help = new QLabel(QTStr(WorshipScenes::Supported() ? "JCStream.Worship.Empty" : "JCStream.Worship.Unsupported"),
 			  this);
@@ -52,15 +56,16 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	layout->addWidget(help);
 
 	for (Moment moment : allMoments) {
-		const ButtonText text = Describe(moment);
-		auto button = new QPushButton(QTStr(text.name), this);
-		button->setToolTip(QTStr(text.help));
-		button->setCheckable(true);
-		button->setMinimumHeight(44);
-		connect(button, &QPushButton::clicked, this, [this, moment]() { Show(moment); });
+		auto button = new SceneButton(this);
+		button->SetHelp(QTStr(Describe(moment).help));
+		connect(button, &SceneButton::Clicked, this, [this, moment]() { Show(moment); });
+		button->Menu()->addAction(QTStr("JCStream.Buttons.Rename"), this, [this, moment]() { Rename(moment); });
 		buttons[moment] = button;
 		layout->addWidget(button);
 	}
+
+	sceneButtons = new SceneButtonsPanel(this, &scenes);
+	layout->addWidget(sceneButtons);
 
 	lyrics = new QLabel(this);
 	lyrics->setWordWrap(true);
@@ -71,16 +76,27 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	phones->setWordWrap(true);
 	phones->setAlignment(Qt::AlignCenter);
 	layout->addWidget(phones);
+
 	layout->addStretch();
+
+	auto scroll = new QScrollArea(this);
+	scroll->setWidgetResizable(true);
+	scroll->setFrameShape(QFrame::NoFrame);
+	scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	scroll->setWidget(content);
+
+	auto outer = new QVBoxLayout(this);
+	outer->setContentsMargins(4, 4, 4, 4);
+	outer->addWidget(scroll, 1);
 
 	connectPhone = new QPushButton(QTStr("JCStream.Phone.Connect"), this);
 	connect(connectPhone, &QPushButton::clicked, this, &WorshipDock::ConnectPhone);
-	layout->addWidget(connectPhone);
+	outer->addWidget(connectPhone);
 
 	setUp = new QPushButton(this);
 	setUp->setEnabled(WorshipScenes::Supported());
 	connect(setUp, &QPushButton::clicked, this, &WorshipDock::SetUp);
-	layout->addWidget(setUp);
+	outer->addWidget(setUp);
 
 	connect(&scenes, &WorshipScenes::ScenesChanged, this, &WorshipDock::UpdateScenes);
 	connect(&scenes, &WorshipScenes::CurrentChanged, this, &WorshipDock::UpdateCurrent);
@@ -100,6 +116,9 @@ void WorshipDock::UpdateScenes()
 	lyrics->setVisible(exists);
 	for (auto &[moment, button] : buttons) {
 		button->setVisible(exists);
+		OBSSource scene = scenes.Find(moment);
+		const QString label = scene ? SceneButtons::Label(scene) : QString();
+		button->SetText(label.isEmpty() ? QTStr(Describe(moment).name) : label);
 	}
 	setUp->setText(QTStr(exists ? "JCStream.Worship.Change" : "JCStream.Worship.SetUp"));
 	UpdateCurrent();
@@ -110,7 +129,7 @@ void WorshipDock::UpdateCurrent()
 {
 	const std::optional<Moment> current = scenes.Current();
 	for (auto &[moment, button] : buttons) {
-		button->setChecked(current == moment);
+		button->SetOnAir(current == moment);
 	}
 }
 
@@ -165,6 +184,23 @@ void WorshipDock::Show(Moment moment)
 	}
 	/* The click changes the button, even if the scene stays the same. */
 	UpdateCurrent();
+}
+
+void WorshipDock::Rename(Moment moment)
+{
+	OBSSource scene = scenes.Find(moment);
+	if (!scene) {
+		SetUp();
+		return;
+	}
+	QString label = SceneButtons::Label(scene);
+	if (label.isEmpty()) {
+		label = QTStr(Describe(moment).name);
+	}
+	if (SceneButton::AskLabel(this, label)) {
+		sceneButtons->Scenes().SetLabel(scene, label);
+		UpdateScenes();
+	}
 }
 
 void WorshipDock::SetUp()

@@ -95,4 +95,8 @@
     <file>fonts/OpenSans-Bold.ttf</file>
     <file>fonts/OpenSans-Italic.ttf</file>
   </qresource>
+  <qresource prefix="/worship">
+    <file alias="Marcellus-Regular.ttf">../worship/fonts/Marcellus-Regular.ttf</file>
+    <file alias="CrimsonText-SemiBold.ttf">../worship/fonts/CrimsonText-SemiBold.ttf</file>
+  </qresource>
 </RCC>

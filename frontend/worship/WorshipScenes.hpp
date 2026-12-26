@@ -84,6 +84,7 @@ public:
 	/** Whether the answer to "/api/ping" comes from JC Lyrics. */
 	static bool IsLyricsAnswer(QNetworkReply *reply);
 
+	static bool IsMoment(obs_source_t *scene);
 	OBSSource Find(Moment moment) const;
 	bool Exists() const;
 	std::optional<Moment> Current() const;
@@ -93,6 +94,8 @@ public:
 	/** Devices that are connected, and the cameras that are already in the scenes. */
 	std::vector<Camera> AvailableCameras() const;
 	Cameras SelectedCameras() const;
+	/** Creates a scene with only the camera. Null if it could not be created. */
+	static OBSSource AddCameraScene(const QString &name, const Camera &camera);
 	QUrl Address() const;
 	/** Creates what is missing. Keeps the changes made to the scenes that exist. */
 	void SetUp(const QUrl &address, const Cameras &cameras);

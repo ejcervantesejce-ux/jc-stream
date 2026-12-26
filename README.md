@@ -10,6 +10,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [x] Base de OBS con nombre, icono, carpeta de ajustes y cámara virtual propios.
 - [x] Panel de multistream y formato vertical.
 - [x] Panel Plataformas: un botón por plataforma para poner su clave y ver si está lista.
+- [x] Ensayo sin transmitir, con revisión de calidad.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
@@ -30,6 +31,14 @@ licencia OFL.
 El menú **Retraso** muestra y cambia cuántos segundos sale más tarde toda la transmisión. Es el mismo ajuste de
 **Ajustes → Avanzado**, se guarda en el perfil y vale para todas las plataformas del panel Multistream. Se aplica al
 empezar a transmitir. Al detener, primero se envía lo que el retraso tiene guardado; **Cortar ahora** lo descarta.
+
+## Ensayo
+
+**Ensayar sin transmitir**, en el panel Multistream, codifica lo mismo que saldría en vivo pero lo graba en la carpeta
+`ensayo` de los ajustes, sin conectarse a ninguna plataforma (`Rehearsal`). Mientras dura, ningún botón ni atajo puede
+iniciar una transmisión. Al terminar muestra el video de cada plataforma y revisa el sonido, los cuadros perdidos y la
+velocidad de subida, con consejos y ajustes sugeridos (`RehearsalReport`). La velocidad se mide enviando bytes al azar a
+`speed.cloudflare.com`. Solo se guarda el último ensayo, de 15 minutos como máximo.
 
 ## Panel Servicio y JC Lyrics
 

@@ -1,4 +1,5 @@
 #include "MultistreamEngine.hpp"
+#include "Rehearsal.hpp"
 
 #include <OBSApp.hpp>
 #include <utility/audio-encoders.hpp>
@@ -92,12 +93,16 @@ MultistreamEngine::MultistreamEngine(QObject *parent) : QObject(parent)
 	vertical = std::make_unique<VerticalCanvas>(quality.verticalWidth, quality.VerticalHeight());
 	vertical->SetFraming(framing, cropPosition);
 
+	rehearsal = std::make_unique<Rehearsal>(this);
+	connect(rehearsal.get(), &Rehearsal::Changed, this, &MultistreamEngine::StatusChanged);
+
 	statsTimer.setInterval(1000);
 	connect(&statsTimer, &QTimer::timeout, this, &MultistreamEngine::UpdateStats);
 }
 
 MultistreamEngine::~MultistreamEngine()
 {
+	rehearsal.reset();
 	for (auto &[id, run] : runs) {
 		run->signalHandlers.clear();
 		obs_output_force_stop(run->output);
@@ -246,7 +251,7 @@ void MultistreamEngine::SetEnabled(const QString &id, bool enabled)
 
 bool MultistreamEngine::SetQuality(const Quality &newQuality)
 {
-	if (IsActive()) {
+	if (IsActive() || IsRehearsing()) {
 		return false;
 	}
 
@@ -297,6 +302,9 @@ const char *MultistreamEngine::BestEncoder()
 
 bool MultistreamEngine::FormatInUse(bool isVertical) const
 {
+	if (isVertical ? holdsVertical : holdsHorizontal) {
+		return true;
+	}
 	return std::any_of(runs.begin(), runs.end(),
 			   [&](const auto &entry) { return entry.second->vertical == isVertical; });
 }
@@ -370,9 +378,36 @@ void MultistreamEngine::ReleaseIdleEncoders()
 	if (!FormatInUse(true)) {
 		verticalEncoder = nullptr;
 	}
-	if (runs.empty()) {
+	if (runs.empty() && !holdsHorizontal && !holdsVertical) {
 		audioEncoder = nullptr;
 	}
+}
+
+bool MultistreamEngine::HoldEncoders(bool horizontal, bool isVertical)
+{
+	if (IsActive()) {
+		return false;
+	}
+
+	if ((horizontal && !PrepareEncoders(false)) || (isVertical && !PrepareEncoders(true))) {
+		ReleaseIdleEncoders();
+		return false;
+	}
+	holdsHorizontal = horizontal;
+	holdsVertical = isVertical;
+	return true;
+}
+
+void MultistreamEngine::ReleaseHeldEncoders()
+{
+	holdsHorizontal = false;
+	holdsVertical = false;
+	ReleaseIdleEncoders();
+}
+
+bool MultistreamEngine::IsRehearsing() const
+{
+	return rehearsal && rehearsal->IsRunning();
 }
 
 /* ------------------------------------------------------------------------- */
@@ -388,7 +423,7 @@ void MultistreamEngine::Fail(const QString &id, const QString &error)
 void MultistreamEngine::Start(const QString &id)
 {
 	const Destination *destination = Find(id);
-	if (!destination || IsActive(id)) {
+	if (!destination || IsActive(id) || IsRehearsing()) {
 		return;
 	}
 

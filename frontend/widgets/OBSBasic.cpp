@@ -42,6 +42,7 @@
 #include <multistream/MultistreamDock.hpp>
 #include <multistream/MultistreamEngine.hpp>
 #include <multistream/PlatformsDock.hpp>
+#include <multistream/RehearsalBanner.hpp>
 #include <multistream/VerticalDock.hpp>
 #include <multistream/VerticalTwins.hpp>
 #include <settings/OBSBasicSettings.hpp>
@@ -1610,6 +1611,8 @@ void OBSBasic::CreateMultistream()
 	platformsDock->setWidget(new JCStream::PlatformsDock(platformsDock, multistream.get()));
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
+	rehearsalBanner = new JCStream::RehearsalBanner(ui->centralwidget, multistream->GetRehearsal());
+	ui->verticalLayout->insertWidget(0, rehearsalBanner);
 	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
 
 	delayMenu = new JCStream::DelayMenu(this, multistream.get());
@@ -1642,6 +1645,7 @@ void OBSBasic::DestroyMultistream()
 	delete delayMenu;
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
+	delete rehearsalBanner;
 	delete worshipDock->widget();
 	multistream.reset();
 }

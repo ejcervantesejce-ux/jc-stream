@@ -20,6 +20,7 @@
 #include "OBSBasic.hpp"
 
 #include <components/UIValidation.hpp>
+#include <multistream/MultistreamEngine.hpp>
 #ifdef YOUTUBE_ENABLED
 #include <docks/YouTubeAppDock.hpp>
 #include <utility/YoutubeApiWrappers.hpp>
@@ -45,12 +46,25 @@ void OBSBasic::DisplayStreamStartError()
 	QMessageBox::critical(this, QTStr("Output.StartStreamFailed"), message);
 }
 
+bool OBSBasic::StreamingBlockedByRehearsal()
+{
+	if (!multistream || !multistream->IsRehearsing()) {
+		return false;
+	}
+	OBSMessageBox::information(this, QTStr("JCStream.Rehearsal"), QTStr("JCStream.Rehearsal.Error.Busy"));
+	return true;
+}
+
 void OBSBasic::StartStreaming()
 {
 	if (outputHandler->StreamingActive()) {
 		return;
 	}
 	if (disableOutputsRef) {
+		return;
+	}
+	/* Hotkeys and plugins come straight here. */
+	if (StreamingBlockedByRehearsal()) {
 		return;
 	}
 
@@ -418,6 +432,9 @@ void OBSBasic::StreamActionTriggered()
 
 		StopStreaming();
 	} else {
+		if (StreamingBlockedByRehearsal()) {
+			return;
+		}
 		if (!UIValidation::NoSourcesConfirmation(this)) {
 			return;
 		}

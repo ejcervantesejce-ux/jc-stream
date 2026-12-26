@@ -23,6 +23,16 @@ target_sources(
     multistream/PlatformsDock.hpp
     multistream/QualityDialog.cpp
     multistream/QualityDialog.hpp
+    multistream/Rehearsal.cpp
+    multistream/Rehearsal.hpp
+    multistream/RehearsalBanner.cpp
+    multistream/RehearsalBanner.hpp
+    multistream/RehearsalDialog.cpp
+    multistream/RehearsalDialog.hpp
+    multistream/RehearsalReport.cpp
+    multistream/RehearsalReport.hpp
+    multistream/SpeedTest.cpp
+    multistream/SpeedTest.hpp
     multistream/SubjectFollower.cpp
     multistream/SubjectFollower.hpp
     multistream/VerticalCanvas.cpp

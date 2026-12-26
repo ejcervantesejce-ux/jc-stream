@@ -9,6 +9,8 @@ target_sources(
     multistream/MultistreamDock.hpp
     multistream/MultistreamEngine.cpp
     multistream/MultistreamEngine.hpp
+    multistream/PlatformsDock.cpp
+    multistream/PlatformsDock.hpp
     multistream/QualityDialog.cpp
     multistream/QualityDialog.hpp
     multistream/VerticalCanvas.cpp

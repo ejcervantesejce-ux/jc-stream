@@ -448,6 +448,7 @@ public slots:
 	 */
 private:
 	QPointer<QDockWidget> statsDock;
+	QPointer<QDockWidget> platformsDock;
 	QPointer<QDockWidget> verticalDock;
 	QPointer<QDockWidget> multistreamDock;
 	QPointer<QDockWidget> worshipDock;
@@ -455,6 +456,7 @@ private:
 
 	void CreateMultistream();
 	/** Puts the docks in their default place, on the right side. */
+	void ResetPlatformsDock();
 	void ResetMultistreamDocks();
 	void DestroyMultistream();
 	QByteArray startingDockLayout;

@@ -38,6 +38,10 @@ segundo de retraso; **Atrasar el sonido** ajusta los micrófonos.
 
 En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
 
+Con **Seguir a la persona**, en el panel Vertical, el recorte acompaña a quien predica y lo deja en el centro:
+`FaceFinder` busca las caras con [libfacedetection](deps/libfacedetection), en la misma computadora, y
+`SubjectFollower` mueve la imagen con suavidad. Solo busca en las escenas que tienen una cámara o un video.
+
 Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.
 
 ## Compilar

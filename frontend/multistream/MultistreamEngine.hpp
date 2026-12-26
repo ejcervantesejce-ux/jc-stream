@@ -48,7 +48,7 @@ class MultistreamEngine : public QObject {
 
 	std::vector<Destination> destinations;
 	Quality quality;
-	bool crop = true;
+	Framing framing = Framing::Crop;
 	double cropPosition = 0.5;
 
 	std::map<QString, std::unique_ptr<Run>> runs;
@@ -95,9 +95,11 @@ public:
 	/** Fails while something is being streamed. */
 	bool SetQuality(const Quality &quality);
 
-	bool Crop() const { return crop; }
+	Framing GetFraming() const { return framing; }
 	double CropPosition() const { return cropPosition; }
-	void SetFraming(bool crop, double position);
+	void SetFraming(Framing framing, double position);
+	/** Whether the person that the vertical picture follows is being seen right now. */
+	bool SeesSubject() const { return vertical->SeesSubject(); }
 	obs_canvas_t *Canvas() const { return vertical->Get(); }
 
 	void Start(const QString &id);

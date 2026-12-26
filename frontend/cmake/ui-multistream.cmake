@@ -1,3 +1,9 @@
+if(NOT TARGET OBS::facedetection)
+  add_subdirectory("${CMAKE_SOURCE_DIR}/deps/libfacedetection" libfacedetection)
+endif()
+
+target_link_libraries(obs-studio PRIVATE OBS::facedetection)
+
 target_sources(
   obs-studio
   PRIVATE
@@ -5,6 +11,8 @@ target_sources(
     multistream/DestinationDialog.hpp
     multistream/Destinations.cpp
     multistream/Destinations.hpp
+    multistream/FaceFinder.cpp
+    multistream/FaceFinder.hpp
     multistream/MultistreamDock.cpp
     multistream/MultistreamDock.hpp
     multistream/MultistreamEngine.cpp
@@ -13,6 +21,8 @@ target_sources(
     multistream/PlatformsDock.hpp
     multistream/QualityDialog.cpp
     multistream/QualityDialog.hpp
+    multistream/SubjectFollower.cpp
+    multistream/SubjectFollower.hpp
     multistream/VerticalCanvas.cpp
     multistream/VerticalCanvas.hpp
     multistream/VerticalDock.cpp

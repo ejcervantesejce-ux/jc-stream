@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.28...3.30)
 
-find_package(SIMDe REQUIRED)
-
 add_library(facedetection OBJECT)
 add_library(OBS::facedetection ALIAS facedetection)
 
@@ -15,8 +13,9 @@ target_include_directories(facedetection PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src
 
 target_compile_definitions(facedetection PRIVATE _ENABLE_NEON)
 if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "(aarch64|arm64|ARM64)" AND NOT CMAKE_OSX_ARCHITECTURES MATCHES "arm64")
-  target_include_directories(facedetection PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/simd")
-  target_link_libraries(facedetection PRIVATE SIMDe::SIMDe)
+  find_package(SIMDe REQUIRED)
+  # The target is not linked, because it does not exist in the folder of the application, which bundles its dependencies.
+  target_include_directories(facedetection PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/simd" "${SIMDe_INCLUDE_DIR}")
 endif()
 
 # It is third-party code, so its warnings are not errors here.

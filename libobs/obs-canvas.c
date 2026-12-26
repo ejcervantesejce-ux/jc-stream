@@ -287,7 +287,7 @@ void obs_free_canvas_mixes(void)
 {
 	pthread_mutex_lock(&obs->data.canvases_mutex);
 	struct obs_context_data *ctx, *tmp;
-	HASH_ITER (hh, (struct obs_context_data *)obs->data.canvases, ctx, tmp) {
+	HASH_ITER (hh_uuid, (struct obs_context_data *)obs->data.canvases, ctx, tmp) {
 		obs_canvas_t *canvas = (obs_canvas_t *)ctx;
 		obs_canvas_clear_mix(canvas);
 	}

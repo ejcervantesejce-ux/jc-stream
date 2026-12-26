@@ -6,6 +6,7 @@
 #include <widgets/OBSQTDisplay.hpp>
 
 #include <QComboBox>
+#include <QLabel>
 #include <QSlider>
 #include <QVBoxLayout>
 
@@ -21,22 +22,25 @@ VerticalDock::VerticalDock(QWidget *parent, MultistreamEngine *engine_)
 	preview = new OBSQTDisplay(this);
 	preview->setMinimumSize(120, 160);
 	preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-	connect(preview, &OBSQTDisplay::DisplayCreated, this, [this](OBSQTDisplay *display) {
-		obs_display_add_draw_callback(display->GetDisplay(), Draw, this);
-	});
+	connect(preview, &OBSQTDisplay::DisplayCreated, this,
+		[this](OBSQTDisplay *display) { obs_display_add_draw_callback(display->GetDisplay(), Draw, this); });
 
 	framing = new QComboBox(this);
-	framing->addItem(QTStr("JCStream.Vertical.Crop"), true);
-	framing->addItem(QTStr("JCStream.Vertical.Fit"), false);
-	framing->setCurrentIndex(engine->Crop() ? 0 : 1);
+	framing->addItem(QTStr("JCStream.Vertical.Crop"), (int)Framing::Crop);
+	framing->addItem(QTStr("JCStream.Vertical.Follow"), (int)Framing::Follow);
+	framing->addItem(QTStr("JCStream.Vertical.Fit"), (int)Framing::Fit);
+	framing->setCurrentIndex(framing->findData((int)engine->GetFraming()));
 	framing->setAccessibleName(QTStr("JCStream.Vertical.Framing"));
 
 	position = new QSlider(Qt::Horizontal, this);
 	position->setRange(0, 100);
 	position->setValue(qRound(engine->CropPosition() * 100));
-	position->setEnabled(engine->Crop());
-	position->setToolTip(QTStr("JCStream.Vertical.Position"));
 	position->setAccessibleName(QTStr("JCStream.Vertical.Position"));
+
+	subject = new QLabel(this);
+	subject->setWordWrap(true);
+	subjectTimer.setInterval(500);
+	connect(&subjectTimer, &QTimer::timeout, this, &VerticalDock::UpdateSubject);
 
 	connect(framing, &QComboBox::currentIndexChanged, this, &VerticalDock::ApplyFraming);
 	connect(position, &QSlider::valueChanged, this, &VerticalDock::ApplyFraming);
@@ -46,6 +50,9 @@ VerticalDock::VerticalDock(QWidget *parent, MultistreamEngine *engine_)
 	layout->addWidget(preview, 1);
 	layout->addWidget(framing);
 	layout->addWidget(position);
+	layout->addWidget(subject);
+
+	UpdateControls();
 }
 
 VerticalDock::~VerticalDock()
@@ -58,9 +65,31 @@ VerticalDock::~VerticalDock()
 
 void VerticalDock::ApplyFraming()
 {
-	const bool crop = framing->currentData().toBool();
-	position->setEnabled(crop);
-	engine->SetFraming(crop, position->value() / 100.0);
+	engine->SetFraming((Framing)framing->currentData().toInt(), position->value() / 100.0);
+	UpdateControls();
+}
+
+void VerticalDock::UpdateControls()
+{
+	const Framing current = engine->GetFraming();
+	const bool follow = current == Framing::Follow;
+
+	position->setEnabled(current != Framing::Fit);
+	position->setToolTip(QTStr(follow ? "JCStream.Vertical.Follow.Position" : "JCStream.Vertical.Position"));
+
+	subject->setVisible(follow);
+	if (follow) {
+		UpdateSubject();
+		subjectTimer.start();
+	} else {
+		subjectTimer.stop();
+	}
+}
+
+void VerticalDock::UpdateSubject()
+{
+	subject->setText(
+		QTStr(engine->SeesSubject() ? "JCStream.Vertical.Follow.Seen" : "JCStream.Vertical.Follow.NotSeen"));
 }
 
 void VerticalDock::Draw(void *data, uint32_t cx, uint32_t cy)

@@ -68,6 +68,8 @@ class QWidgetAction;
 struct QuickTransition;
 
 namespace JCStream {
+class DelayMenu;
+class MasterAudio;
 class MultistreamEngine;
 }
 
@@ -448,14 +450,22 @@ public slots:
 	 */
 private:
 	QPointer<QDockWidget> statsDock;
+	QPointer<QDockWidget> platformsDock;
 	QPointer<QDockWidget> verticalDock;
 	QPointer<QDockWidget> multistreamDock;
 	QPointer<QDockWidget> worshipDock;
 	QPointer<QDockWidget> lowerThirdsDock;
+	QPointer<QDockWidget> masterDock;
 	std::unique_ptr<JCStream::MultistreamEngine> multistream;
+	QPointer<JCStream::DelayMenu> delayMenu;
+	QPointer<QWidget> rehearsalBanner;
+	/** Nothing may go out during a rehearsal. Tells the user why. */
+	bool StreamingBlockedByRehearsal();
+	std::unique_ptr<JCStream::MasterAudio> masterAudio;
 
 	void CreateMultistream();
 	/** Puts the docks in their default place, on the right side. */
+	void ResetPlatformsDock();
 	void ResetMultistreamDocks();
 	void DestroyMultistream();
 	QByteArray startingDockLayout;
@@ -1103,6 +1113,7 @@ private:
 
 	void DisableRelativeCoordinates(bool disable);
 	void CreateDefaultScene(bool firstStart);
+	void TranslateDefaultNames();
 	void Save(SceneCollection &collection);
 	void LoadData(obs_data_t *data, SceneCollection &collection);
 	void Load(SceneCollection &collection);

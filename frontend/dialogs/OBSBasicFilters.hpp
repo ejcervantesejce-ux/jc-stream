@@ -23,6 +23,9 @@
 
 class OBSBasic;
 class OBSPropertiesView;
+namespace JCStream {
+class AudioFilterView;
+}
 
 class OBSBasicFilters : public QDialog {
 	Q_OBJECT
@@ -33,6 +36,8 @@ private:
 	std::unique_ptr<Ui::OBSBasicFilters> ui;
 	OBSSource source;
 	OBSPropertiesView *view = nullptr;
+	/** Takes the place of the properties view for the audio filter of JC Stream. */
+	JCStream::AudioFilterView *audioView = nullptr;
 
 	std::vector<OBSSignal> obsSignals;
 	OBSSignal updatePropertiesSignal;

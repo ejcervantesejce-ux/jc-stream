@@ -911,6 +911,16 @@ EXPORT void obs_reset_audio_monitoring(void);
 
 EXPORT void obs_enum_audio_monitoring_devices(obs_enum_audio_device_cb cb, void *data);
 
+/**
+ * JC Stream: receives the final mix before the encoders do, and can change it in
+ * place. "mixers" has a bit for each mix in use. It runs in the audio thread.
+ */
+typedef void (*obs_master_audio_t)(void *param, uint32_t mixers, struct audio_output_data *mixes, size_t channels,
+				   uint32_t sample_rate, size_t frames);
+
+/** There is only one callback, and resetting the audio removes it. After setting it to NULL, the previous one is no longer running. */
+EXPORT void obs_set_master_audio_callback(obs_master_audio_t callback, void *param);
+
 EXPORT bool obs_set_audio_monitoring_device(const char *name, const char *id);
 EXPORT void obs_get_audio_monitoring_device(const char **name, const char **id);
 

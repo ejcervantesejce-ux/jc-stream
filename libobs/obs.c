@@ -17,6 +17,7 @@
 
 #include <inttypes.h>
 
+#include "audio-monitoring/monitoring-mix.h"
 #include "graphics/matrix4.h"
 #include "callback/calldata.h"
 
@@ -674,7 +675,7 @@ static bool restore_canvases(void)
 
 	pthread_mutex_lock(&obs->data.canvases_mutex);
 	struct obs_context_data *ctx, *tmp;
-	HASH_ITER (hh, (struct obs_context_data *)obs->data.canvases, ctx, tmp) {
+	HASH_ITER (hh_uuid, (struct obs_context_data *)obs->data.canvases, ctx, tmp) {
 		obs_canvas_t *canvas = (obs_canvas_t *)ctx;
 		if (canvas->flags & MAIN)
 			continue;
@@ -914,6 +915,8 @@ static bool obs_init_audio(struct audio_output_info *ai)
 		return false;
 	if (pthread_mutex_init(&audio->task_mutex, NULL) != 0)
 		return false;
+	if (pthread_mutex_init(&audio->master_mutex, NULL) != 0)
+		return false;
 
 	struct obs_task_info audio_init = {.task = set_audio_thread};
 	deque_push_back(&audio->tasks, &audio_init, sizeof(audio_init));
@@ -959,8 +962,12 @@ static void obs_free_audio(void)
 	da_free(audio->monitors);
 	bfree(audio->monitoring_device_name);
 	bfree(audio->monitoring_device_id);
+	monitoring_mix_destroy(audio->monitoring_mix);
+	audio->monitoring_mix = NULL;
+
 	deque_free(&audio->tasks);
 	pthread_mutex_destroy(&audio->task_mutex);
+	pthread_mutex_destroy(&audio->master_mutex);
 	pthread_mutex_destroy(&audio->monitoring_mutex);
 
 	memset(audio, 0, sizeof(struct obs_core_audio));
@@ -1231,6 +1238,7 @@ static bool obs_init(const char *locale, const char *module_config_path, profile
 
 	pthread_mutex_init_value(&obs->audio.monitoring_mutex);
 	pthread_mutex_init_value(&obs->audio.task_mutex);
+	pthread_mutex_init_value(&obs->audio.master_mutex);
 	pthread_mutex_init_value(&obs->video.task_mutex);
 	pthread_mutex_init_value(&obs->video.encoder_group_mutex);
 	pthread_mutex_init_value(&obs->video.mixes_mutex);
@@ -1624,6 +1632,13 @@ bool obs_reset_audio2(const struct obs_audio_info2 *oai)
 	int max_buffering_ms =
 		audio->max_buffering_ticks * AUDIO_OUTPUT_FRAMES * SEC_TO_MSEC / (int)oai->samples_per_sec;
 
+#ifdef _WIN32
+	/* Create a monitoring mix on Windows. Remove the ifdef if the monitoring_mix API is used on other platforms.*/
+	audio->monitoring_mix = monitoring_mix_create(oai->samples_per_sec, get_audio_channels(oai->speakers));
+	if (!audio->monitoring_mix) {
+		blog(LOG_ERROR, "Failed to create audio monitoring mix");
+	}
+#endif
 	ai.name = "Audio";
 	ai.samples_per_sec = oai->samples_per_sec;
 	ai.format = AUDIO_FORMAT_FLOAT_PLANAR;
@@ -3024,6 +3039,16 @@ void obs_get_audio_monitoring_device(const char **name, const char **id)
 		*name = obs->audio.monitoring_device_name;
 	if (id)
 		*id = obs->audio.monitoring_device_id;
+}
+
+void obs_set_master_audio_callback(obs_master_audio_t callback, void *param)
+{
+	struct obs_core_audio *audio = &obs->audio;
+
+	pthread_mutex_lock(&audio->master_mutex);
+	audio->master_callback = callback;
+	audio->master_param = param;
+	pthread_mutex_unlock(&audio->master_mutex);
 }
 
 void obs_add_tick_callback(void (*tick)(void *param, float seconds), void *param)

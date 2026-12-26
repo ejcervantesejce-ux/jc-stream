@@ -5010,9 +5010,9 @@ void OBSBasicSettings::SimpleStreamingEncoderChanged()
 	ui->simpleOutPreset->clear();
 
 	if (encoder == SIMPLE_ENCODER_QSV || encoder == SIMPLE_ENCODER_QSV_AV1) {
-		ui->simpleOutPreset->addItem("speed", "speed");
-		ui->simpleOutPreset->addItem("balanced", "balanced");
-		ui->simpleOutPreset->addItem("quality", "quality");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Speed"), "speed");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Balanced"), "balanced");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Quality"), "quality");
 
 		defaultPreset = "balanced";
 		preset = curQSVPreset;
@@ -5037,9 +5037,9 @@ void OBSBasicSettings::SimpleStreamingEncoderChanged()
 		preset = curNVENCPreset;
 
 	} else if (encoder == SIMPLE_ENCODER_AMD || encoder == SIMPLE_ENCODER_AMD_HEVC) {
-		ui->simpleOutPreset->addItem("Speed", "speed");
-		ui->simpleOutPreset->addItem("Balanced", "balanced");
-		ui->simpleOutPreset->addItem("Quality", "quality");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Speed"), "speed");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Balanced"), "balanced");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Quality"), "quality");
 
 		defaultPreset = "balanced";
 		preset = curAMDPreset;
@@ -5054,10 +5054,10 @@ void OBSBasicSettings::SimpleStreamingEncoderChanged()
 		ui->simpleOutPresetLabel->setVisible(false);
 
 	} else if (encoder == SIMPLE_ENCODER_AMD_AV1) {
-		ui->simpleOutPreset->addItem("Speed", "speed");
-		ui->simpleOutPreset->addItem("Balanced", "balanced");
-		ui->simpleOutPreset->addItem("Quality", "quality");
-		ui->simpleOutPreset->addItem("High Quality", "highQuality");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Speed"), "speed");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Balanced"), "balanced");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.Quality"), "quality");
+		ui->simpleOutPreset->addItem(QTStr("JCStream.Preset.HighQuality"), "highQuality");
 
 		defaultPreset = "balanced";
 		preset = curAMDAV1Preset;

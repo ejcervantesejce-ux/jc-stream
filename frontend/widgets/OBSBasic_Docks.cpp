@@ -91,17 +91,18 @@ void OBSBasic::on_resetDocks_triggered(bool force)
 	statsDock->setFloating(true);
 	ResetMultistreamDocks();
 
-	QList<QDockWidget *> bottomDocks{ui->mixerDock, ui->transitionsDock, controlsDock};
+	QList<QDockWidget *> bottomDocks{ui->mixerDock, ui->transitionsDock, controlsDock, platformsDock};
 
-	resizeDocks(bottomDocks, {bottomDocksHeight, bottomDocksHeight, bottomDocksHeight}, Qt::Vertical);
-	resizeDocks(bottomDocks, {cx * 45 / 100, cx * 14 / 100, cx * 16 / 100}, Qt::Horizontal);
+	resizeDocks(bottomDocks, {bottomDocksHeight, bottomDocksHeight, bottomDocksHeight, bottomDocksHeight}, Qt::Vertical);
+	resizeDocks(bottomDocks, {cx * 33 / 100, cx * 14 / 100, cx * 16 / 100, cx * 12 / 100}, Qt::Horizontal);
 
 	int sideDockWidth = std::min(width() * 30 / 100, 280);
 	resizeDocks({ui->scenesDock, ui->sourcesDock}, {sideDockWidth, sideDockWidth}, Qt::Horizontal);
 	resizeDocks({verticalDock, multistreamDock}, {sideDockWidth, sideDockWidth}, Qt::Horizontal);
 	resizeDocks({verticalDock, multistreamDock}, {height() / 2, height() / 2}, Qt::Vertical);
-	resizeDocks({worshipDock, lowerThirdsDock}, {200, 200}, Qt::Horizontal);
+	resizeDocks({worshipDock, lowerThirdsDock}, {180, 180}, Qt::Horizontal);
 	resizeDocks({worshipDock, lowerThirdsDock}, {height() / 2, height() / 2}, Qt::Vertical);
+	resizeDocks({masterDock}, {220}, Qt::Horizontal);
 
 	activateWindow();
 }
@@ -122,10 +123,12 @@ void OBSBasic::on_lockDocks_toggled(bool lock)
 	ui->transitionsDock->setFeatures(mainFeatures);
 	controlsDock->setFeatures(mainFeatures);
 	statsDock->setFeatures(features);
+	platformsDock->setFeatures(features);
 	verticalDock->setFeatures(features);
 	multistreamDock->setFeatures(features);
 	worshipDock->setFeatures(features);
 	lowerThirdsDock->setFeatures(features);
+	masterDock->setFeatures(features);
 
 	for (int i = extraDocks.size() - 1; i >= 0; i--) {
 		extraDocks[i]->setFeatures(features);
@@ -213,10 +216,12 @@ bool OBSBasic::IsDockObjectNameUsed(const QString &name)
 	     << "transitionsDock"
 	     << "controlsDock"
 	     << "statsDock"
+	     << "platformsDock"
 	     << "verticalDock"
 	     << "multistreamDock"
 	     << "worshipDock"
-	     << "lowerThirdsDock";
+	     << "lowerThirdsDock"
+	     << "masterDock";
 	list << extraDockNames;
 	list << extraCustomDockNames;
 

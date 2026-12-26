@@ -13,6 +13,8 @@
 
 namespace JCStream {
 
+class Rehearsal;
+
 enum class State { Idle, Connecting, Live, Reconnecting, Stopping, Error };
 
 struct Status {
@@ -22,6 +24,8 @@ struct Status {
 	int kbps = 0;
 	int seconds = 0;
 	double droppedPercent = 0.0;
+	/** Seconds until a delayed stream starts, or until it ends when stopping. */
+	int remaining = 0;
 };
 
 struct Quality {
@@ -48,7 +52,7 @@ class MultistreamEngine : public QObject {
 
 	std::vector<Destination> destinations;
 	Quality quality;
-	bool crop = true;
+	Framing framing = Framing::Crop;
 	double cropPosition = 0.5;
 
 	std::map<QString, std::unique_ptr<Run>> runs;
@@ -58,6 +62,10 @@ class MultistreamEngine : public QObject {
 	OBSEncoderAutoRelease verticalEncoder;
 	OBSEncoderAutoRelease audioEncoder;
 	std::unique_ptr<VerticalCanvas> vertical;
+
+	std::unique_ptr<Rehearsal> rehearsal;
+	bool holdsHorizontal = false;
+	bool holdsVertical = false;
 
 	QTimer statsTimer;
 	uint64_t nextRunId = 1;
@@ -95,18 +103,36 @@ public:
 	/** Fails while something is being streamed. */
 	bool SetQuality(const Quality &quality);
 
-	bool Crop() const { return crop; }
+	Framing GetFraming() const { return framing; }
 	double CropPosition() const { return cropPosition; }
-	void SetFraming(bool crop, double position);
+	void SetFraming(Framing framing, double position);
+	/** Whether the person that the vertical picture follows is being seen right now. */
+	bool SeesSubject() const { return vertical->SeesSubject(); }
 	obs_canvas_t *Canvas() const { return vertical->Get(); }
 
 	void Start(const QString &id);
+	/** With a delay, what is still on its way is sent before stopping. */
 	void Stop(const QString &id);
 	void StopAll();
+	/** Stops everything without sending what the delay still holds. */
+	void CutAll();
 
 	bool IsActive() const { return !runs.empty(); }
+	/** Everything has been told to stop, but the delay still holds something. */
+	bool IsFinishing() const;
 	bool IsActive(const QString &id) const { return runs.count(id) != 0; }
 	Status GetStatus(const QString &id) const;
+
+	/** Seconds of delay in the profile, or 0 if it is off. */
+	static int ConfiguredDelay();
+	Rehearsal &GetRehearsal() const { return *rehearsal; }
+	/** While rehearsing nothing can be sent to the platforms. */
+	bool IsRehearsing() const;
+	/** For the rehearsal: the same encoders as a broadcast. Fails while something is being streamed. */
+	bool HoldEncoders(bool horizontal, bool vertical);
+	void ReleaseHeldEncoders();
+	obs_encoder_t *VideoEncoder(bool isVertical) const { return isVertical ? verticalEncoder : horizontalEncoder; }
+	obs_encoder_t *AudioEncoder() const { return audioEncoder; }
 
 	/** Hardware encoder if there is one, otherwise x264. */
 	static const char *BestEncoder();

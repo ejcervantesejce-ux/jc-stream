@@ -20,6 +20,7 @@
 #ifdef YOUTUBE_ENABLED
 #include <docks/YouTubeAppDock.hpp>
 #endif
+#include <multistream/DelayMenu.hpp>
 #include <wizards/AutoConfig.hpp>
 
 #include <qt-wrappers.hpp>
@@ -716,6 +717,9 @@ void OBSBasic::ActivateProfile(const OBSProfile &profile, bool reset)
 
 	UpdateTitleBar();
 	emit profileSettingChanged("Audio", "MeterDecayRate");
+	if (delayMenu) {
+		delayMenu->UpdateTitle();
+	}
 
 	Auth::Load();
 #ifdef YOUTUBE_ENABLED

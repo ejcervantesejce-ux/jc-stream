@@ -33,13 +33,18 @@
 #include <dialogs/NameDialog.hpp>
 #include <dialogs/OBSAbout.hpp>
 #include <dialogs/OBSBasicAdvAudio.hpp>
+#include <audio/MasterAudio.hpp>
+#include <audio/MasterDock.hpp>
 #include <dialogs/OBSBasicFilters.hpp>
 #include <dialogs/OBSBasicInteraction.hpp>
 #include <dialogs/OBSBasicProperties.hpp>
 #include <dialogs/OBSBasicTransform.hpp>
 #include <models/SceneCollection.hpp>
+#include <multistream/DelayMenu.hpp>
 #include <multistream/MultistreamDock.hpp>
 #include <multistream/MultistreamEngine.hpp>
+#include <multistream/PlatformsDock.hpp>
+#include <multistream/RehearsalBanner.hpp>
 #include <multistream/VerticalDock.hpp>
 #include <multistream/VerticalTwins.hpp>
 #include <settings/OBSBasicSettings.hpp>
@@ -264,10 +269,12 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	statsDock->setFloating(true);
 	statsDock->resize(700, 200);
 
-	for (auto [dock, name, title] : {std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
+	for (auto [dock, name, title] : {std::tuple{&platformsDock, "platformsDock", "JCStream.Platforms"},
+					 std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
 					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"},
 					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"},
-					 std::tuple{&lowerThirdsDock, "lowerThirdsDock", "JCStream.LowerThirds"}}) {
+					 std::tuple{&lowerThirdsDock, "lowerThirdsDock", "JCStream.LowerThirds"},
+					 std::tuple{&masterDock, "masterDock", "JCStream.Master"}}) {
 		*dock = new OBSDock(this);
 		(*dock)->setObjectName(name);
 		(*dock)->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable |
@@ -436,10 +443,12 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	SETUP_DOCK(ui->transitionsDock);
 	SETUP_DOCK(controlsDock);
 	SETUP_DOCK(statsDock);
+	SETUP_DOCK(platformsDock);
 	SETUP_DOCK(verticalDock);
 	SETUP_DOCK(multistreamDock);
 	SETUP_DOCK(worshipDock);
 	SETUP_DOCK(lowerThirdsDock);
+	SETUP_DOCK(masterDock);
 #undef SETUP_DOCK
 
 	// Register shortcuts for Undo/Redo
@@ -1036,6 +1045,8 @@ void OBSBasic::OBSInit()
 
 	disableSaving--;
 
+	TranslateDefaultNames();
+
 	auto addDisplay = [this](OBSQTDisplay *window) {
 		obs_display_add_draw_callback(window->GetDisplay(), OBSBasic::RenderMain, this);
 
@@ -1146,6 +1157,22 @@ void OBSBasic::OBSInit()
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "LowerThirdsDockAdded", true);
 		splitDockWidget(worshipDock, lowerThirdsDock, Qt::Vertical);
 		lowerThirdsDock->setVisible(true);
+	}
+
+	/* The same for the one that 0.3.0 adds. */
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded")) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded", true);
+		masterDock->setFloating(false);
+		splitDockWidget(ui->mixerDock, masterDock, Qt::Horizontal);
+		masterDock->setVisible(true);
+	}
+
+	/* Same for the layouts saved up to 0.2.1. */
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "PlatformsDockAdded")) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "PlatformsDockAdded", true);
+		if (platformsDock->isHidden()) {
+			ResetPlatformsDock();
+		}
 	}
 
 	bool pre23Defaults = config_get_bool(App()->GetUserConfig(), "General", "Pre23Defaults");
@@ -1601,14 +1628,30 @@ void OBSBasic::close()
 void OBSBasic::CreateMultistream()
 {
 	multistream = std::make_unique<JCStream::MultistreamEngine>();
+	platformsDock->setWidget(new JCStream::PlatformsDock(platformsDock, multistream.get()));
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
+	rehearsalBanner = new JCStream::RehearsalBanner(ui->centralwidget, multistream->GetRehearsal());
+	ui->verticalLayout->insertWidget(0, rehearsalBanner);
 	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
 	lowerThirdsDock->setWidget(new JCStream::LowerThirdsDock(lowerThirdsDock));
+	masterAudio = std::make_unique<JCStream::MasterAudio>();
+	masterDock->setWidget(new JCStream::MasterDock(masterDock, masterAudio.get()));
+
+	delayMenu = new JCStream::DelayMenu(this, multistream.get());
+	ui->menubar->insertMenu(ui->menuBasic_MainMenu_Help->menuAction(), delayMenu);
+}
+
+void OBSBasic::ResetPlatformsDock()
+{
+	platformsDock->setFloating(false);
+	addDockWidget(Qt::BottomDockWidgetArea, platformsDock);
+	platformsDock->setVisible(true);
 }
 
 void OBSBasic::ResetMultistreamDocks()
 {
+	ResetPlatformsDock();
 	for (QDockWidget *dock :
 	     {verticalDock.data(), multistreamDock.data(), worshipDock.data(), lowerThirdsDock.data()}) {
 		dock->setFloating(false);
@@ -1618,15 +1661,24 @@ void OBSBasic::ResetMultistreamDocks()
 	splitDockWidget(worshipDock, verticalDock, Qt::Horizontal);
 	splitDockWidget(verticalDock, multistreamDock, Qt::Vertical);
 	splitDockWidget(worshipDock, lowerThirdsDock, Qt::Vertical);
+
+	masterDock->setFloating(false);
+	splitDockWidget(ui->mixerDock, masterDock, Qt::Horizontal);
+	masterDock->setVisible(true);
 }
 
 void OBSBasic::DestroyMultistream()
 {
 	/* The widgets use the engine, so they go first. */
+	delete platformsDock->widget();
+	delete delayMenu;
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
+	delete rehearsalBanner;
 	delete worshipDock->widget();
 	delete lowerThirdsDock->widget();
+	delete masterDock->widget();
+	masterAudio.reset();
 	multistream.reset();
 }
 

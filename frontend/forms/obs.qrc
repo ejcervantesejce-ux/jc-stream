@@ -78,6 +78,11 @@
     <file>images/network-bad.svg</file>
     <file>images/network-disconnected.svg</file>
     <file>images/network-inactive.svg</file>
+    <file>images/platforms/facebook.svg</file>
+    <file>images/platforms/instagram.svg</file>
+    <file>images/platforms/kick.svg</file>
+    <file>images/platforms/tiktok.svg</file>
+    <file>images/platforms/youtube.svg</file>
   </qresource>
   <qresource prefix="/settings">
     <file>images/settings/output.svg</file>
@@ -97,5 +102,9 @@
     <file>fonts/OpenSans-Regular.ttf</file>
     <file>fonts/OpenSans-Bold.ttf</file>
     <file>fonts/OpenSans-Italic.ttf</file>
+  </qresource>
+  <qresource prefix="/worship">
+    <file alias="Marcellus-Regular.ttf">../worship/fonts/Marcellus-Regular.ttf</file>
+    <file alias="CrimsonText-SemiBold.ttf">../worship/fonts/CrimsonText-SemiBold.ttf</file>
   </qresource>
 </RCC>

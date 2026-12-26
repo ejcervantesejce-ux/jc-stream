@@ -19,6 +19,22 @@ target_sources(
     worship/PhoneCamera.hpp
     worship/PhoneDialog.cpp
     worship/PhoneDialog.hpp
+    worship/PictureDialog.cpp
+    worship/PictureDialog.hpp
+    worship/ReadyScene.cpp
+    worship/ReadyScene.hpp
+    worship/ReadySceneDialog.cpp
+    worship/ReadySceneDialog.hpp
+    worship/ReadySceneGallery.cpp
+    worship/ReadySceneGallery.hpp
+    worship/SceneButton.cpp
+    worship/SceneButton.hpp
+    worship/SceneButtonDialog.cpp
+    worship/SceneButtonDialog.hpp
+    worship/SceneButtons.cpp
+    worship/SceneButtons.hpp
+    worship/SceneButtonsPanel.cpp
+    worship/SceneButtonsPanel.hpp
     worship/WorshipDock.cpp
     worship/WorshipDock.hpp
     worship/WorshipScenes.cpp

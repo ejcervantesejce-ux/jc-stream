@@ -35,6 +35,7 @@
 #include <dialogs/OBSPermissions.hpp>
 #endif
 #include <dialogs/OBSRemux.hpp>
+#include <multistream/DelayMenu.hpp>
 #include <settings/OBSBasicSettings.hpp>
 #ifdef _WIN32
 #include <utility/AutoUpdateThread.hpp>
@@ -219,6 +220,9 @@ void OBSBasic::on_action_Settings_triggered()
 	}
 
 	settings_already_executing = false;
+	if (delayMenu) {
+		delayMenu->UpdateTitle();
+	}
 
 	if (restart) {
 		QMessageBox::StandardButton button =

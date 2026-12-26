@@ -718,8 +718,8 @@ static int run_program(fstream &logFile, int argc, char *argv[])
 #ifdef _WIN32
 
 #define CRASH_MESSAGE                                                      \
-	"Woops, OBS has crashed!\n\nWould you like to copy the crash log " \
-	"to the clipboard? The crash log will still be saved to:\n\n%s"
+	"JC Stream se cerró por un error.\n\n¿Quieres copiar el informe al " \
+	"portapapeles? De todos modos queda guardado en:\n\n%s"
 
 static void main_crash_handler(const char *format, va_list args, void * /* param */)
 {
@@ -765,7 +765,10 @@ static void main_crash_handler(const char *format, va_list args, void * /* param
 
 	string finalMessage = string(message_buffer.get(), message_buffer.get() + size);
 
-	int ret = MessageBoxA(NULL, finalMessage.c_str(), "JC Stream has crashed!", MB_YESNO | MB_ICONERROR | MB_TASKMODAL);
+	BPtr<wchar_t> wideMessage;
+	os_utf8_to_wcs_ptr(finalMessage.c_str(), 0, &wideMessage);
+
+	int ret = MessageBoxW(NULL, wideMessage, L"Error en JC Stream", MB_YESNO | MB_ICONERROR | MB_TASKMODAL);
 
 	if (ret == IDYES) {
 		size_t len = strlen(text);

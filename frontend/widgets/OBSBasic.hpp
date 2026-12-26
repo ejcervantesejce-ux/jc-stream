@@ -1102,6 +1102,7 @@ private:
 
 	void DisableRelativeCoordinates(bool disable);
 	void CreateDefaultScene(bool firstStart);
+	void TranslateDefaultNames();
 	void Save(SceneCollection &collection);
 	void LoadData(obs_data_t *data, SceneCollection &collection);
 	void Load(SceneCollection &collection);

@@ -1033,6 +1033,8 @@ void OBSBasic::OBSInit()
 
 	disableSaving--;
 
+	TranslateDefaultNames();
+
 	auto addDisplay = [this](OBSQTDisplay *window) {
 		obs_display_add_draw_callback(window->GetDisplay(), OBSBasic::RenderMain, this);
 

@@ -21,6 +21,7 @@ target_sources(
     widgets/OBSBasic_Clipboard.cpp
     widgets/OBSBasic_ContextToolbar.cpp
     widgets/OBSBasic_Docks.cpp
+    widgets/OBSBasic_DefaultNames.cpp
     widgets/OBSBasic_Dropfiles.cpp
     widgets/OBSBasic_Hotkeys.cpp
     widgets/OBSBasic_Icons.cpp

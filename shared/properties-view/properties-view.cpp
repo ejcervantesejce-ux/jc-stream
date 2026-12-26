@@ -1338,8 +1338,8 @@ static void UpdateMinMaxLabels(OBSFrameRatePropertyWidget *w)
 	auto min = w->fps_ranges[idx].first;
 	auto max = w->fps_ranges[idx].second;
 
-	w->minLabel->setText(QString("Min FPS: %1/%2").arg(min.numerator).arg(min.denominator));
-	w->maxLabel->setText(QString("Max FPS: %1/%2").arg(max.numerator).arg(max.denominator));
+	w->minLabel->setText(QObject::tr("JCStream.FPS.Min").arg(min.numerator).arg(min.denominator));
+	w->maxLabel->setText(QObject::tr("JCStream.FPS.Max").arg(max.numerator).arg(max.denominator));
 }
 
 static void UpdateFPSLabels(OBSFrameRatePropertyWidget *w)
@@ -1385,7 +1385,7 @@ static void UpdateFPSLabels(OBSFrameRatePropertyWidget *w)
 	auto convert_to_frame_interval = media_frames_per_second_to_frame_interval;
 
 	w->currentFPS->setText(QString("FPS: %1").arg(convert_to_fps(*valid_fps)));
-	w->timePerFrame->setText(QString("Frame Interval: %1 ms").arg(convert_to_frame_interval(*valid_fps) * 1000));
+	w->timePerFrame->setText(QObject::tr("JCStream.FPS.Interval").arg(convert_to_frame_interval(*valid_fps) * 1000));
 }
 
 void OBSPropertiesView::AddFrameRate(obs_property_t *prop, bool &warning, QFormLayout *layout, QLabel *&label)

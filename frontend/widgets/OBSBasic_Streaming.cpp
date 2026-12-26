@@ -77,7 +77,7 @@ void OBSBasic::StartStreaming()
 
 	if (sysTrayStream) {
 		sysTrayStream->setEnabled(false);
-		sysTrayStream->setText("Basic.Main.PreparingStream");
+		sysTrayStream->setText(QTStr("Basic.Main.PreparingStream"));
 	}
 
 	auto finish_stream_setup = [&](bool setupStreamingResult) {
@@ -93,7 +93,7 @@ void OBSBasic::StartStreaming()
 		emit StreamingStarting(autoStartBroadcast);
 
 		if (sysTrayStream) {
-			sysTrayStream->setText("Basic.Main.Connecting");
+			sysTrayStream->setText(QTStr("Basic.Main.Connecting"));
 		}
 
 		if (!outputHandler->StartStreaming(service)) {

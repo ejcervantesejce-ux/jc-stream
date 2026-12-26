@@ -3,8 +3,10 @@
 #include <OBSApp.hpp>
 #include <utility/audio-encoders.hpp>
 
+#include <obs-frontend-api.h>
 #include <qt-wrappers.hpp>
 
+#include <QDeadlineTimer>
 #include <QUuid>
 
 #include <algorithm>
@@ -69,6 +71,8 @@ struct MultistreamEngine::Run {
 	bool vertical;
 	State state = State::Connecting;
 	bool wentLive = false;
+	/* When the delayed stream starts, or ends when stopping. */
+	QDeadlineTimer delayEnd{0};
 
 	OBSServiceAutoRelease service;
 	OBSOutputAutoRelease output;
@@ -430,6 +434,11 @@ void MultistreamEngine::Start(const QString &id)
 	blog(LOG_INFO, "[multistream] Starting '%s' (%s, %s)", QT_TO_UTF8(destination->name),
 	     QT_TO_UTF8(destination->platform), destination->vertical ? "vertical" : "horizontal");
 
+	const int delay = ConfiguredDelay();
+	const bool preserve = config_get_bool(obs_frontend_get_profile_config(), "Output", "DelayPreserve");
+	obs_output_set_delay(run->output, delay, preserve ? OBS_OUTPUT_DELAY_PRESERVE : 0);
+	run->delayEnd.setRemainingTime(delay * 1000);
+
 	if (!obs_output_start(run->output)) {
 		const QString lastError = QT_UTF8(obs_output_get_last_error(run->output));
 		run.reset();
@@ -450,9 +459,20 @@ void MultistreamEngine::Stop(const QString &id)
 		return;
 	}
 
-	it->second->state = State::Stopping;
+	Run &run = *it->second;
+	const uint32_t delay = obs_output_get_active_delay(run.output);
+	/* These two cases end now. If nobody has seen the stream yet, it must not
+	 * go live just to finish, and without a connection there is nothing to send. */
+	const bool cut = delay > 0 && (run.state == State::Connecting || run.state == State::Reconnecting);
+
+	run.state = State::Stopping;
+	run.delayEnd.setRemainingTime(cut ? 0 : (qint64)delay * 1000);
 	emit StatusChanged();
-	obs_output_stop(it->second->output);
+	if (cut) {
+		obs_output_force_stop(run.output);
+	} else {
+		obs_output_stop(run.output);
+	}
 }
 
 void MultistreamEngine::StopAll()
@@ -464,6 +484,29 @@ void MultistreamEngine::StopAll()
 	for (const QString &id : ids) {
 		Stop(id);
 	}
+}
+
+void MultistreamEngine::CutAll()
+{
+	for (auto &[id, run] : runs) {
+		run->state = State::Stopping;
+		run->delayEnd.setRemainingTime(0);
+		obs_output_force_stop(run->output);
+	}
+	emit StatusChanged();
+}
+
+bool MultistreamEngine::IsFinishing() const
+{
+	return !runs.empty() && std::all_of(runs.begin(), runs.end(), [](const auto &entry) {
+		return entry.second->state == State::Stopping && !entry.second->delayEnd.hasExpired();
+	});
+}
+
+int MultistreamEngine::ConfiguredDelay()
+{
+	config_t *config = obs_frontend_get_profile_config();
+	return config_get_bool(config, "Output", "DelayEnable") ? (int)config_get_int(config, "Output", "DelaySec") : 0;
 }
 
 /* These four are called from the threads of the output. */
@@ -580,6 +623,9 @@ Status MultistreamEngine::GetStatus(const QString &id) const
 		status.kbps = run->second->kbps;
 		status.seconds = run->second->seconds;
 		status.droppedPercent = run->second->droppedPercent;
+		if (status.state == State::Connecting || status.state == State::Stopping) {
+			status.remaining = (int)((run->second->delayEnd.remainingTime() + 999) / 1000);
+		}
 		return status;
 	}
 

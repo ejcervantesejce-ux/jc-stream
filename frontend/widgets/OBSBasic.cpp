@@ -38,6 +38,7 @@
 #include <dialogs/OBSBasicProperties.hpp>
 #include <dialogs/OBSBasicTransform.hpp>
 #include <models/SceneCollection.hpp>
+#include <multistream/DelayMenu.hpp>
 #include <multistream/MultistreamDock.hpp>
 #include <multistream/MultistreamEngine.hpp>
 #include <multistream/PlatformsDock.hpp>
@@ -1610,6 +1611,9 @@ void OBSBasic::CreateMultistream()
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
 	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
+
+	delayMenu = new JCStream::DelayMenu(this, multistream.get());
+	ui->menubar->insertMenu(ui->menuBasic_MainMenu_Help->menuAction(), delayMenu);
 }
 
 void OBSBasic::ResetPlatformsDock()
@@ -1635,6 +1639,7 @@ void OBSBasic::DestroyMultistream()
 {
 	/* The widgets use the engine, so they go first. */
 	delete platformsDock->widget();
+	delete delayMenu;
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
 	delete worshipDock->widget();

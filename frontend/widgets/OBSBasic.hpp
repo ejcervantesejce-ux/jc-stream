@@ -68,6 +68,7 @@ class QWidgetAction;
 struct QuickTransition;
 
 namespace JCStream {
+class DelayMenu;
 class MultistreamEngine;
 }
 
@@ -453,6 +454,7 @@ private:
 	QPointer<QDockWidget> multistreamDock;
 	QPointer<QDockWidget> worshipDock;
 	std::unique_ptr<JCStream::MultistreamEngine> multistream;
+	QPointer<JCStream::DelayMenu> delayMenu;
 
 	void CreateMultistream();
 	/** Puts the docks in their default place, on the right side. */

@@ -22,6 +22,8 @@ struct Status {
 	int kbps = 0;
 	int seconds = 0;
 	double droppedPercent = 0.0;
+	/** Seconds until a delayed stream starts, or until it ends when stopping. */
+	int remaining = 0;
 };
 
 struct Quality {
@@ -103,12 +105,20 @@ public:
 	obs_canvas_t *Canvas() const { return vertical->Get(); }
 
 	void Start(const QString &id);
+	/** With a delay, what is still on its way is sent before stopping. */
 	void Stop(const QString &id);
 	void StopAll();
+	/** Stops everything without sending what the delay still holds. */
+	void CutAll();
 
 	bool IsActive() const { return !runs.empty(); }
+	/** Everything has been told to stop, but the delay still holds something. */
+	bool IsFinishing() const;
 	bool IsActive(const QString &id) const { return runs.count(id) != 0; }
 	Status GetStatus(const QString &id) const;
+
+	/** Seconds of delay in the profile, or 0 if it is off. */
+	static int ConfiguredDelay();
 
 	/** Hardware encoder if there is one, otherwise x264. */
 	static const char *BestEncoder();

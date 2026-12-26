@@ -25,6 +25,12 @@ imagen de fondo y el logo. Las imágenes salen de una carpeta, `Imágenes/JC Str
 segunda en el lienzo vertical. Las tipografías, Marcellus y Crimson Text, están en `frontend/worship/fonts` con su
 licencia OFL.
 
+## Retraso de la transmisión
+
+El menú **Retraso** muestra y cambia cuántos segundos sale más tarde toda la transmisión. Es el mismo ajuste de
+**Ajustes → Avanzado**, se guarda en el perfil y vale para todas las plataformas del panel Multistream. Se aplica al
+empezar a transmitir. Al detener, primero se envía lo que el retraso tiene guardado; **Cortar ahora** lo descarta.
+
 ## Panel Servicio y JC Lyrics
 
 **Preparar escenas** crea las cuatro escenas del culto y pide la cámara de cada una. La letra y los versículos

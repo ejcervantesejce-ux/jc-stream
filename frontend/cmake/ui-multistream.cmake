@@ -7,6 +7,8 @@ target_link_libraries(obs-studio PRIVATE OBS::facedetection)
 target_sources(
   obs-studio
   PRIVATE
+    multistream/DelayMenu.cpp
+    multistream/DelayMenu.hpp
     multistream/DestinationDialog.cpp
     multistream/DestinationDialog.hpp
     multistream/Destinations.cpp

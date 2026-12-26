@@ -43,6 +43,9 @@ StatusText Describe(const Status &status, const Destination &destination)
 {
 	switch (status.state) {
 	case State::Connecting:
+		if (status.remaining > 0) {
+			return {QTStr("JCStream.State.Delayed").arg(FormatTime(status.remaining)), "#d08700"};
+		}
 		return {QTStr("JCStream.State.Connecting"), "#d08700"};
 	case State::Live: {
 		QString text = QTStr("JCStream.State.Live").arg(FormatTime(status.seconds)).arg(status.kbps);
@@ -54,6 +57,9 @@ StatusText Describe(const Status &status, const Destination &destination)
 	case State::Reconnecting:
 		return {QTStr("JCStream.State.Reconnecting"), "#d08700"};
 	case State::Stopping:
+		if (status.remaining > 0) {
+			return {QTStr("JCStream.State.Finishing").arg(FormatTime(status.remaining)), "#d08700"};
+		}
 		return {QTStr("JCStream.State.Stopping"), "#d08700"};
 	case State::Error:
 		return {status.error.section('\n', 0, 0), "#e5484d"};
@@ -220,7 +226,13 @@ void MultistreamDock::UpdateStatus()
 	}
 
 	const bool active = engine->IsActive();
-	startAll->setText(QTStr(active ? "JCStream.Multistream.StopAll" : "JCStream.Multistream.StartAll"));
+	const char *action = "JCStream.Multistream.StartAll";
+	if (engine->IsFinishing()) {
+		action = "JCStream.Multistream.CutAll";
+	} else if (active) {
+		action = "JCStream.Multistream.StopAll";
+	}
+	startAll->setText(QTStr(action));
 	startAll->setEnabled(active || anyEnabled);
 	quality->setEnabled(!active);
 }
@@ -288,6 +300,15 @@ void MultistreamDock::StartOne(const QString &id)
 
 void MultistreamDock::StartOrStopAll()
 {
+	if (engine->IsFinishing()) {
+		const auto answer = OBSMessageBox::question(this, QTStr("JCStream.Multistream.CutAll"),
+							    QTStr("JCStream.Multistream.CutQuestion"));
+		/* It may have finished while the question was open. */
+		if (answer == QMessageBox::Yes && engine->IsFinishing()) {
+			engine->CutAll();
+		}
+		return;
+	}
 	if (engine->IsActive()) {
 		engine->StopAll();
 		return;

@@ -9,9 +9,18 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 
 - [x] Base de OBS con nombre, icono, carpeta de ajustes y cámara virtual propios.
 - [x] Panel de multistream y formato vertical.
+- [x] Ensayo sin transmitir, con revisión de calidad.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
+
+## Ensayo
+
+**Ensayar sin transmitir**, en el panel Multistream, codifica lo mismo que saldría en vivo pero lo graba en la carpeta
+`ensayo` de los ajustes, sin conectarse a ninguna plataforma (`Rehearsal`). Mientras dura, ningún botón ni atajo puede
+iniciar una transmisión. Al terminar muestra el video de cada plataforma y revisa el sonido, los cuadros perdidos y la
+velocidad de subida, con consejos y ajustes sugeridos (`RehearsalReport`). La velocidad se mide enviando bytes al azar a
+`speed.cloudflare.com`. Solo se guarda el último ensayo, de 15 minutos como máximo.
 
 ## Panel Servicio y JC Lyrics
 

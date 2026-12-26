@@ -40,6 +40,7 @@
 #include <models/SceneCollection.hpp>
 #include <multistream/MultistreamDock.hpp>
 #include <multistream/MultistreamEngine.hpp>
+#include <multistream/RehearsalBanner.hpp>
 #include <multistream/VerticalDock.hpp>
 #include <multistream/VerticalTwins.hpp>
 #include <settings/OBSBasicSettings.hpp>
@@ -1595,6 +1596,8 @@ void OBSBasic::CreateMultistream()
 	multistream = std::make_unique<JCStream::MultistreamEngine>();
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
+	rehearsalBanner = new JCStream::RehearsalBanner(ui->centralwidget, multistream->GetRehearsal());
+	ui->verticalLayout->insertWidget(0, rehearsalBanner);
 	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
 }
 
@@ -1614,6 +1617,7 @@ void OBSBasic::DestroyMultistream()
 	/* The widgets use the engine, so they go first. */
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
+	delete rehearsalBanner;
 	delete worshipDock->widget();
 	multistream.reset();
 }

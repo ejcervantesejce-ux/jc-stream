@@ -13,6 +13,8 @@
 
 namespace JCStream {
 
+class Rehearsal;
+
 enum class State { Idle, Connecting, Live, Reconnecting, Stopping, Error };
 
 struct Status {
@@ -58,6 +60,10 @@ class MultistreamEngine : public QObject {
 	OBSEncoderAutoRelease verticalEncoder;
 	OBSEncoderAutoRelease audioEncoder;
 	std::unique_ptr<VerticalCanvas> vertical;
+
+	std::unique_ptr<Rehearsal> rehearsal;
+	bool holdsHorizontal = false;
+	bool holdsVertical = false;
 
 	QTimer statsTimer;
 	uint64_t nextRunId = 1;
@@ -107,6 +113,15 @@ public:
 	bool IsActive() const { return !runs.empty(); }
 	bool IsActive(const QString &id) const { return runs.count(id) != 0; }
 	Status GetStatus(const QString &id) const;
+
+	Rehearsal &GetRehearsal() const { return *rehearsal; }
+	/** While rehearsing nothing can be sent to the platforms. */
+	bool IsRehearsing() const;
+	/** For the rehearsal: the same encoders as a broadcast. Fails while something is being streamed. */
+	bool HoldEncoders(bool horizontal, bool vertical);
+	void ReleaseHeldEncoders();
+	obs_encoder_t *VideoEncoder(bool isVertical) const { return isVertical ? verticalEncoder : horizontalEncoder; }
+	obs_encoder_t *AudioEncoder() const { return audioEncoder; }
 
 	/** Hardware encoder if there is one, otherwise x264. */
 	static const char *BestEncoder();

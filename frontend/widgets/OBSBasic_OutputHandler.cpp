@@ -53,7 +53,7 @@ void OBSBasic::ResetOutputs()
 
 bool OBSBasic::Active() const
 {
-	if (multistream && multistream->IsActive()) {
+	if (multistream && (multistream->IsActive() || multistream->IsRehearsing())) {
 		return true;
 	}
 	if (!outputHandler) {

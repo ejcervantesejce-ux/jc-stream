@@ -9,6 +9,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 
 - [x] Base de OBS con nombre, icono, carpeta de ajustes y cámara virtual propios.
 - [x] Panel de multistream y formato vertical.
+- [x] Panel Plataformas: un botón por plataforma para poner su clave y ver si está lista.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.

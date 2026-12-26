@@ -56,7 +56,7 @@ DestinationDialog::DestinationDialog(QWidget *parent, const Destination &destina
 	keyRow->addWidget(key);
 	keyRow->addWidget(showKey);
 
-	auto form = new QFormLayout;
+	form = new QFormLayout;
 	form->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
 	form->addRow(QTStr("JCStream.Destination.Platform"), platform);
 	form->addRow(QTStr("JCStream.Destination.Name"), name);
@@ -95,6 +95,7 @@ DestinationDialog::DestinationDialog(QWidget *parent, const Destination &destina
 	connect(platform, &QComboBox::currentIndexChanged, this, [this]() { PlatformChanged(true); });
 	connect(server, &QLineEdit::textChanged, this, &DestinationDialog::UpdateAcceptButton);
 	connect(name, &QLineEdit::textChanged, this, &DestinationDialog::UpdateAcceptButton);
+	connect(key, &QLineEdit::textChanged, this, &DestinationDialog::UpdateAcceptButton);
 
 	if (askForKey) {
 		QLineEdit *field = server->text().isEmpty() ? server : key;
@@ -131,7 +132,27 @@ void DestinationDialog::UpdateAcceptButton()
 	const QString url = server->text().trimmed();
 	const bool validServer = url.isEmpty() || url.startsWith("rtmp://", Qt::CaseInsensitive) ||
 				 url.startsWith("rtmps://", Qt::CaseInsensitive);
-	accept->setEnabled(validServer && !name->text().trimmed().isEmpty());
+	const bool hasKey = !url.isEmpty() && !key->text().trimmed().isEmpty();
+	accept->setEnabled(validServer && !name->text().trimmed().isEmpty() && (hasKey || !keyRequired));
+}
+
+void DestinationDialog::ShowOnlyPlatformFields()
+{
+	const Platform known = GetPlatform(destination.platform);
+
+	setWindowTitle(destination.name);
+	form->setRowVisible(platform, false);
+	form->setRowVisible(name, false);
+	/* Shown anyway if it was changed by hand. */
+	const bool fixedServer = known.server[0] != '\0' && destination.server == known.server;
+	form->setRowVisible(server, !fixedServer);
+
+	/* A destination that exists can be saved without a key, to erase it. */
+	keyRequired = destination.id.isEmpty();
+	UpdateAcceptButton();
+
+	(server->text().isEmpty() ? server : key)->setFocus();
+	key->selectAll();
 }
 
 Destination DestinationDialog::GetDestination() const

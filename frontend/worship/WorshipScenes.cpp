@@ -317,6 +317,13 @@ bool Contains(obs_scene_t *scene, obs_source_t *source)
 	return search.found;
 }
 
+void SetFade(obs_source_t *scene)
+{
+	OBSDataAutoRelease data = obs_source_get_private_settings(scene);
+	obs_data_set_string(data, "transition", obs_source_get_display_name("fade_transition"));
+	obs_data_set_int(data, "transition_duration", fadeDuration);
+}
+
 bool IsEmpty(obs_source_t *source)
 {
 	bool empty = true;
@@ -345,7 +352,7 @@ WorshipScenes::WorshipScenes(QObject *parent) : QObject(parent)
 WorshipScenes::~WorshipScenes()
 {
 	obs_frontend_remove_event_callback(FrontendEvent, this);
-	VerticalTwins::Clear();
+	VerticalTwins::Clear(this);
 }
 
 void WorshipScenes::FrontendEvent(enum obs_frontend_event event, void *data)
@@ -361,7 +368,7 @@ void WorshipScenes::FrontendEvent(enum obs_frontend_event event, void *data)
 		break;
 	case OBS_FRONTEND_EVENT_SCENE_COLLECTION_CLEANUP:
 	case OBS_FRONTEND_EVENT_EXIT:
-		VerticalTwins::Clear();
+		VerticalTwins::Clear(worship);
 		break;
 	case OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED:
 		worship->ResetTwins();
@@ -396,6 +403,11 @@ QUrl WorshipScenes::ParseAddress(const QString &text)
 	result.setHost(url.host());
 	result.setPort(url.port(url.scheme() == "http" ? defaultPort : -1));
 	return result;
+}
+
+bool WorshipScenes::IsMoment(obs_source_t *scene)
+{
+	return !HasMark(scene, momentMark, "");
 }
 
 OBSSource WorshipScenes::Find(Moment moment) const
@@ -481,6 +493,22 @@ WorshipScenes::Cameras WorshipScenes::SelectedCameras() const
 	return cameras;
 }
 
+OBSSource WorshipScenes::AddCameraScene(const QString &name, const Camera &camera)
+{
+	OBSSource source = GetOrCreateCamera(camera);
+	if (!source) {
+		return nullptr;
+	}
+	/* The camera usually has the same name, and OBS does not allow repeating it. */
+	OBSSourceAutoRelease existing = obs_get_source_by_name(QT_TO_UTF8(name));
+	const QString sceneName = existing ? QTStr("JCStream.Buttons.SceneName").arg(name) : name;
+	OBSSceneAutoRelease scene = obs_scene_create(QT_TO_UTF8(UnusedName(sceneName)));
+	OBSSource sceneSource = obs_scene_get_source(scene);
+	SetFade(sceneSource);
+	AddFullScreen(scene, source, OBS_BOUNDS_SCALE_OUTER);
+	return sceneSource;
+}
+
 QUrl WorshipScenes::Address() const
 {
 	for (Page page : {Page::Band, Page::Screen}) {
@@ -513,9 +541,7 @@ void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras)
 			sceneSource = obs_scene_get_source(created);
 			SetMark(sceneSource, momentMark, MomentMark(moment));
 
-			OBSDataAutoRelease data = obs_source_get_private_settings(sceneSource);
-			obs_data_set_string(data, "transition", obs_source_get_display_name("fade_transition"));
-			obs_data_set_int(data, "transition_duration", fadeDuration);
+			SetFade(sceneSource);
 		}
 		obs_scene_t *scene = obs_scene_from_source(sceneSource);
 
@@ -615,7 +641,7 @@ void WorshipScenes::ResetTwins()
 		obs_source_set_muted(vertical, true);
 		twins.push_back({horizontal, vertical.Get()});
 	}
-	VerticalTwins::Set(twins);
+	VerticalTwins::Set(this, twins);
 }
 
 void WorshipScenes::ForgetLyricsState()

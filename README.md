@@ -38,6 +38,7 @@ Los pasos locales son los mismos que los de OBS; su documentación original est�
 
 - Los ajustes y plugins están en `jc-stream`, no en `obs-studio`, así que ambos programas pueden convivir.
 - Los textos con el nombre JC Stream están en `frontend/data/locale/jc`, encima de las traducciones de OBS.
+- El idioma de fábrica es el español, sin importar el del sistema (`NATIVE_LANG` en `OBSApp.cpp`). Se cambia en Ajustes → General → Idioma.
 - Están desactivados el actualizador, las novedades y el envío de registros, que usan servidores del Proyecto OBS.
 - `JC_STREAM_VERSION`, en `cmake/common/bootstrap.cmake`, es la versión de esta aplicación.
 

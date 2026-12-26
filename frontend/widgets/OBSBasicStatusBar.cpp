@@ -306,7 +306,7 @@ void OBSBasicStatusBar::UpdateRecordTimeLabel()
 
 	QString text = QString::asprintf("%02d:%02d:%02d", hours, minutes, seconds);
 	if (os_atomic_load_bool(&recording_paused)) {
-		text += QStringLiteral(" (PAUSED)");
+		text += QStringLiteral(" (%1)").arg(QTStr("JCStream.Recording.Paused"));
 	}
 
 	statusWidget->ui->recordTime->setText(text);

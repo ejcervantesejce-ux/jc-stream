@@ -86,7 +86,7 @@ MultistreamEngine::MultistreamEngine(QObject *parent) : QObject(parent)
 	Load();
 
 	vertical = std::make_unique<VerticalCanvas>(quality.verticalWidth, quality.VerticalHeight());
-	vertical->SetFraming(crop, cropPosition);
+	vertical->SetFraming(framing, cropPosition);
 
 	statsTimer.setInterval(1000);
 	connect(&statsTimer, &QTimer::timeout, this, &MultistreamEngine::UpdateStats);
@@ -125,9 +125,13 @@ void MultistreamEngine::Load()
 		quality.audioKbps = (int)obs_data_get_int(savedQuality, "audio_kbps");
 	}
 
-	obs_data_set_default_bool(data, "crop", crop);
+	obs_data_set_default_bool(data, "crop", true);
 	obs_data_set_default_double(data, "crop_position", cropPosition);
-	crop = obs_data_get_bool(data, "crop");
+	if (!obs_data_get_bool(data, "crop")) {
+		framing = Framing::Fit;
+	} else if (obs_data_get_bool(data, "follow")) {
+		framing = Framing::Follow;
+	}
 	cropPosition = obs_data_get_double(data, "crop_position");
 
 	OBSDataArrayAutoRelease saved = obs_data_get_array(data, "destinations");
@@ -160,7 +164,8 @@ void MultistreamEngine::Save() const
 	obs_data_set_int(savedQuality, "audio_kbps", quality.audioKbps);
 	obs_data_set_obj(data, "quality", savedQuality);
 
-	obs_data_set_bool(data, "crop", crop);
+	obs_data_set_bool(data, "crop", framing != Framing::Fit);
+	obs_data_set_bool(data, "follow", framing == Framing::Follow);
 	obs_data_set_double(data, "crop_position", cropPosition);
 
 	OBSDataArrayAutoRelease saved = obs_data_array_create();
@@ -248,11 +253,11 @@ bool MultistreamEngine::SetQuality(const Quality &newQuality)
 	return true;
 }
 
-void MultistreamEngine::SetFraming(bool newCrop, double position)
+void MultistreamEngine::SetFraming(Framing newFraming, double position)
 {
-	crop = newCrop;
+	framing = newFraming;
 	cropPosition = std::clamp(position, 0.0, 1.0);
-	vertical->SetFraming(crop, cropPosition);
+	vertical->SetFraming(framing, cropPosition);
 	Save();
 	emit FramingChanged();
 }
@@ -342,8 +347,8 @@ bool MultistreamEngine::PrepareEncoders(bool isVertical)
 		obs_data_set_string(settings, "rate_control", "CBR");
 		obs_data_set_int(settings, "bitrate", quality.audioKbps);
 		const char *id = GetSimpleAACEncoderForBitrate(quality.audioKbps);
-		audioEncoder = obs_audio_encoder_create(id ? id : "ffmpeg_aac", "multistream_audio", settings, 0,
-							nullptr);
+		audioEncoder =
+			obs_audio_encoder_create(id ? id : "ffmpeg_aac", "multistream_audio", settings, 0, nullptr);
 		if (!audioEncoder) {
 			return false;
 		}
@@ -472,8 +477,10 @@ void MultistreamEngine::OutputStarted(void *data, calldata_t *)
 {
 	auto run = static_cast<Run *>(data);
 	QMetaObject::invokeMethod(
-		run->engine, [engine = run->engine, id = run->id,
-			      runId = run->runId]() { engine->RunStateChanged(id, runId, State::Live); },
+		run->engine,
+		[engine = run->engine, id = run->id, runId = run->runId]() {
+			engine->RunStateChanged(id, runId, State::Live);
+		},
 		Qt::QueuedConnection);
 }
 
@@ -481,8 +488,10 @@ void MultistreamEngine::OutputReconnecting(void *data, calldata_t *)
 {
 	auto run = static_cast<Run *>(data);
 	QMetaObject::invokeMethod(
-		run->engine, [engine = run->engine, id = run->id,
-			      runId = run->runId]() { engine->RunStateChanged(id, runId, State::Reconnecting); },
+		run->engine,
+		[engine = run->engine, id = run->id, runId = run->runId]() {
+			engine->RunStateChanged(id, runId, State::Reconnecting);
+		},
 		Qt::QueuedConnection);
 }
 
@@ -490,8 +499,10 @@ void MultistreamEngine::OutputReconnected(void *data, calldata_t *)
 {
 	auto run = static_cast<Run *>(data);
 	QMetaObject::invokeMethod(
-		run->engine, [engine = run->engine, id = run->id,
-			      runId = run->runId]() { engine->RunStateChanged(id, runId, State::Live); },
+		run->engine,
+		[engine = run->engine, id = run->id, runId = run->runId]() {
+			engine->RunStateChanged(id, runId, State::Live);
+		},
 		Qt::QueuedConnection);
 }
 
@@ -501,8 +512,10 @@ void MultistreamEngine::OutputStopped(void *data, calldata_t *params)
 	const int code = (int)calldata_int(params, "code");
 	const QString lastError = QT_UTF8(calldata_string(params, "last_error"));
 	QMetaObject::invokeMethod(
-		run->engine, [engine = run->engine, id = run->id, runId = run->runId, code,
-			      lastError]() { engine->RunStopped(id, runId, code, lastError); },
+		run->engine,
+		[engine = run->engine, id = run->id, runId = run->runId, code, lastError]() {
+			engine->RunStopped(id, runId, code, lastError);
+		},
 		Qt::QueuedConnection);
 }
 

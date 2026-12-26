@@ -1,0 +1,23 @@
+name: Probar actualización (temporal)
+on:
+  push:
+    branches: [claude/project-thread-1nufin]
+    paths: ['.github/workflows/actualizacion.yaml', 'test/actualizacion/**']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EJECUCION: '52022085235'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Bajar la versión nueva
+        shell: bash
+        run: gh run download "$EJECUCION" --name jc-stream-windows-x64 --dir nueva && ls -la nueva
+      - name: Instalar la 0.2.0, actualizar y volver
+        shell: bash
+        run: node test/actualizacion/probar.js nueva

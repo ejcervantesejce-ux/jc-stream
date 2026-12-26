@@ -2,6 +2,8 @@
 #include "DestinationDialog.hpp"
 #include "MultistreamEngine.hpp"
 #include "QualityDialog.hpp"
+#include "Rehearsal.hpp"
+#include "RehearsalDialog.hpp"
 
 #include <OBSApp.hpp>
 
@@ -43,6 +45,9 @@ StatusText Describe(const Status &status, const Destination &destination)
 {
 	switch (status.state) {
 	case State::Connecting:
+		if (status.remaining > 0) {
+			return {QTStr("JCStream.State.Delayed").arg(FormatTime(status.remaining)), "#d08700"};
+		}
 		return {QTStr("JCStream.State.Connecting"), "#d08700"};
 	case State::Live: {
 		QString text = QTStr("JCStream.State.Live").arg(FormatTime(status.seconds)).arg(status.kbps);
@@ -54,6 +59,9 @@ StatusText Describe(const Status &status, const Destination &destination)
 	case State::Reconnecting:
 		return {QTStr("JCStream.State.Reconnecting"), "#d08700"};
 	case State::Stopping:
+		if (status.remaining > 0) {
+			return {QTStr("JCStream.State.Finishing").arg(FormatTime(status.remaining)), "#d08700"};
+		}
 		return {QTStr("JCStream.State.Stopping"), "#d08700"};
 	case State::Error:
 		return {status.error.section('\n', 0, 0), "#e5484d"};
@@ -95,11 +103,15 @@ MultistreamDock::MultistreamDock(QWidget *parent, MultistreamEngine *engine_) : 
 	scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	scroll->setWidget(content);
 
-	auto add = new QPushButton(QTStr("JCStream.Destination.Add"), this);
+	add = new QPushButton(QTStr("JCStream.Destination.Add"), this);
 	connect(add, &QPushButton::clicked, this, &MultistreamDock::Add);
 
 	quality = new QPushButton(QTStr("JCStream.Quality"), this);
 	connect(quality, &QPushButton::clicked, this, &MultistreamDock::EditQuality);
+
+	rehearse = new QPushButton(this);
+	rehearse->setToolTip(QTStr("JCStream.Rehearsal.Help"));
+	connect(rehearse, &QPushButton::clicked, this, &MultistreamDock::StartOrStopRehearsal);
 
 	startAll = new QPushButton(this);
 	startAll->setMinimumHeight(36);
@@ -113,10 +125,15 @@ MultistreamDock::MultistreamDock(QWidget *parent, MultistreamEngine *engine_) : 
 	layout->setContentsMargins(4, 4, 4, 4);
 	layout->addWidget(scroll, 1);
 	layout->addLayout(buttons);
+	layout->addWidget(rehearse);
 	layout->addWidget(startAll);
 
 	connect(engine, &MultistreamEngine::DestinationsChanged, this, &MultistreamDock::RebuildList);
 	connect(engine, &MultistreamEngine::StatusChanged, this, &MultistreamDock::UpdateStatus);
+
+	/* Queued, so that the rehearsal is over before the dialog opens. */
+	connect(&engine->GetRehearsal(), &Rehearsal::Finished, this, &MultistreamDock::ShowReport,
+		Qt::QueuedConnection);
 
 	RebuildList();
 }
@@ -186,6 +203,7 @@ void MultistreamDock::RebuildList()
 
 void MultistreamDock::UpdateStatus()
 {
+	const bool rehearsing = engine->IsRehearsing();
 	bool anyEnabled = false;
 
 	for (const Destination &destination : engine->Destinations()) {
@@ -197,7 +215,8 @@ void MultistreamDock::UpdateStatus()
 		Row &row = it->second;
 		const Status status = engine->GetStatus(destination.id);
 		const bool active = engine->IsActive(destination.id);
-		const StatusText description = Describe(status, destination);
+		const StatusText description = rehearsing ? StatusText{QTStr("JCStream.State.Rehearsing"), "#d08700"}
+							  : Describe(status, destination);
 		anyEnabled |= destination.enabled;
 
 		row.status->setText(description.text);
@@ -214,15 +233,25 @@ void MultistreamDock::UpdateStatus()
 		const QString action = QTStr(active ? "JCStream.Destination.Stop" : "JCStream.Destination.Start");
 		row.toggle->setToolTip(action);
 		row.toggle->setAccessibleName(action);
-		row.toggle->setEnabled(status.state != State::Stopping);
-		row.edit->setEnabled(!active);
-		row.remove->setEnabled(!active);
+		row.toggle->setEnabled(status.state != State::Stopping && !rehearsing);
+		row.enabled->setEnabled(!rehearsing);
+		row.edit->setEnabled(!active && !rehearsing);
+		row.remove->setEnabled(!active && !rehearsing);
 	}
 
 	const bool active = engine->IsActive();
-	startAll->setText(QTStr(active ? "JCStream.Multistream.StopAll" : "JCStream.Multistream.StartAll"));
-	startAll->setEnabled(active || anyEnabled);
-	quality->setEnabled(!active);
+	const char *action = "JCStream.Multistream.StartAll";
+	if (engine->IsFinishing()) {
+		action = "JCStream.Multistream.CutAll";
+	} else if (active) {
+		action = "JCStream.Multistream.StopAll";
+	}
+	startAll->setText(QTStr(action));
+	startAll->setEnabled((active || anyEnabled) && !rehearsing);
+	quality->setEnabled(!active && !rehearsing);
+	add->setEnabled(!rehearsing);
+	rehearse->setText(QTStr(rehearsing ? "JCStream.Rehearsal.Stop" : "JCStream.Rehearsal.Start"));
+	rehearse->setEnabled(!active && !engine->GetRehearsal().IsStopping());
 }
 
 void MultistreamDock::Add()
@@ -288,6 +317,15 @@ void MultistreamDock::StartOne(const QString &id)
 
 void MultistreamDock::StartOrStopAll()
 {
+	if (engine->IsFinishing()) {
+		const auto answer = OBSMessageBox::question(this, QTStr("JCStream.Multistream.CutAll"),
+							    QTStr("JCStream.Multistream.CutQuestion"));
+		/* It may have finished while the question was open. */
+		if (answer == QMessageBox::Yes && engine->IsFinishing()) {
+			engine->CutAll();
+		}
+		return;
+	}
 	if (engine->IsActive()) {
 		engine->StopAll();
 		return;
@@ -317,6 +355,29 @@ void MultistreamDock::StartOrStopAll()
 
 	for (const QString &id : ready) {
 		engine->Start(id);
+	}
+}
+
+void MultistreamDock::StartOrStopRehearsal()
+{
+	Rehearsal &rehearsal = engine->GetRehearsal();
+	if (rehearsal.IsRunning()) {
+		rehearsal.Stop();
+		return;
+	}
+
+	const QString error = rehearsal.Start();
+	if (!error.isEmpty()) {
+		OBSMessageBox::warning(this, QTStr("JCStream.Rehearsal"), error);
+	}
+}
+
+void MultistreamDock::ShowReport()
+{
+	RehearsalDialog dialog(this, engine);
+	dialog.exec();
+	if (dialog.RehearseAgain() && !engine->IsRehearsing()) {
+		StartOrStopRehearsal();
 	}
 }
 

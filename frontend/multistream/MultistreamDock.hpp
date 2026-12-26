@@ -33,7 +33,9 @@ class MultistreamDock : public QWidget {
 
 	QLabel *empty;
 	QVBoxLayout *list;
+	QPushButton *add;
 	QPushButton *quality;
+	QPushButton *rehearse;
 	QPushButton *startAll;
 
 	void RebuildList();
@@ -47,6 +49,8 @@ class MultistreamDock : public QWidget {
 	/** Asks for the key first if the platform needs a new one. */
 	void StartOne(const QString &id);
 	void StartOrStopAll();
+	void StartOrStopRehearsal();
+	void ShowReport();
 
 public:
 	MultistreamDock(QWidget *parent, MultistreamEngine *engine);

@@ -12,6 +12,7 @@ extern struct obs_source_info mask_filter_v2;
 extern struct obs_source_info crop_filter;
 extern struct obs_source_info gain_filter;
 extern struct obs_source_info eq_filter;
+extern struct obs_source_info jc_audio_filter;
 extern struct obs_source_info hdr_tonemap_filter;
 extern struct obs_source_info sdr_on_hdr_filter;
 extern struct obs_source_info color_filter;
@@ -47,6 +48,7 @@ bool obs_module_load(void)
 	obs_register_source(&crop_filter);
 	obs_register_source(&gain_filter);
 	obs_register_source(&eq_filter);
+	obs_register_source(&jc_audio_filter);
 	obs_register_source(&hdr_tonemap_filter);
 	obs_register_source(&sdr_on_hdr_filter);
 	obs_register_source(&color_filter);

@@ -13,6 +13,7 @@ const std::vector<Platform> &Platforms()
 		 true, true},
 		{"youtube", "YouTube", "rtmps://a.rtmps.youtube.com:443/live2", "https://studio.youtube.com/",
 		 "JCStream.Platform.YouTube.Help", false, false},
+		{"kick", "Kick", "", "https://dashboard.kick.com/stream", "JCStream.Platform.Kick.Help", false, false},
 		{"custom", "RTMP", "", "", "JCStream.Platform.Custom.Help", false, false},
 	};
 	return platforms;

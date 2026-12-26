@@ -312,7 +312,10 @@ string CurrentDateTimeString()
 	return buf;
 }
 
+/* Every translation is laid over the upstream English texts, which fill any gap. */
 #define DEFAULT_LANG "en-US"
+/* The language of JC Stream until another one is chosen in Settings, whatever the system language is. */
+#define NATIVE_LANG "es-ES"
 
 #ifndef _WIN32
 std::array<int, 2> OBSApp::sigIntFileDescriptor{0, 0};
@@ -361,7 +364,7 @@ bool OBSApp::InitGlobalLocationDefaults()
 
 	int len = GetAppConfigPath(path, sizeof(path), nullptr);
 	if (len <= 0) {
-		OBSErrorBox(NULL, "Unable to get global configuration path.");
+		OBSErrorBox(NULL, "No se pudo obtener la ruta de la configuración.");
 		return false;
 	}
 
@@ -424,7 +427,7 @@ void OBSApp::InitUserConfigDefaults()
 static bool do_mkdir(const char *path)
 {
 	if (os_mkdirs(path) == MKDIR_ERROR) {
-		OBSErrorBox(NULL, "Failed to create directory %s", path);
+		OBSErrorBox(NULL, "No se pudo crear la carpeta %s", path);
 		return false;
 	}
 
@@ -572,7 +575,7 @@ bool OBSApp::InitGlobalConfig()
 
 	int errorcode = appConfig.Open(path, CONFIG_OPEN_ALWAYS);
 	if (errorcode != CONFIG_SUCCESS) {
-		OBSErrorBox(NULL, "Failed to open global.ini: %d", errorcode);
+		OBSErrorBox(NULL, "No se pudo abrir global.ini: %d", errorcode);
 		return false;
 	}
 
@@ -642,7 +645,7 @@ bool OBSApp::InitUserConfig(std::filesystem::path &userConfigLocation, uint32_t 
 	int errorCode = userConfig.Open(userConfigFile.c_str(), CONFIG_OPEN_ALWAYS);
 
 	if (errorCode != CONFIG_SUCCESS) {
-		OBSErrorBox(nullptr, "Failed to open user.ini: %d", errorCode);
+		OBSErrorBox(nullptr, "No se pudo abrir user.ini: %d", errorCode);
 		return false;
 	}
 
@@ -729,7 +732,7 @@ bool OBSApp::MigrateGlobalSettings()
 
 	int len = GetAppConfigPath(path, sizeof(path), nullptr);
 	if (len <= 0) {
-		OBSErrorBox(nullptr, "Unable to get global configuration path.");
+		OBSErrorBox(nullptr, "No se pudo obtener la ruta de la configuración.");
 		return false;
 	}
 
@@ -747,14 +750,14 @@ bool OBSApp::MigrateGlobalSettings()
 
 	if (std::filesystem::exists(userConfigFile)) {
 		OBSErrorBox(nullptr,
-			    "Unable to migrate global configuration - user configuration file already exists.");
+			    "No se pudo trasladar la configuración: el archivo de configuración del usuario ya existe.");
 		return false;
 	}
 
 	try {
 		std::filesystem::copy(legacyGlobalConfigFile, userConfigFile);
 	} catch (const std::filesystem::filesystem_error &) {
-		OBSErrorBox(nullptr, "Unable to migrate global configuration - copy failed.");
+		OBSErrorBox(nullptr, "No se pudo trasladar la configuración: falló la copia.");
 		return false;
 	}
 
@@ -778,7 +781,7 @@ bool OBSApp::InitLocale()
 	const char *lang = config_get_string(userConfig, "General", "Language");
 	bool userLocale = config_has_user_value(userConfig, "General", "Language");
 	if (!userLocale || !lang || lang[0] == '\0') {
-		lang = DEFAULT_LANG;
+		lang = NATIVE_LANG;
 	}
 
 	locale = lang;
@@ -790,55 +793,19 @@ bool OBSApp::InitLocale()
 
 	string englishPath;
 	if (!GetDataFilePath("locale/" DEFAULT_LANG ".ini", englishPath)) {
-		OBSErrorBox(NULL, "Failed to find locale/" DEFAULT_LANG ".ini");
+		OBSErrorBox(NULL, "No se encontró locale/" DEFAULT_LANG ".ini");
 		return false;
 	}
 
 	textLookup = text_lookup_create(englishPath.c_str());
 	if (!textLookup) {
-		OBSErrorBox(NULL, "Failed to create locale from file '%s'", englishPath.c_str());
+		OBSErrorBox(NULL, "No se pudieron cargar los textos del archivo '%s'", englishPath.c_str());
 		return false;
 	}
 
 	AddBrandLocale(textLookup, DEFAULT_LANG);
 
-	bool defaultLang = astrcmpi(lang, DEFAULT_LANG) == 0;
-
-	if (userLocale && defaultLang) {
-		return true;
-	}
-
-	if (!userLocale && defaultLang) {
-		for (auto &locale_ : GetPreferredLocales()) {
-			if (locale_ == lang) {
-				return true;
-			}
-
-			stringstream file;
-			file << "locale/" << locale_ << ".ini";
-
-			string path;
-			if (!GetDataFilePath(file.str().c_str(), path)) {
-				continue;
-			}
-
-			if (!text_lookup_add(textLookup, path.c_str())) {
-				continue;
-			}
-
-			AddBrandLocale(textLookup, locale_);
-
-			blog(LOG_INFO, "Using preferred locale '%s'", locale_.c_str());
-			locale = locale_;
-
-			// set application default locale to the new chosen one
-			if (!locale.empty()) {
-				QLocale::setDefault(QLocale(QString::fromStdString(locale).replace('-', '_')));
-			}
-
-			return true;
-		}
-
+	if (astrcmpi(lang, DEFAULT_LANG) == 0) {
 		return true;
 	}
 
@@ -1145,16 +1112,16 @@ void OBSApp::AppInit()
 	QAccessible::installFactory(alignmentSelectorFactory);
 
 	if (!MakeUserDirs()) {
-		throw "Failed to create required user directories";
+		throw "No se pudieron crear las carpetas del usuario";
 	}
 	if (!InitGlobalConfig()) {
-		throw "Failed to initialize global config";
+		throw "No se pudo preparar la configuración";
 	}
 	if (!InitLocale()) {
-		throw "Failed to load locale";
+		throw "No se pudieron cargar los textos del idioma";
 	}
 	if (!InitTheme()) {
-		throw "Failed to load theme";
+		throw "No se pudo cargar el tema";
 	}
 
 	config_set_default_string(userConfig, "Basic", "Profile", Str("Untitled"));
@@ -1196,7 +1163,7 @@ void OBSApp::AppInit()
 	move_basic_to_scene_collections();
 
 	if (!MakeUserProfileDirs()) {
-		throw "Failed to create profile directories";
+		throw "No se pudieron crear las carpetas del perfil";
 	}
 }
 

@@ -24,7 +24,10 @@
 #include <utility/item-widget-helpers.hpp>
 #include <widgets/OBSBasic.hpp>
 
+#include <audio/AudioFilterView.hpp>
 #include <properties-view.hpp>
+
+#include <QScreen>
 #include <qt-wrappers.hpp>
 
 #include <QLineEdit>
@@ -223,6 +226,19 @@ void OBSBasicFilters::UpdatePropertiesView(int row, bool async)
 		 * with the same object */
 		return;
 	}
+	if (filter && audioView && audioView->IsFilter(filter)) {
+		return;
+	}
+
+	if (audioView) {
+		ui->propertiesFrame->setVisible(false);
+		/* Hiding it can move the focus and get here again. */
+		if (audioView) {
+			audioView->hide();
+			audioView->deleteLater();
+			audioView = nullptr;
+		}
+	}
 
 	if (view) {
 		updatePropertiesSignal.Disconnect();
@@ -249,6 +265,16 @@ void OBSBasicFilters::UpdatePropertiesView(int row, bool async)
 	}
 
 	if (!filter) {
+		return;
+	}
+
+	if (JCStream::AudioFilterView::Supports(filter)) {
+		audioView = new JCStream::AudioFilterView(this, filter, FilterChangeUndoRedo);
+		UpdateSplitter();
+		ui->propertiesLayout->addWidget(audioView);
+		audioView->show();
+		/* The curve needs room. */
+		resize(size().expandedTo(QSize(980, 860)).boundedTo(screen()->availableSize() * 0.9));
 		return;
 	}
 
@@ -490,6 +516,9 @@ QMenu *OBSBasicFilters::CreateAddFilterPopupMenu(bool async)
 	}
 
 	sort(types.begin(), types.end());
+	/* The filter of JC Stream goes first, or nobody finds it among the ones of OBS. */
+	stable_partition(types.begin(), types.end(),
+			 [](const FilterInfo &type) { return type.type == JC_AUDIO_FILTER_ID; });
 
 	QMenu *popup = new QMenu(QTStr("Add"), this);
 	for (FilterInfo &type : types) {
@@ -503,6 +532,9 @@ QMenu *OBSBasicFilters::CreateAddFilterPopupMenu(bool async)
 		popupItem->setData(QT_UTF8(type.type.c_str()));
 		connect(popupItem, &QAction::triggered, this, [this, type]() { AddNewFilter(type.type.c_str()); });
 		popup->addAction(popupItem);
+		if (type.type == JC_AUDIO_FILTER_ID) {
+			popup->addSeparator();
+		}
 
 		foundValues = true;
 	}
@@ -1062,6 +1094,12 @@ void OBSBasicFilters::ResetFilters()
 	FilterChangeUndoRedo((void *)filter, settings, empty_settings);
 
 	obs_data_clear(settings);
+
+	if (audioView) {
+		obs_source_update(filter, nullptr);
+		audioView->Reload();
+		return;
+	}
 
 	if (!view->DeferUpdate()) {
 		obs_source_update(filter, nullptr);

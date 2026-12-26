@@ -11,6 +11,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [x] Panel de multistream y formato vertical.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
 - [x] Entrada y salida ASIO (Windows) y plugins VST3 (Windows y Mac), traídos de OBS 33.1.0-beta1.
+- [x] Efecto de sonido propio (JC Audio) y volumen final con protección contra saturación.
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
 
@@ -28,6 +29,19 @@ segundo de retraso; **Atrasar el sonido** ajusta los micrófonos.
 En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
 
 Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.
+
+## Sonido: JC Audio y Volumen final
+
+**JC Audio** es un filtro de audio con ecualizador de 6 puntos que se mueven sobre la curva, corte de graves, reducción de
+ruido, suavizador de eses y compresor, con ajustes listos para prédica, canto, música y consola. El panel **Volumen final**
+mide la mezcla en LUFS y baja los picos que pasan de −1 dB en todas las salidas (`obs_set_master_audio_callback`, en libobs).
+
+El procesamiento está en `shared/jc-audio`, sin depender de OBS. `test/audio/medir.c` lo mide y lo compara con los
+filtros de OBS:
+
+```sh
+gcc -O2 -Ishared/jc-audio test/audio/medir.c -lm -o /tmp/medir && /tmp/medir
+```
 
 ## Consola por USB (ASIO) y plugins VST3
 

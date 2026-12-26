@@ -33,6 +33,8 @@
 #include <dialogs/NameDialog.hpp>
 #include <dialogs/OBSAbout.hpp>
 #include <dialogs/OBSBasicAdvAudio.hpp>
+#include <audio/MasterAudio.hpp>
+#include <audio/MasterDock.hpp>
 #include <dialogs/OBSBasicFilters.hpp>
 #include <dialogs/OBSBasicInteraction.hpp>
 #include <dialogs/OBSBasicProperties.hpp>
@@ -265,7 +267,8 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 
 	for (auto [dock, name, title] : {std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
 					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"},
-					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"}}) {
+					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"},
+					 std::tuple{&masterDock, "masterDock", "JCStream.Master"}}) {
 		*dock = new OBSDock(this);
 		(*dock)->setObjectName(name);
 		(*dock)->setFeatures(QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetMovable |
@@ -437,6 +440,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	SETUP_DOCK(verticalDock);
 	SETUP_DOCK(multistreamDock);
 	SETUP_DOCK(worshipDock);
+	SETUP_DOCK(masterDock);
 #undef SETUP_DOCK
 
 	// Register shortcuts for Undo/Redo
@@ -1139,6 +1143,13 @@ void OBSBasic::OBSInit()
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded", true);
 		worshipDock->setVisible(true);
 	}
+	/* The same for the one that 0.3.0 adds. */
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded")) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded", true);
+		masterDock->setFloating(false);
+		splitDockWidget(ui->mixerDock, masterDock, Qt::Horizontal);
+		masterDock->setVisible(true);
+	}
 
 	bool pre23Defaults = config_get_bool(App()->GetUserConfig(), "General", "Pre23Defaults");
 	if (pre23Defaults) {
@@ -1596,6 +1607,8 @@ void OBSBasic::CreateMultistream()
 	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
 	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
 	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
+	masterAudio = std::make_unique<JCStream::MasterAudio>();
+	masterDock->setWidget(new JCStream::MasterDock(masterDock, masterAudio.get()));
 }
 
 void OBSBasic::ResetMultistreamDocks()
@@ -1607,6 +1620,10 @@ void OBSBasic::ResetMultistreamDocks()
 	}
 	splitDockWidget(worshipDock, verticalDock, Qt::Horizontal);
 	splitDockWidget(verticalDock, multistreamDock, Qt::Vertical);
+
+	masterDock->setFloating(false);
+	splitDockWidget(ui->mixerDock, masterDock, Qt::Horizontal);
+	masterDock->setVisible(true);
 }
 
 void OBSBasic::DestroyMultistream()
@@ -1615,6 +1632,8 @@ void OBSBasic::DestroyMultistream()
 	delete verticalDock->widget();
 	delete multistreamDock->widget();
 	delete worshipDock->widget();
+	delete masterDock->widget();
+	masterAudio.reset();
 	multistream.reset();
 }
 

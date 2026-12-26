@@ -465,6 +465,11 @@ struct obs_core_audio {
 
 	struct obs_source *monitoring_duplicating_source;
 	struct monitoring_mix_data *monitoring_mix;
+
+	/* JC Stream: processes the final mix. Protected by master_mutex. */
+	pthread_mutex_t master_mutex;
+	obs_master_audio_t master_callback;
+	void *master_param;
 };
 
 /* user sources, output channels, and displays */

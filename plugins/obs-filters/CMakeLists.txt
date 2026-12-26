@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.28...3.30)
 
+if(NOT TARGET OBS::jc-audio)
+  add_subdirectory("${CMAKE_SOURCE_DIR}/shared/jc-audio" "${CMAKE_BINARY_DIR}/shared/jc-audio")
+endif()
+
 add_library(obs-filters MODULE)
 add_library(OBS::filters ALIAS obs-filters)
 
@@ -19,6 +23,7 @@ target_sources(
     gpu-delay.c
     hdr-tonemap-filter.c
     invert-audio-polarity.c
+    jc-audio-filter.c
     limiter-filter.c
     luma-key-filter.c
     mask-filter.c
@@ -30,7 +35,7 @@ target_sources(
     sharpness-filter.c
 )
 
-target_link_libraries(obs-filters PRIVATE OBS::libobs $<$<PLATFORM_ID:Windows>:OBS::w32-pthreads>)
+target_link_libraries(obs-filters PRIVATE OBS::libobs OBS::jc-audio $<$<PLATFORM_ID:Windows>:OBS::w32-pthreads>)
 
 include(cmake/speexdsp.cmake)
 include(cmake/rnnoise.cmake)

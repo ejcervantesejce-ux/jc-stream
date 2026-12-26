@@ -68,6 +68,7 @@ class QWidgetAction;
 struct QuickTransition;
 
 namespace JCStream {
+class MasterAudio;
 class MultistreamEngine;
 }
 
@@ -451,7 +452,9 @@ private:
 	QPointer<QDockWidget> verticalDock;
 	QPointer<QDockWidget> multistreamDock;
 	QPointer<QDockWidget> worshipDock;
+	QPointer<QDockWidget> masterDock;
 	std::unique_ptr<JCStream::MultistreamEngine> multistream;
+	std::unique_ptr<JCStream::MasterAudio> masterAudio;
 
 	void CreateMultistream();
 	/** Puts the docks in their default place, on the right side. */

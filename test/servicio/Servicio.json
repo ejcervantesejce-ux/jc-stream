@@ -32,6 +32,13 @@
    "id": "asio_input_capture",
    "name": "Consola",
    "uuid": "00000000-0000-4000-8000-000000000004",
+   "filters": [
+    {
+     "id": "jc_audio_filter",
+     "name": "JC Audio",
+     "settings": {}
+    }
+   ],
    "settings": {}
   },
   {

@@ -220,7 +220,11 @@ void WorshipDock::SetUp()
 	WorshipSetupDialog dialog(this, &scenes);
 	if (dialog.exec() == QDialog::Accepted) {
 		const size_t phonesBefore = PhoneCamera::InUse().size();
-		scenes.SetUp(dialog.Address(), dialog.SelectedCameras());
+		std::vector<OBSSource> otherScenes;
+		for (const SceneButtons::Item &item : sceneButtons->Scenes().List()) {
+			otherScenes.push_back(item.scene);
+		}
+		scenes.SetUp(dialog.Address(), dialog.SelectedCameras(), otherScenes);
 		WorshipScenes::SetSoundDelay(dialog.SoundDelay());
 		if (PhoneCamera::InUse().size() > phonesBefore) {
 			ConnectPhone();

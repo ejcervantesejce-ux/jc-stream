@@ -530,7 +530,17 @@ OBSSource WorshipScenes::AddCameraScene(const QString &name, const Camera &camer
 	OBSSource sceneSource = obs_scene_get_source(scene);
 	SetFade(sceneSource);
 	AddFullScreen(scene, source, OBS_BOUNDS_SCALE_OUTER);
+	AddConsoles(scene);
 	return sceneSource;
+}
+
+void WorshipScenes::AddConsoles(obs_scene_t *scene)
+{
+	for (const OBSSource &console : Consoles()) {
+		if (!Contains(scene, console)) {
+			obs_scene_add(scene, console);
+		}
+	}
 }
 
 QUrl WorshipScenes::Address() const
@@ -547,7 +557,7 @@ QUrl WorshipScenes::Address() const
 	return QUrl(defaultAddress);
 }
 
-void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras)
+void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras, const std::vector<OBSSource> &otherScenes)
 {
 	const bool addressChanged = address != Address();
 
@@ -605,6 +615,14 @@ void WorshipScenes::SetUp(const QUrl &address, const Cameras &cameras)
 		}
 	}
 	for (const OBSSource &console : consoles) {
+		if (!HasMark(console, consoleMark, "shared")) {
+			for (const OBSSource &other : otherScenes) {
+				obs_scene_t *scene = obs_scene_from_source(other);
+				if (scene && !Contains(scene, console)) {
+					obs_scene_add(scene, console);
+				}
+			}
+		}
 		SetMark(console, consoleMark, "shared");
 	}
 

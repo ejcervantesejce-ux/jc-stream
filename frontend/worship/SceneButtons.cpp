@@ -306,6 +306,7 @@ void SceneButtons::Add(const std::vector<const ReadySceneDesign *> &designs)
 
 		OBSSceneAutoRelease scene = obs_scene_create(QT_TO_UTF8(name));
 		PlaceCard(scene, card);
+		WorshipScenes::AddConsoles(scene);
 		OBSDataAutoRelease data = obs_source_get_private_settings(obs_scene_get_source(scene));
 		obs_data_set_string(data, "transition", obs_source_get_display_name("fade_transition"));
 		obs_data_set_int(data, "transition_duration", fadeDuration);

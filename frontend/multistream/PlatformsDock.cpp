@@ -39,7 +39,7 @@ constexpr Brand brands[] = {
 constexpr const char *statusTexts[] = {
 	"JCStream.Platforms.NeedsKey", "JCStream.Platforms.NeedsNewKey", "JCStream.Platforms.Ready",
 	"JCStream.Platforms.Off",      "JCStream.Platforms.Connecting",  "JCStream.Platforms.Live",
-	"JCStream.Platforms.Error",
+	"JCStream.Platforms.Error",    "JCStream.Platforms.Delayed",
 };
 
 /** The logo on the color of the platform, with a dot for the status if it has a color. */
@@ -138,8 +138,13 @@ std::vector<const Destination *> PlatformsDock::DestinationsOf(const QString &pl
 
 PlatformsDock::Summary PlatformsDock::Describe(const Destination &destination) const
 {
-	switch (engine->GetStatus(destination.id).state) {
+	const Status status = engine->GetStatus(destination.id);
+	switch (status.state) {
 	case State::Connecting:
+		if (status.remaining > 0) {
+			return {"JCStream.Platforms.Delayed", Mark::Pending};
+		}
+		return {"JCStream.Platforms.Connecting", Mark::Pending};
 	case State::Reconnecting:
 		return {"JCStream.Platforms.Connecting", Mark::Pending};
 	case State::Live:
@@ -204,6 +209,8 @@ void PlatformsDock::Update()
 		const bool visible = brand.always || !destinations.empty();
 		visibleChanged |= visible == button.widget->isHidden();
 		button.widget->setVisible(visible);
+		/* The report of a rehearsal is about the platforms that it started with. */
+		button.widget->setEnabled(!engine->IsRehearsing());
 
 		const Summary summary = DescribeAll(destinations);
 		if (button.text == summary.text) {

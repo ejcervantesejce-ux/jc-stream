@@ -98,9 +98,15 @@ public:
 	Cameras SelectedCameras() const;
 	/** Creates a scene with only the camera. Null if it could not be created. */
 	static OBSSource AddCameraScene(const QString &name, const Camera &camera);
+	/** Adds the mixing console, so that its sound does not stop when the scene is shown. */
+	static void AddConsoles(obs_scene_t *scene);
 	QUrl Address() const;
-	/** Creates what is missing. Keeps the changes made to the scenes that exist. */
-	void SetUp(const QUrl &address, const Cameras &cameras);
+	/**
+	 * Creates what is missing. Keeps the changes made to the scenes that exist.
+	 *
+	 * @param otherScenes the ones with a button of their own, which also need the sound of the console
+	 */
+	void SetUp(const QUrl &address, const Cameras &cameras, const std::vector<OBSSource> &otherScenes);
 
 	/** Milliseconds that the microphones wait for the image of the cameras. */
 	static bool HasMicrophone();

@@ -4,11 +4,12 @@
 set -euo pipefail
 
 ajustes=$1
+vst3=$2 # carpeta donde quedó el plugin de test/vst3
 aqui=$(cd "$(dirname "$0")" && pwd)
 temporal=$(mktemp -d)
 
 mkdir -p "$ajustes/basic/scenes"
-cp "$aqui/Servicio.json" "$ajustes/basic/scenes/"
+sed "s|RUTA_VST3|$vst3/adelay.vst3|" "$aqui/Servicio.json" > "$ajustes/basic/scenes/Servicio.json"
 cp "$aqui/user.ini" "$ajustes/user.ini"
 cp "$aqui/user.ini" "$ajustes/global.ini"
 

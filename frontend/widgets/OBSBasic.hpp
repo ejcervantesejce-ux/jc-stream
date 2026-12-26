@@ -69,6 +69,7 @@ struct QuickTransition;
 
 namespace JCStream {
 class DelayMenu;
+class MasterAudio;
 class MultistreamEngine;
 }
 
@@ -453,11 +454,13 @@ private:
 	QPointer<QDockWidget> verticalDock;
 	QPointer<QDockWidget> multistreamDock;
 	QPointer<QDockWidget> worshipDock;
+	QPointer<QDockWidget> masterDock;
 	std::unique_ptr<JCStream::MultistreamEngine> multistream;
 	QPointer<JCStream::DelayMenu> delayMenu;
 	QPointer<QWidget> rehearsalBanner;
 	/** Nothing may go out during a rehearsal. Tells the user why. */
 	bool StreamingBlockedByRehearsal();
+	std::unique_ptr<JCStream::MasterAudio> masterAudio;
 
 	void CreateMultistream();
 	/** Puts the docks in their default place, on the right side. */

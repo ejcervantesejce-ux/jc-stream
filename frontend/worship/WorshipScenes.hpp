@@ -79,6 +79,8 @@ public:
 
 	/** Whether this build can show web pages, which the lyrics need. */
 	static bool Supported();
+	/** Whether this build can receive a mixing console through ASIO. */
+	static bool SupportsConsole();
 	/** Address without a path, or an invalid one if the text is not an address. */
 	static QUrl ParseAddress(const QString &text);
 	/** Whether the answer to "/api/ping" comes from JC Lyrics. */

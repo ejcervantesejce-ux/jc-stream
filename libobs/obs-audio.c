@@ -687,6 +687,16 @@ bool audio_callback(void *param, uint64_t start_ts_in, uint64_t end_ts_in, uint6
 	}
 
 	/* ------------------------------------------------ */
+	/* process the final mix */
+	if (!audio->buffering_wait_ticks) {
+		pthread_mutex_lock(&audio->master_mutex);
+		if (audio->master_callback)
+			audio->master_callback(audio->master_param, mixers, mixes, channels, (uint32_t)sample_rate,
+					       AUDIO_OUTPUT_FRAMES);
+		pthread_mutex_unlock(&audio->master_mutex);
+	}
+
+	/* ------------------------------------------------ */
 	/* discard audio */
 	pthread_mutex_lock(&data->audio_sources_mutex);
 

@@ -6,11 +6,12 @@
 #include <OBSApp.hpp>
 
 #include <qt-wrappers.hpp>
+#include <vertical-scroll-area.hpp>
 
 #include <QLabel>
 #include <QMenu>
 #include <QPushButton>
-#include <QScrollArea>
+#include <QScrollBar>
 #include <QVBoxLayout>
 
 #include "moc_WorshipDock.cpp"
@@ -79,7 +80,7 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 
 	layout->addStretch();
 
-	auto scroll = new QScrollArea(this);
+	scroll = new VScrollArea(this);
 	scroll->setWidgetResizable(true);
 	scroll->setFrameShape(QFrame::NoFrame);
 	scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -102,6 +103,8 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	connect(&scenes, &WorshipScenes::CurrentChanged, this, &WorshipDock::UpdateCurrent);
 	connect(&scenes, &WorshipScenes::LyricsStateChanged, this, &WorshipDock::UpdateLyricsState);
 
+	connect(&sceneButtons->Scenes(), &SceneButtons::ListChanged, this, &WorshipDock::UpdateWidth);
+
 	connect(&phoneTimer, &QTimer::timeout, this, &WorshipDock::UpdatePhones);
 	phoneTimer.start(phoneInterval);
 
@@ -123,6 +126,15 @@ void WorshipDock::UpdateScenes()
 	setUp->setText(QTStr(exists ? "JCStream.Worship.Change" : "JCStream.Worship.SetUp"));
 	UpdateCurrent();
 	UpdatePhones();
+	UpdateWidth();
+}
+
+void WorshipDock::UpdateWidth()
+{
+	/* Otherwise the scroll bar would cover the buttons when there are many. */
+	QLayout *layout = scroll->widget()->layout();
+	layout->activate();
+	scroll->setMinimumWidth(layout->totalMinimumSize().width() + scroll->verticalScrollBar()->sizeHint().width());
 }
 
 void WorshipDock::UpdateCurrent()

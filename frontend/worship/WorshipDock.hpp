@@ -8,6 +8,7 @@
 
 class QLabel;
 class QPushButton;
+class QScrollArea;
 
 namespace JCStream {
 
@@ -21,6 +22,7 @@ class WorshipDock : public QWidget {
 	QTimer phoneTimer;
 	PhoneCamera::Monitor monitor;
 
+	QScrollArea *scroll;
 	QLabel *help;
 	std::map<Moment, SceneButton *> buttons;
 	QLabel *lyrics;
@@ -30,6 +32,7 @@ class WorshipDock : public QWidget {
 	QPushButton *setUp;
 
 	void UpdateScenes();
+	void UpdateWidth();
 	void UpdateCurrent();
 	void UpdateLyricsState();
 	void UpdatePhones();

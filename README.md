@@ -13,6 +13,17 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
 
+## Botones y escenas listas
+
+**Agregar botón**, en el panel Servicio, agrega escenas ya diseñadas (seis para todo el año y ocho de temporada), una
+cámara o cualquier escena que ya exista. El engranaje de cada botón le cambia el nombre o lo quita; la escena no se borra.
+
+Las escenas listas no llevan el nombre ni el logo de ninguna iglesia. Se les cambian el título, el texto, los colores, la
+imagen de fondo y el logo. Las imágenes salen de una carpeta, `Imágenes/JC Stream` si no se elige otra.
+`ReadyScene.cpp` dibuja cada una como imagen en 16:9 y en 9:16, sin navegador ni internet, y `VerticalTwins` pone la
+segunda en el lienzo vertical. Las tipografías, Marcellus y Crimson Text, están en `frontend/worship/fonts` con su
+licencia OFL.
+
 ## Panel Servicio y JC Lyrics
 
 **Preparar escenas** crea las cuatro escenas del culto y pide la cámara de cada una. La letra y los versículos
@@ -27,17 +38,6 @@ segundo de retraso; **Atrasar el sonido** ajusta los micrófonos.
 En el lienzo vertical la letra no se recorta: `VerticalTwins` pone en su lugar la versión 9:16 que da JC Lyrics.
 
 Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.
-
-## Botones y escenas listas
-
-**Agregar botón**, en el panel Servicio, agrega escenas ya diseñadas (seis para todo el año y ocho de temporada), una
-cámara o cualquier escena que ya exista. El engranaje de cada botón le cambia el nombre o lo quita; la escena no se borra.
-
-Las escenas listas no llevan el nombre ni el logo de ninguna iglesia. Se les cambian el título, el texto, los colores, la
-imagen de fondo y el logo. Las imágenes salen de una carpeta, `Imágenes/JC Stream` si no se elige otra.
-`ReadyScene.cpp` dibuja cada una como imagen en 16:9 y en 9:16, sin navegador ni internet, y `VerticalTwins` pone la
-segunda en el lienzo vertical. Las tipografías, Marcellus y Crimson Text, están en `frontend/worship/fonts` con su
-licencia OFL.
 
 ## Compilar
 

@@ -193,12 +193,15 @@ void SceneButtons::FrontendEvent(enum obs_frontend_event event, void *data)
 	case OBS_FRONTEND_EVENT_SCENE_LIST_CHANGED:
 	case OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED:
 	case OBS_FRONTEND_EVENT_FINISHED_LOADING:
-		scenes->ResetCards();
-		emit scenes->ListChanged();
+		if (!scenes->adding) {
+			scenes->ResetCards();
+			emit scenes->ListChanged();
+		}
 		break;
 	case OBS_FRONTEND_EVENT_SCENE_COLLECTION_CLEANUP:
 	case OBS_FRONTEND_EVENT_EXIT:
 		VerticalTwins::Clear(scenes);
+		scenes->verticalCards.clear();
 		break;
 	default:
 		break;
@@ -286,6 +289,7 @@ ReadyScene SceneButtons::FromDesign(const ReadySceneDesign &design)
 
 void SceneButtons::Add(const std::vector<const ReadySceneDesign *> &designs)
 {
+	adding = true;
 	/* Each new scene goes to the list right below the current one, so the last one goes first. */
 	for (auto it = designs.rbegin(); it != designs.rend(); ++it) {
 		const QString name = UnusedName(QTStr((*it)->name));
@@ -298,8 +302,7 @@ void SceneButtons::Add(const std::vector<const ReadySceneDesign *> &designs)
 		}
 		const ReadyScene content = FromDesign(**it);
 		WriteCard(card, content);
-		SavePictures(card, content);
-		ShowPicture(card);
+		Redraw(card, content);
 
 		OBSSceneAutoRelease scene = obs_scene_create(QT_TO_UTF8(name));
 		PlaceCard(scene, card);
@@ -308,9 +311,19 @@ void SceneButtons::Add(const std::vector<const ReadySceneDesign *> &designs)
 		obs_data_set_int(data, "transition_duration", fadeDuration);
 	}
 
+	adding = false;
+
 	ResetCards();
 	obs_frontend_save();
 	emit ListChanged();
+}
+
+bool SceneButtons::Redraw(obs_source_t *card, const ReadyScene &scene)
+{
+	const bool saved = SavePictures(card, scene);
+	ShowPicture(card);
+	verticalCards.erase(QT_UTF8(obs_source_get_uuid(card)));
+	return saved;
 }
 
 ReadyScene SceneButtons::Read(const Item &item)
@@ -320,10 +333,9 @@ ReadyScene SceneButtons::Read(const Item &item)
 
 bool SceneButtons::Update(const Item &item, const ReadyScene &scene)
 {
-	const bool saved = SavePictures(item.card, scene);
+	const bool saved = Redraw(item.card, scene);
 	if (saved) {
 		WriteCard(item.card, scene);
-		ShowPicture(item.card);
 	}
 	ResetCards();
 	obs_frontend_save();
@@ -349,9 +361,8 @@ bool SceneButtons::SetLogoForAll(const ReadyScene &from)
 		scene.logo = from.logo;
 		scene.logoPlace = from.logoPlace;
 		scene.logoSize = from.logoSize;
-		if (SavePictures(item.card, scene)) {
+		if (Redraw(item.card, scene)) {
 			WriteCard(item.card, scene);
-			ShowPicture(item.card);
 		} else {
 			saved = false;
 		}
@@ -369,6 +380,7 @@ void SceneButtons::Show(obs_source_t *scene)
 void SceneButtons::ResetCards()
 {
 	std::vector<VerticalTwins::Twin> twins;
+	std::map<QString, OBSSource> used;
 	for (const Item &item : AllScenes()) {
 		if (!item.card) {
 			continue;
@@ -380,19 +392,26 @@ void SceneButtons::ResetCards()
 		const bool moved = horizontalPath != QT_UTF8(obs_data_get_string(settings, "file"));
 		const bool missing = !QFile::exists(horizontalPath) || !QFile::exists(verticalPath);
 		if (missing) {
-			SavePictures(item.card, Read(item));
-		}
-		if (moved || missing) {
+			Redraw(item.card, Read(item));
+		} else if (moved) {
 			ShowPicture(item.card);
 		}
 
-		OBSDataAutoRelease verticalSettings = obs_data_create();
-		obs_data_set_string(verticalSettings, "file", QT_TO_UTF8(verticalPath));
-		OBSSourceAutoRelease vertical = obs_source_create_private(imageId, "JC Stream 9:16", verticalSettings);
+		const QString uuid = QT_UTF8(obs_source_get_uuid(item.card));
+		OBSSource vertical = verticalCards[uuid];
+		if (!vertical) {
+			OBSDataAutoRelease verticalSettings = obs_data_create();
+			obs_data_set_string(verticalSettings, "file", QT_TO_UTF8(verticalPath));
+			OBSSourceAutoRelease created =
+				obs_source_create_private(imageId, "JC Stream 9:16", verticalSettings);
+			vertical = created.Get();
+		}
 		if (vertical) {
-			twins.push_back({item.card, vertical.Get()});
+			used[uuid] = vertical;
+			twins.push_back({item.card, vertical});
 		}
 	}
+	verticalCards = std::move(used);
 	VerticalTwins::Set(this, twins);
 }
 

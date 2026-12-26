@@ -7,6 +7,7 @@
 
 #include <QObject>
 
+#include <map>
 #include <optional>
 #include <vector>
 
@@ -40,6 +41,11 @@ private:
 	static void SourceRenamed(void *data, calldata_t *);
 
 	OBSSignal renamed;
+	/** By the id of the card, to avoid loading the pictures again with each change. */
+	std::map<QString, OBSSource> verticalCards;
+	bool adding = false;
+
+	bool Redraw(obs_source_t *card, const ReadyScene &scene);
 
 public:
 	explicit SceneButtons(QObject *parent = nullptr);

@@ -12,6 +12,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [x] Panel Plataformas: un botón por plataforma para poner su clave y ver si está lista.
 - [x] Ensayo sin transmitir, con revisión de calidad.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
+- [x] Panel Cintillos: nombres, temas y avisos sobre la imagen con un clic.
 - [x] Entrada y salida ASIO (Windows) y plugins VST3 (Windows y Mac), traídos de OBS 33.1.0-beta1.
 - [x] Efecto de sonido propio (JC Audio) y volumen final con protección contra saturación.
 - [ ] Cuentas de cada plataforma y chat unido.
@@ -60,6 +61,13 @@ Con **Seguir a la persona**, en el panel Vertical, el recorte acompaña a quien 
 `SubjectFollower` mueve la imagen con suavidad. Solo busca en las escenas que tienen una cámara o un video.
 
 Las escenas y fuentes se reconocen por una marca en sus ajustes privados, así que se pueden renombrar y editar.
+
+## Panel Cintillos
+
+Cada cintillo tiene nombre, segunda línea, estilo, color, lugar y los segundos que tarda en quitarse solo. Un clic lo
+muestra sobre la escena al aire y otro lo quita; al cambiar de escena también se quita. Se dibuja con
+`frontend/worship/lower-third.html` en una fuente de navegador, sin internet ni JC Lyrics, y el lienzo vertical recibe
+su propia versión 9:16. La lista está en `lower-thirds.json`, en la carpeta de ajustes, y sirve para todas las escenas.
 
 ## Sonido: JC Audio y Volumen final
 

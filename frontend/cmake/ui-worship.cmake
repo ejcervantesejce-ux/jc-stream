@@ -7,6 +7,12 @@ target_link_libraries(obs-studio PRIVATE qrcodegencpp::qrcodegencpp)
 target_sources(
   obs-studio
   PRIVATE
+    worship/LowerThirdDialog.cpp
+    worship/LowerThirdDialog.hpp
+    worship/LowerThirds.cpp
+    worship/LowerThirds.hpp
+    worship/LowerThirdsDock.cpp
+    worship/LowerThirdsDock.hpp
     worship/LyricsFinder.cpp
     worship/LyricsFinder.hpp
     worship/PhoneCamera.cpp

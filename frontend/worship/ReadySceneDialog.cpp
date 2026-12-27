@@ -1,22 +1,18 @@
 #include "ReadySceneDialog.hpp"
-#include "PictureDialog.hpp"
+#include "FormFields.hpp"
 
 #include <OBSApp.hpp>
 
-#include <qt-wrappers.hpp>
-
 #include <QCheckBox>
-#include <QColorDialog>
 #include <QComboBox>
 #include <QDialogButtonBox>
-#include <QFileInfo>
 #include <QFormLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSlider>
-#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -30,15 +26,6 @@ namespace {
 constexpr QSize horizontalPreview(560, 315);
 constexpr QSize verticalPreview(144, 256);
 constexpr int previewDelay = 120;
-
-void ShowColor(QPushButton *button, const QColor &color)
-{
-	QPixmap sample(32, 16);
-	sample.fill(color);
-	button->setIcon(sample);
-	button->setIconSize(sample.size());
-	button->setText(color.name());
-}
 
 void ShowPreview(QLabel *label, const ReadyScene &scene, const QSize &size)
 {
@@ -74,8 +61,14 @@ ReadySceneDialog::ReadySceneDialog(QWidget *parent, const QString &name_, const 
 	detail->setFixedHeight(detail->fontMetrics().lineSpacing() * 4 + 16);
 	connect(detail, &QPlainTextEdit::textChanged, &previewTimer, changed);
 
-	background = AddColor(scene.background, "JCStream.Ready.Background");
-	ornament = AddColor(scene.ornament, "JCStream.Ready.Ornament");
+	background = new ColorButton(this, scene.background, QTStr("JCStream.Ready.Background"));
+	connect(background, &ColorButton::Changed, this, &ReadySceneDialog::UpdatePreview);
+	ornament = new ColorButton(this, scene.ornament, QTStr("JCStream.Ready.Ornament"));
+	connect(ornament, &ColorButton::Changed, this, &ReadySceneDialog::UpdatePreview);
+	picture = new PictureField(this, scene.picture, QTStr("JCStream.Ready.None"));
+	connect(picture, &PictureField::Changed, this, &ReadySceneDialog::UpdatePreview);
+	logo = new PictureField(this, scene.logo, QTStr("JCStream.Ready.NoLogo"));
+	connect(logo, &PictureField::Changed, this, &ReadySceneDialog::UpdatePreview);
 
 	auto form = new QFormLayout;
 	form->addRow(QTStr("JCStream.Ready.Name"), name);
@@ -83,8 +76,8 @@ ReadySceneDialog::ReadySceneDialog(QWidget *parent, const QString &name_, const 
 	form->addRow(QTStr("JCStream.Ready.Text.Detail"), detail);
 	form->addRow(QTStr("JCStream.Ready.Background"), background);
 	form->addRow(QTStr("JCStream.Ready.Ornament"), ornament);
-	picture = AddPicture(form, "JCStream.Ready.Picture", "JCStream.Ready.None", scene.picture);
-	logo = AddPicture(form, "JCStream.Ready.Logo", "JCStream.Ready.NoLogo", scene.logo);
+	form->addRow(QTStr("JCStream.Ready.Picture"), picture);
+	form->addRow(QTStr("JCStream.Ready.Logo"), logo);
 
 	using Place = ReadyScene::LogoPlace;
 	logoPlace = new QComboBox(this);
@@ -140,84 +133,14 @@ ReadySceneDialog::ReadySceneDialog(QWidget *parent, const QString &name_, const 
 	title->setFocus();
 	title->selectAll();
 
-	UpdatePictures();
 	UpdatePreview();
-}
-
-QPushButton *ReadySceneDialog::AddColor(QColor &color, const char *text)
-{
-	auto button = new QPushButton(this);
-	button->setAutoDefault(false);
-	ShowColor(button, color);
-	connect(button, &QPushButton::clicked, this, [this, button, &color, text]() {
-		const QColor chosen = QColorDialog::getColor(color, this, QTStr(text));
-		if (chosen.isValid()) {
-			color = chosen;
-			ShowColor(button, color);
-			UpdatePreview();
-		}
-	});
-	return button;
-}
-
-ReadySceneDialog::PictureRow ReadySceneDialog::AddPicture(QFormLayout *form, const char *text, const char *empty,
-							  QString &path)
-{
-	PictureRow row;
-	row.name = new QLabel(QTStr(empty), this);
-	/* A long name must not make the window wider. */
-	row.name->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-	row.name->setProperty("empty", QTStr(empty));
-
-	auto choose = new QPushButton(QTStr("JCStream.Ready.Choose"), this);
-	choose->setAutoDefault(false);
-	connect(choose, &QPushButton::clicked, this, [this, &path]() {
-		PictureDialog dialog(this, path);
-		if (dialog.exec() == QDialog::Accepted && !dialog.Selected().isEmpty()) {
-			path = dialog.Selected();
-			UpdatePictures();
-			UpdatePreview();
-		}
-	});
-
-	row.clear = new QToolButton(this);
-	row.clear->setProperty("class", "icon-trash");
-	row.clear->setToolTip(QTStr("JCStream.Destination.Remove"));
-	connect(row.clear, &QToolButton::clicked, this, [this, &path]() {
-		path.clear();
-		UpdatePictures();
-		UpdatePreview();
-	});
-
-	auto layout = new QHBoxLayout;
-	layout->addWidget(row.name, 1);
-	layout->addWidget(choose);
-	layout->addWidget(row.clear);
-	form->addRow(QTStr(text), layout);
-	return row;
-}
-
-void ReadySceneDialog::UpdatePictures()
-{
-	auto show = [](const PictureRow &row, const QString &path) {
-		const QFileInfo file(path);
-		const bool missing = !path.isEmpty() && !file.exists();
-		row.name->setText(path.isEmpty() ? row.name->property("empty").toString()
-				  : missing      ? QTStr("JCStream.Ready.Missing").arg(file.fileName())
-						 : file.fileName());
-		row.name->setToolTip(path);
-		setClasses(row.name, missing ? "text-warning" : "");
-		row.clear->setEnabled(!path.isEmpty());
-	};
-	show(picture, scene.picture);
-	show(logo, scene.logo);
-	logoPlace->setEnabled(!scene.logo.isEmpty());
-	logoSize->setEnabled(!scene.logo.isEmpty());
 }
 
 void ReadySceneDialog::UpdatePreview()
 {
 	const ReadyScene current = Get();
+	logoPlace->setEnabled(!current.logo.isEmpty());
+	logoSize->setEnabled(!current.logo.isEmpty());
 	ShowPreview(horizontal, current, horizontalPreview);
 	ShowPreview(vertical, current, verticalPreview);
 }
@@ -232,6 +155,10 @@ ReadyScene ReadySceneDialog::Get() const
 	ReadyScene result = scene;
 	result.title = title->text().trimmed();
 	result.detail = detail->toPlainText().trimmed();
+	result.background = background->Color();
+	result.ornament = ornament->Color();
+	result.picture = picture->Path();
+	result.logo = logo->Path();
 	result.logoPlace = (ReadyScene::LogoPlace)logoPlace->currentData().toInt();
 	result.logoSize = logoSize->value();
 	return result;

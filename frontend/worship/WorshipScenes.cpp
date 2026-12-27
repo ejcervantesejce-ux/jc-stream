@@ -434,6 +434,11 @@ bool WorshipScenes::IsMoment(obs_source_t *scene)
 	return !HasMark(scene, momentMark, "");
 }
 
+bool WorshipScenes::IsVerse(obs_source_t *scene)
+{
+	return HasMark(scene, momentMark, MomentMark(Moment::Verse));
+}
+
 OBSSource WorshipScenes::Find(Moment moment) const
 {
 	OBSSource found;

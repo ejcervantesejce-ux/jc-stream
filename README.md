@@ -12,6 +12,7 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [x] Panel Plataformas: un botón por plataforma para poner su clave y ver si está lista.
 - [x] Ensayo sin transmitir, con revisión de calidad.
 - [x] Panel Servicio: bienvenida, alabanza, prédica y versículo, con la letra de JC Lyrics.
+- [x] Panel Overlays: nombres, avisos y marco sobre la cámara, y cuenta regresiva que pasa sola a la escena siguiente.
 - [x] Entrada y salida ASIO (Windows) y plugins VST3 (Windows y Mac), traídos de OBS 33.1.0-beta1.
 - [x] Efecto de sonido propio (JC Audio) y volumen final con protección contra saturación.
 - [ ] Cuentas de cada plataforma y chat unido.
@@ -27,6 +28,24 @@ imagen de fondo y el logo. Las imágenes salen de una carpeta, `Imágenes/JC Str
 `ReadyScene.cpp` dibuja cada una como imagen en 16:9 y en 9:16, sin navegador ni internet, y `VerticalTwins` pone la
 segunda en el lienzo vertical. Las tipografías, Marcellus y Crimson Text, están en `frontend/worship/fonts` con su
 licencia OFL.
+
+## Overlays
+
+El panel **Overlays** pone sobre la imagen al aire nombres (pastor, pastores, quien dirige la alabanza, tema), franjas
+(bienvenida, empezamos en breve, oración, ofrenda, aviso, despedida) y un marco. Un clic muestra y otro quita. A cada uno
+se le cambian el texto, la foto, el lugar y los segundos que tarda en quitarse solo. **Estilo y logo** cambia el kit
+(Clásico, Sobrio o Claro), los colores y el logo de todos. La lista está en `overlays.json`, en la carpeta de ajustes.
+
+Los nombres se quitan al cambiar de escena, y el marco se esconde en las escenas que llenan la pantalla. `Overlay.cpp`
+los dibuja en 16:9 y en 9:16, sin navegador ni internet. `OverlayOutput` los pone en un canal de salida por encima de las
+escenas, así que salen igual en la transmisión, la grabación y el ensayo, y no cambian las fuentes de nadie.
+
+## Cuenta regresiva
+
+**Agregar botón → Cuenta regresiva con mi video**, en el panel Servicio, crea una escena con el video elegido
+(`Countdown`). Cada vez que sale al aire empieza desde el principio, y cuando termina pasa sola a la escena o cámara
+elegida. El panel muestra cuánto falta. En el lienzo vertical el video se ve entero, para no cortar los números. La
+consola no suena en esa escena, porque el video trae su propio sonido.
 
 ## Retraso de la transmisión
 

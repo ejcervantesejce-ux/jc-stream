@@ -7,8 +7,26 @@ target_link_libraries(obs-studio PRIVATE qrcodegencpp::qrcodegencpp)
 target_sources(
   obs-studio
   PRIVATE
+    worship/Countdown.cpp
+    worship/Countdown.hpp
+    worship/CountdownDialog.cpp
+    worship/CountdownDialog.hpp
+    worship/Drawing.cpp
+    worship/Drawing.hpp
+    worship/FormFields.cpp
+    worship/FormFields.hpp
     worship/LyricsFinder.cpp
     worship/LyricsFinder.hpp
+    worship/Overlay.cpp
+    worship/Overlay.hpp
+    worship/OverlayDialog.cpp
+    worship/OverlayDialog.hpp
+    worship/OverlayOutput.cpp
+    worship/OverlayOutput.hpp
+    worship/Overlays.cpp
+    worship/Overlays.hpp
+    worship/OverlaysDock.cpp
+    worship/OverlaysDock.hpp
     worship/PhoneCamera.cpp
     worship/PhoneCamera.hpp
     worship/PhoneDialog.cpp

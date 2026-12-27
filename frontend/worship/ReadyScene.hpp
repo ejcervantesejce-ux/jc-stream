@@ -41,9 +41,6 @@ struct ReadySceneDesign {
 const std::vector<ReadySceneDesign> &ReadySceneDesigns();
 const ReadySceneDesign *FindReadySceneDesign(const QString &id);
 
-/** Reads a picture with the rotation of the camera. Null if it cannot be read. */
-QImage ReadPicture(const QString &path, const QSize &maxSize);
-
 /** Draws the card. It is the vertical version if the size is taller than wide. */
 QImage DrawReadyScene(const ReadyScene &scene, const QSize &size);
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Countdown.hpp"
 #include "PhoneCamera.hpp"
 #include "SceneButtonsPanel.hpp"
 #include "WorshipScenes.hpp"
@@ -19,12 +20,15 @@ class WorshipDock : public QWidget {
 	Q_OBJECT
 
 	WorshipScenes scenes;
+	Countdown countdown;
+	QTimer countdownTimer;
 	QTimer phoneTimer;
 	PhoneCamera::Monitor monitor;
 
 	QScrollArea *scroll;
 	QLabel *help;
 	std::map<Moment, SceneButton *> buttons;
+	QLabel *countdownState;
 	QLabel *lyrics;
 	QLabel *phones;
 	SceneButtonsPanel *sceneButtons;
@@ -34,6 +38,7 @@ class WorshipDock : public QWidget {
 	void UpdateScenes();
 	void UpdateWidth();
 	void UpdateCurrent();
+	void UpdateCountdown();
 	void UpdateLyricsState();
 	void UpdatePhones();
 

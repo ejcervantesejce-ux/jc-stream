@@ -1,8 +1,7 @@
 #include "ReadyScene.hpp"
+#include "Drawing.hpp"
 
-#include <QFontDatabase>
 #include <QFontMetricsF>
-#include <QImageReader>
 #include <QPainter>
 #include <QPainterPath>
 
@@ -22,25 +21,6 @@ QPointF Polar(double radius, double degrees)
 {
 	const double angle = degrees * pi / 180.0;
 	return {radius * std::cos(angle), radius * std::sin(angle)};
-}
-
-QColor WithAlpha(QColor color, double alpha)
-{
-	color.setAlphaF((float)alpha);
-	return color;
-}
-
-QColor Mix(const QColor &a, const QColor &b, double amount)
-{
-	auto channel = [amount](int from, int to) {
-		return (int)std::lround(from + (to - from) * amount);
-	};
-	return QColor(channel(a.red(), b.red()), channel(a.green(), b.green()), channel(a.blue(), b.blue()));
-}
-
-bool IsLight(const QColor &color)
-{
-	return 0.299 * color.redF() + 0.587 * color.greenF() + 0.114 * color.blueF() > 0.55;
 }
 
 /** A leaf that starts at the origin of the painter and points to the right. */
@@ -682,51 +662,6 @@ void DrawFrame(QPainter &painter, const QRectF &size, const QColor &color, doubl
 	painter.drawPath(path);
 }
 
-QFont LoadFont(const char *resource, const char *fallback)
-{
-	const int id = QFontDatabase::addApplicationFont(resource);
-	const QStringList families = QFontDatabase::applicationFontFamilies(id);
-	return QFont(families.isEmpty() ? QString(fallback) : families.first());
-}
-
-/** A white logo cannot be seen on a light card, nor a black one on a dark card. Those take the color of the text. */
-QImage WithContrast(const QImage &logo, bool lightBackground, const QColor &ink)
-{
-	if (logo.isNull() || !logo.hasAlphaChannel()) {
-		return logo;
-	}
-
-	const QImage sample = logo.scaled(96, 96, Qt::KeepAspectRatio, Qt::SmoothTransformation)
-				      .convertToFormat(QImage::Format_ARGB32);
-	int hidden = 0;
-	int visible = 0;
-	int transparent = 0;
-	for (int y = 0; y < sample.height(); y++) {
-		for (int x = 0; x < sample.width(); x++) {
-			const QColor color = sample.pixelColor(x, y);
-			if (color.alpha() < 128) {
-				transparent++;
-				continue;
-			}
-			const int light = color.lightness();
-			const bool gray = std::max({color.red(), color.green(), color.blue()}) -
-						  std::min({color.red(), color.green(), color.blue()}) <
-					  24;
-			(gray && (lightBackground ? light > 200 : light < 55) ? hidden : visible)++;
-		}
-	}
-	/* Only the logos of a single color. A solid rectangle would hide its own text. */
-	if (!hidden || !transparent || visible * 50 > hidden) {
-		return logo;
-	}
-
-	QImage result = logo.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-	QPainter painter(&result);
-	painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-	painter.fillRect(result.rect(), ink);
-	return result;
-}
-
 struct TextBlock {
 	QString text;
 	QFont font;
@@ -828,28 +763,13 @@ const ReadySceneDesign *FindReadySceneDesign(const QString &id)
 	return nullptr;
 }
 
-QImage ReadPicture(const QString &path, const QSize &maxSize)
-{
-	if (path.isEmpty()) {
-		return QImage();
-	}
-	QImageReader reader(path);
-	reader.setAutoTransform(true);
-	const QSize size = reader.size();
-	const bool vector = reader.format() == "svg" || reader.format() == "svgz";
-	if (size.isValid() && (vector || size.width() > maxSize.width() || size.height() > maxSize.height())) {
-		reader.setScaledSize(size.scaled(maxSize, Qt::KeepAspectRatio));
-	}
-	return reader.read();
-}
-
 QImage DrawReadyScene(const ReadyScene &scene, const QSize &size)
 {
 	const QRectF whole(QPointF(0, 0), QSizeF(size));
 	const double unit = std::min(size.width(), size.height()) / 1080.0;
 	const bool vertical = size.height() > size.width();
 	const Art art = FindArt(scene.design);
-	const QColor ink = IsLight(scene.background) ? QColor("#2a2320") : QColor("#f8f3e7");
+	const QColor ink = InkOn(scene.background);
 
 	QImage image(size, QImage::Format_RGB32);
 	image.fill(scene.background);
@@ -921,8 +841,8 @@ QImage DrawReadyScene(const ReadyScene &scene, const QSize &size)
 	}
 
 	/* From top to bottom: logo or emblem, title, line and detail. */
-	static const QFont titleFont = LoadFont(":/worship/Marcellus-Regular.ttf", "Georgia");
-	static const QFont detailFont = LoadFont(":/worship/CrimsonText-SemiBold.ttf", "Georgia");
+	const QFont titleFont = TitleFont();
+	const QFont detailFont = DetailFont();
 	const double textWidth = whole.width() - 2 * (vertical ? 100 : 250) * unit;
 	const double available = bottom - top;
 

@@ -56,6 +56,8 @@
 #endif
 #include <widgets/AudioMixer.hpp>
 #include <widgets/OBSProjector.hpp>
+#include <worship/OverlayOutput.hpp>
+#include <worship/OverlaysDock.hpp>
 #include <worship/WorshipDock.hpp>
 
 #include <OBSStudioAPI.hpp>
@@ -272,6 +274,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 					 std::tuple{&verticalDock, "verticalDock", "JCStream.Vertical"},
 					 std::tuple{&multistreamDock, "multistreamDock", "JCStream.Multistream"},
 					 std::tuple{&worshipDock, "worshipDock", "JCStream.Worship"},
+					 std::tuple{&overlaysDock, "overlaysDock", "JCStream.Overlays"},
 					 std::tuple{&masterDock, "masterDock", "JCStream.Master"}}) {
 		*dock = new OBSDock(this);
 		(*dock)->setObjectName(name);
@@ -445,6 +448,7 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	SETUP_DOCK(verticalDock);
 	SETUP_DOCK(multistreamDock);
 	SETUP_DOCK(worshipDock);
+	SETUP_DOCK(overlaysDock);
 	SETUP_DOCK(masterDock);
 #undef SETUP_DOCK
 
@@ -967,6 +971,7 @@ void OBSBasic::OBSInit()
 
 	InitPrimitives();
 	JCStream::VerticalTwins::RegisterTypes();
+	JCStream::OverlayOutput::RegisterTypes();
 
 	sceneDuplicationMode = config_get_bool(App()->GetUserConfig(), "BasicWindow", "SceneDuplicationMode");
 	swapScenesMode = config_get_bool(App()->GetUserConfig(), "BasicWindow", "SwapScenesMode");
@@ -1149,6 +1154,14 @@ void OBSBasic::OBSInit()
 	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded")) {
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded", true);
 		worshipDock->setVisible(true);
+	}
+	/* The same for the layouts saved up to 0.4.0. */
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "OverlaysDockAdded")) {
+		config_set_bool(App()->GetUserConfig(), "BasicWindow", "OverlaysDockAdded", true);
+		if (overlaysDock->isHidden()) {
+			splitDockWidget(worshipDock, overlaysDock, Qt::Vertical);
+			overlaysDock->setVisible(true);
+		}
 	}
 	/* The same for the one that 0.3.0 adds. */
 	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded")) {
@@ -1625,6 +1638,7 @@ void OBSBasic::CreateMultistream()
 	rehearsalBanner = new JCStream::RehearsalBanner(ui->centralwidget, multistream->GetRehearsal());
 	ui->verticalLayout->insertWidget(0, rehearsalBanner);
 	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
+	overlaysDock->setWidget(new JCStream::OverlaysDock(overlaysDock));
 	masterAudio = std::make_unique<JCStream::MasterAudio>();
 	masterDock->setWidget(new JCStream::MasterDock(masterDock, masterAudio.get()));
 
@@ -1642,13 +1656,15 @@ void OBSBasic::ResetPlatformsDock()
 void OBSBasic::ResetMultistreamDocks()
 {
 	ResetPlatformsDock();
-	for (QDockWidget *dock : {verticalDock.data(), multistreamDock.data(), worshipDock.data()}) {
+	for (QDockWidget *dock :
+	     {verticalDock.data(), multistreamDock.data(), worshipDock.data(), overlaysDock.data()}) {
 		dock->setFloating(false);
 		addDockWidget(Qt::RightDockWidgetArea, dock);
 		dock->setVisible(true);
 	}
 	splitDockWidget(worshipDock, verticalDock, Qt::Horizontal);
 	splitDockWidget(verticalDock, multistreamDock, Qt::Vertical);
+	splitDockWidget(worshipDock, overlaysDock, Qt::Vertical);
 
 	masterDock->setFloating(false);
 	splitDockWidget(ui->mixerDock, masterDock, Qt::Horizontal);
@@ -1664,6 +1680,7 @@ void OBSBasic::DestroyMultistream()
 	delete multistreamDock->widget();
 	delete rehearsalBanner;
 	delete worshipDock->widget();
+	delete overlaysDock->widget();
 	delete masterDock->widget();
 	masterAudio.reset();
 	multistream.reset();

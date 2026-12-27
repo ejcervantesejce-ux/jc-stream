@@ -1,4 +1,6 @@
 #include "SceneButtonsPanel.hpp"
+#include "Countdown.hpp"
+#include "CountdownDialog.hpp"
 #include "ReadySceneDialog.hpp"
 #include "ReadySceneGallery.hpp"
 #include "SceneButton.hpp"
@@ -27,6 +29,7 @@ SceneButtonsPanel::SceneButtonsPanel(QWidget *parent, WorshipScenes *worship_) :
 	auto menu = new QMenu(add);
 	menu->addAction(QTStr("JCStream.Buttons.Add.Ready"), this, &SceneButtonsPanel::AddReady);
 	menu->addAction(QTStr("JCStream.Buttons.Add.Other"), this, &SceneButtonsPanel::AddOther);
+	menu->addAction(QTStr("JCStream.Countdown.Add"), this, [this]() { SetUpCountdown(QString()); });
 	add->setMenu(menu);
 
 	auto layout = new QVBoxLayout(this);
@@ -65,6 +68,10 @@ void SceneButtonsPanel::RebuildList()
 		QMenu *menu = button->Menu();
 		if (item.card) {
 			menu->addAction(QTStr("JCStream.Ready.Edit.Action"), this, [this, uuid]() { Edit(uuid); });
+		}
+		if (Countdown::IsCountdown(item.scene)) {
+			menu->addAction(QTStr("JCStream.Countdown.Edit"), this,
+					[this, uuid]() { SetUpCountdown(uuid); });
 		}
 		menu->addAction(QTStr("JCStream.Buttons.Rename"), this, [this, uuid]() { Rename(uuid); });
 		menu->addAction(QTStr("JCStream.Buttons.Remove"), this, [this, uuid]() { Remove(uuid); });
@@ -106,6 +113,52 @@ void SceneButtonsPanel::AddOther()
 		scenes.SetLabel(scene, dialog.Label());
 		scenes.SetInPanel(scene, true);
 	}
+}
+
+void SceneButtonsPanel::SetUpCountdown(const QString &uuid)
+{
+	const auto item = SceneButtons::Find(uuid);
+	/* A countdown does not lead to another one, nor to itself. */
+	std::vector<SceneButtons::Item> targets;
+	for (SceneButtons::Item &scene : SceneButtons::Everything()) {
+		if (!Countdown::IsCountdown(scene.scene)) {
+			targets.push_back(std::move(scene));
+		}
+	}
+	QString selected;
+	if (item) {
+		OBSSource next = Countdown::Next(item->scene);
+		selected = next ? QT_UTF8(obs_source_get_uuid(next)) : QStringLiteral("-");
+	} else if (OBSSource welcome = worship->Find(Moment::Welcome)) {
+		selected = QT_UTF8(obs_source_get_uuid(welcome));
+	}
+
+	CountdownDialog dialog(this, item ? item->label : QString(),
+			       item ? Countdown::VideoPath(item->scene) : QString(), selected, std::move(targets),
+			       worship->AvailableCameras());
+	if (dialog.exec() != QDialog::Accepted) {
+		return;
+	}
+	OBSSource next = dialog.Next();
+	if (!next) {
+		const Camera &camera = dialog.SelectedCamera();
+		next = WorshipScenes::AddCameraScene(camera.name, camera);
+		if (!next) {
+			return;
+		}
+		scenes.SetLabel(next, camera.name);
+		scenes.SetInPanel(next, true);
+	}
+
+	OBSSource scene = item ? item->scene : Countdown::Add(dialog.Label(), dialog.Video(), next);
+	if (!scene) {
+		return;
+	}
+	if (item) {
+		Countdown::Update(scene, dialog.Video(), next);
+	}
+	scenes.SetLabel(scene, dialog.Label());
+	scenes.SetInPanel(scene, true);
 }
 
 void SceneButtonsPanel::Edit(const QString &uuid)

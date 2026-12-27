@@ -454,6 +454,7 @@ private:
 	QPointer<QDockWidget> verticalDock;
 	QPointer<QDockWidget> multistreamDock;
 	QPointer<QDockWidget> worshipDock;
+	QPointer<QDockWidget> overlaysDock;
 	QPointer<QDockWidget> masterDock;
 	std::unique_ptr<JCStream::MultistreamEngine> multistream;
 	QPointer<JCStream::DelayMenu> delayMenu;

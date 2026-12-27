@@ -54,6 +54,10 @@ public:
 	std::vector<Item> List() const;
 	/** By the id of the scene, because keeping the scene would stop it from closing. */
 	static std::optional<Item> Find(const QString &uuid);
+	/** All the scenes, with the moments of the service first. */
+	static std::vector<Item> Everything();
+	/** Whether there is no room for the frame of the overlays: a card, the verse or the countdown. */
+	static bool FillsScreen(obs_source_t *scene);
 	/** Scenes that have no button. */
 	std::vector<Item> Available() const;
 

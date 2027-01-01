@@ -30,6 +30,8 @@ class SceneButtonsPanel : public QWidget {
 
 	void AddReady();
 	void AddOther();
+	/** Asks for the video, for a new scene or for the one with the id. */
+	void SetUpCountdown(const QString &uuid);
 	void Edit(const QString &uuid);
 	void Rename(const QString &uuid);
 	void Remove(const QString &uuid);

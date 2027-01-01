@@ -1,4 +1,5 @@
 #include "SceneButtons.hpp"
+#include "Countdown.hpp"
 #include "WorshipScenes.hpp"
 
 #include <OBSApp.hpp>
@@ -141,6 +142,12 @@ void PlaceCard(obs_scene_t *scene, obs_source_t *card)
 	obs_sceneitem_set_locked(item, true);
 }
 
+SceneButtons::Item Describe(obs_source_t *scene)
+{
+	const QString label = SceneButtons::Label(scene);
+	return {scene, FindCard(scene), label.isEmpty() ? QT_UTF8(obs_source_get_name(scene)) : label};
+}
+
 /** All of them, except the moments of the service, which have their own buttons. */
 std::vector<SceneButtons::Item> AllScenes()
 {
@@ -152,8 +159,7 @@ std::vector<SceneButtons::Item> AllScenes()
 		if (WorshipScenes::IsMoment(scene)) {
 			continue;
 		}
-		const QString label = SceneButtons::Label(scene);
-		list.push_back({scene, FindCard(scene), label.isEmpty() ? QT_UTF8(obs_source_get_name(scene)) : label});
+		list.push_back(Describe(scene));
 	}
 	obs_frontend_source_list_free(&scenes);
 	return list;
@@ -244,6 +250,28 @@ std::vector<SceneButtons::Item> SceneButtons::Available() const
 		}
 	}
 	return list;
+}
+
+std::vector<SceneButtons::Item> SceneButtons::Everything()
+{
+	std::vector<Item> list;
+	obs_frontend_source_list scenes = {};
+	obs_frontend_get_scenes(&scenes);
+	for (size_t i = 0; i < scenes.sources.num; i++) {
+		if (WorshipScenes::IsMoment(scenes.sources.array[i])) {
+			list.push_back(Describe(scenes.sources.array[i]));
+		}
+	}
+	obs_frontend_source_list_free(&scenes);
+	for (Item &item : AllScenes()) {
+		list.push_back(std::move(item));
+	}
+	return list;
+}
+
+bool SceneButtons::FillsScreen(obs_source_t *scene)
+{
+	return FindCard(scene) || WorshipScenes::IsVerse(scene) || Countdown::IsCountdown(scene);
 }
 
 QString SceneButtons::Label(obs_source_t *scene)

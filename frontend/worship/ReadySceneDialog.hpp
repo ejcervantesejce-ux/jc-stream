@@ -7,15 +7,15 @@
 
 class QCheckBox;
 class QComboBox;
-class QFormLayout;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
-class QPushButton;
 class QSlider;
-class QToolButton;
 
 namespace JCStream {
+
+class ColorButton;
+class PictureField;
 
 /** Changes the texts, colors and pictures of a ready-made scene, with a preview of both formats. */
 class ReadySceneDialog : public QDialog {
@@ -24,27 +24,19 @@ class ReadySceneDialog : public QDialog {
 	ReadyScene scene;
 	QTimer previewTimer;
 
-	struct PictureRow {
-		QLabel *name;
-		QToolButton *clear;
-	};
-
 	QLineEdit *name;
 	QLineEdit *title;
 	QPlainTextEdit *detail;
-	QPushButton *background;
-	QPushButton *ornament;
-	PictureRow picture;
-	PictureRow logo;
+	ColorButton *background;
+	ColorButton *ornament;
+	PictureField *picture;
+	PictureField *logo;
 	QComboBox *logoPlace;
 	QSlider *logoSize;
 	QCheckBox *logoForAll;
 	QLabel *horizontal;
 	QLabel *vertical;
 
-	QPushButton *AddColor(QColor &color, const char *title);
-	PictureRow AddPicture(QFormLayout *form, const char *title, const char *empty, QString &path);
-	void UpdatePictures();
 	void UpdatePreview();
 
 public:

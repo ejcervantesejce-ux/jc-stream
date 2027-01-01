@@ -3,6 +3,8 @@
 #include "SubjectFollower.hpp"
 #include "VerticalTwins.hpp"
 
+#include <worship/OverlayOutput.hpp>
+
 #include <graphics/matrix4.h>
 #include <util/platform.h>
 
@@ -99,13 +101,13 @@ float FixedCenter(const ProgramSource *source, float visible)
  *
  * @param center part of the width of the program that goes in the center when cropping
  */
-void ApplyFraming(const ProgramSource *source, const obs_video_info &program, float center)
+void ApplyFraming(const ProgramSource *source, const obs_video_info &program, Framing framing, float center)
 {
 	const float width = (float)source->width;
 	const float height = (float)source->height;
 	const float scaleX = width / (float)program.base_width;
 	const float scaleY = height / (float)program.base_height;
-	const bool crop = source->framing != Framing::Fit;
+	const bool crop = framing != Framing::Fit;
 	const float scale = crop ? std::max(scaleX, scaleY) : std::min(scaleX, scaleY);
 
 	const float programWidth = (float)program.base_width * scale;
@@ -256,6 +258,13 @@ void SearchFaces(ProgramSource *source, const obs_video_info &program, obs_sourc
 	}
 }
 
+/** The scenes that cannot lose their sides, such as a countdown, are always shown whole. */
+Framing FramingOf(const ProgramSource *source, obs_source_t *scene)
+{
+	OBSDataAutoRelease settings = obs_source_get_private_settings(scene);
+	return obs_data_get_bool(settings, VerticalCanvas::wholeMark) ? Framing::Fit : source->framing.load();
+}
+
 /** Draws a scene with the vertical version of its lyrics, and adds the result to the canvas. */
 void RenderScene(ProgramSource *source, const obs_video_info &program, size_t index, obs_source_t *scene, float opacity)
 {
@@ -281,7 +290,7 @@ void RenderScene(ProgramSource *source, const obs_video_info &program, size_t in
 	gs_reset_blend_state();
 
 	gs_matrix_push();
-	ApplyFraming(source, program, center);
+	ApplyFraming(source, program, FramingOf(source, scene), center);
 	VerticalTwins::RenderWithoutHorizontal(scene);
 	gs_matrix_pop();
 	VerticalTwins::RenderVertical(scene, (float)width, (float)height);
@@ -381,6 +390,7 @@ void RenderSource(void *data, gs_effect_t *)
 
 	source->frame++;
 	if (RenderScenes(source, program)) {
+		OverlayOutput::RenderVertical((float)source->width, (float)source->height);
 		return;
 	}
 
@@ -396,7 +406,7 @@ void RenderSource(void *data, gs_effect_t *)
 	}
 
 	gs_matrix_push();
-	ApplyFraming(source, program, center);
+	ApplyFraming(source, program, source->framing, center);
 	obs_render_main_texture();
 	gs_matrix_pop();
 }

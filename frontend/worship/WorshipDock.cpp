@@ -41,6 +41,7 @@ ButtonText Describe(Moment moment)
 }
 
 constexpr int phoneInterval = 2000;
+constexpr int countdownInterval = 250;
 
 } // namespace
 
@@ -67,6 +68,11 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 
 	sceneButtons = new SceneButtonsPanel(this, &scenes);
 	layout->addWidget(sceneButtons);
+
+	countdownState = new QLabel(this);
+	countdownState->setWordWrap(true);
+	countdownState->setAlignment(Qt::AlignCenter);
+	layout->addWidget(countdownState);
 
 	lyrics = new QLabel(this);
 	lyrics->setWordWrap(true);
@@ -105,6 +111,10 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 
 	connect(&sceneButtons->Scenes(), &SceneButtons::ListChanged, this, &WorshipDock::UpdateWidth);
 
+	connect(&countdownTimer, &QTimer::timeout, this, &WorshipDock::UpdateCountdown);
+	countdownTimer.start(countdownInterval);
+	UpdateCountdown();
+
 	connect(&phoneTimer, &QTimer::timeout, this, &WorshipDock::UpdatePhones);
 	phoneTimer.start(phoneInterval);
 
@@ -142,6 +152,40 @@ void WorshipDock::UpdateCurrent()
 	const std::optional<Moment> current = scenes.Current();
 	for (auto &[moment, button] : buttons) {
 		button->SetOnAir(current == moment);
+	}
+}
+
+void WorshipDock::UpdateCountdown()
+{
+	const Countdown::Status status = Countdown::Current();
+	countdownState->setVisible(status.scene != nullptr);
+	if (!status.scene) {
+		return;
+	}
+
+	QString text;
+	const bool good = status.next && !status.videoMissing;
+	if (status.videoMissing) {
+		text = QTStr("JCStream.Countdown.VideoMissing");
+	} else if (!status.next) {
+		text = QTStr("JCStream.Countdown.NextMissing");
+	} else {
+		/* Rounded up, so it reaches zero when the scene changes. */
+		const int64_t seconds = (std::max<int64_t>(status.left, 0) + 999) / 1000;
+		QString next = SceneButtons::Label(status.next);
+		if (next.isEmpty()) {
+			next = QT_UTF8(obs_source_get_name(status.next));
+		}
+		text = QTStr("JCStream.Countdown.Left")
+			       .arg(status.left < 0 ? QStringLiteral("…")
+						    : QStringLiteral("%1:%2")
+							      .arg(seconds / 60)
+							      .arg(seconds % 60, 2, 10, QChar('0')),
+				    next);
+	}
+	if (countdownState->text() != text) {
+		countdownState->setText(text);
+		setClasses(countdownState, good ? "text-success" : "text-warning");
 	}
 }
 
@@ -222,7 +266,10 @@ void WorshipDock::SetUp()
 		const size_t phonesBefore = PhoneCamera::InUse().size();
 		std::vector<OBSSource> otherScenes;
 		for (const SceneButtons::Item &item : sceneButtons->Scenes().List()) {
-			otherScenes.push_back(item.scene);
+			/* The video of the countdown has its own sound. */
+			if (!Countdown::IsCountdown(item.scene)) {
+				otherScenes.push_back(item.scene);
+			}
 		}
 		scenes.SetUp(dialog.Address(), dialog.SelectedCameras(), otherScenes);
 		WorshipScenes::SetSoundDelay(dialog.SoundDelay());

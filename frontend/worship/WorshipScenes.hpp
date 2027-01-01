@@ -87,6 +87,7 @@ public:
 	static bool IsLyricsAnswer(QNetworkReply *reply);
 
 	static bool IsMoment(obs_source_t *scene);
+	static bool IsVerse(obs_source_t *scene);
 	OBSSource Find(Moment moment) const;
 	bool Exists() const;
 	std::optional<Moment> Current() const;

@@ -26,6 +26,9 @@ class VerticalCanvas {
 	static bool GetVideoInfo(uint32_t width, uint32_t height, obs_video_info &ovi);
 
 public:
+	/** In the private settings of a scene that must always be shown whole. */
+	static constexpr const char *wholeMark = "jcstream_vertical_whole";
+
 	VerticalCanvas(uint32_t width, uint32_t height);
 	~VerticalCanvas();
 

@@ -17,6 +17,7 @@
 
 #include "OBSApp.hpp"
 
+#include <studio/Studio.hpp>
 #include <components/Multiview.hpp>
 #include <dialogs/LogUploadDialog.hpp>
 #include <plugin-manager/PluginManager.hpp>
@@ -1287,6 +1288,12 @@ bool OBSApp::OBSInit()
 #ifdef __APPLE__
 	setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
 #endif
+
+	/* The studio moves the previews to other parents. If their siblings and ancestors also had a native
+	 * window, as OBS does on Windows and X11, the previews would be left out of place. */
+	if (JCStream::Studio::IsEnabled()) {
+		setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
+	}
 
 	if (!StartupOBS(locale.c_str(), GetProfilerNameStore())) {
 		return false;

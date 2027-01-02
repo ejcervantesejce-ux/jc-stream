@@ -45,6 +45,42 @@
 
 extern bool restart;
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+#include <QWindow>
+
+/* TEMPORAL: qué widgets tienen ventana propia y dónde. */
+void JCVolcar(QWidget *main)
+{
+	blog(LOG_INFO, "VOLCADO ------");
+	for (QWidget *w : main->findChildren<QWidget *>()) {
+		if (w->isWindow() || !w->windowHandle()) {
+			continue;
+		}
+		const QPoint p = w->mapTo(main, QPoint());
+		const QRect g = w->windowHandle()->geometry();
+		QWidget *np = w->nativeParentWidget();
+		long long real = 0, parent = 0;
+		int rx = 0, ry = 0;
+#ifdef _WIN32
+		HWND h = (HWND)w->internalWinId();
+		real = (long long)GetParent(h);
+		parent = (long long)(np ? np->internalWinId() : 0);
+		RECT r;
+		GetWindowRect(h, &r);
+		POINT o{r.left, r.top};
+		ScreenToClient((HWND)main->internalWinId(), &o);
+		rx = o.x;
+		ry = o.y;
+#endif
+		blog(LOG_INFO, "VOLCADO %s/%s vis=%d en=%d,%d %dx%d ventana=%d,%d %dx%d real=%d,%d padreQt=%s %lld padreReal=%lld", w->metaObject()->className(),
+		     QT_TO_UTF8(w->objectName()), w->isVisible(), p.x(), p.y(), w->width(), w->height(), g.x(), g.y(), g.width(), g.height(), rx, ry,
+		     np ? np->metaObject()->className() : "-", parent, real);
+	}
+}
+
 namespace JCStream {
 
 namespace {
@@ -258,6 +294,13 @@ Studio::Studio(OBSBasic *main_, MultistreamEngine *engine_, MasterAudio *master_
 	};
 	connect(engine, &MultistreamEngine::FramingChanged, this, updateVertical);
 	updateVertical();
+
+	if (qEnvironmentVariableIsSet("JC_VOLCADO")) { /* TEMPORAL */
+		JCVolcar(main);
+		auto timer = new QTimer(this);
+		connect(timer, &QTimer::timeout, this, [this]() { JCVolcar(main); });
+		timer->start(5000);
+	}
 
 	connect(engine, &MultistreamEngine::StatusChanged, this, &Studio::UpdateStatus);
 	connect(engine, &MultistreamEngine::DestinationsChanged, this, &Studio::UpdateReview);

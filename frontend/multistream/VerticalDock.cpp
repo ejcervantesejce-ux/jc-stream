@@ -49,7 +49,8 @@ VerticalDock::VerticalDock(QWidget *parent, MultistreamEngine *engine_, bool com
 	QVBoxLayout *controls = layout;
 	if (compact) {
 		layout->setContentsMargins(0, 0, 0, 0);
-		popup = new QFrame(this, Qt::Popup);
+		popup = new QFrame(this);
+		popup->hide();
 		popup->setMinimumWidth(300);
 		controls = new QVBoxLayout(popup);
 		controls->setContentsMargins(14, 12, 14, 12);
@@ -75,6 +76,11 @@ VerticalDock::~VerticalDock()
 void VerticalDock::ShowControls(const QPoint &position)
 {
 	if (popup) {
+		/* A popup that exists before the window is shown would give a native window to all of its
+		 * ancestors, and the previews would be drawn out of place. */
+		if (!popup->isWindow()) {
+			popup->setParent(this, Qt::Popup);
+		}
 		popup->move(position);
 		popup->show();
 	}

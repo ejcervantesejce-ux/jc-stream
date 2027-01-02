@@ -11,6 +11,7 @@ public static class W {
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
 }
 '@
+$env:JC_VOLCADO = 1
 $app = Start-Process .\app\bin\64bit\JCStream.exe -ArgumentList '--multi' -WorkingDirectory .\app\bin\64bit -PassThru
 Start-Sleep 35
 $app.Refresh(); $h = $app.MainWindowHandle
@@ -42,3 +43,4 @@ Clic 346 27 2
 Clic 558 27 3; Foto revisar
 [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
 if ($app.HasExited) { "SE CERRO: $($app.ExitCode)" } else { $app.CloseMainWindow() | Out-Null; $app.WaitForExit(15000) | Out-Null; "cerro=$($app.HasExited) codigo=$($app.ExitCode)" }
+Select-String 'VOLCADO' "$env:APPDATA\jc-stream\logs\*.txt" | Select-Object -Last 12 | % { $_.Line }

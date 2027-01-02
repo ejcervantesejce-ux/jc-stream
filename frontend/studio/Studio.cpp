@@ -38,48 +38,13 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <functional>
 
 #include "moc_Studio.cpp"
 
 extern bool restart;
-
-#ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#endif
-#include <QWindow>
-
-/* TEMPORAL: qué widgets tienen ventana propia y dónde. */
-void JCVolcar(QWidget *main)
-{
-	blog(LOG_INFO, "VOLCADO ------");
-	for (QWidget *w : main->findChildren<QWidget *>()) {
-		if (w->isWindow() || !w->windowHandle()) {
-			continue;
-		}
-		const QPoint p = w->mapTo(main, QPoint());
-		const QRect g = w->windowHandle()->geometry();
-		QWidget *np = w->nativeParentWidget();
-		long long real = 0, parent = 0;
-		int rx = 0, ry = 0;
-#ifdef _WIN32
-		HWND h = (HWND)w->internalWinId();
-		real = (long long)GetParent(h);
-		parent = (long long)(np ? np->internalWinId() : 0);
-		RECT r;
-		GetWindowRect(h, &r);
-		POINT o{r.left, r.top};
-		ScreenToClient((HWND)main->internalWinId(), &o);
-		rx = o.x;
-		ry = o.y;
-#endif
-		blog(LOG_INFO, "VOLCADO %s/%s vis=%d en=%d,%d %dx%d ventana=%d,%d %dx%d real=%d,%d padreQt=%s %lld padreReal=%lld", w->metaObject()->className(),
-		     QT_TO_UTF8(w->objectName()), w->isVisible(), p.x(), p.y(), w->width(), w->height(), g.x(), g.y(), g.width(), g.height(), rx, ry,
-		     np ? np->metaObject()->className() : "-", parent, real);
-	}
-}
 
 namespace JCStream {
 
@@ -224,6 +189,7 @@ Studio::Studio(OBSBasic *main_, MultistreamEngine *engine_, MasterAudio *master_
 	sound = new SoundPanel(this, master);
 
 	middle = new QWidget(this);
+	middle->installEventFilter(this);
 	stage = new Stage(middle, main->ui->canvasEditor, vertical);
 	actions = CreateActions();
 	pagePanel = Look::Panel(middle);
@@ -294,13 +260,6 @@ Studio::Studio(OBSBasic *main_, MultistreamEngine *engine_, MasterAudio *master_
 	};
 	connect(engine, &MultistreamEngine::FramingChanged, this, updateVertical);
 	updateVertical();
-
-	if (qEnvironmentVariableIsSet("JC_VOLCADO")) { /* TEMPORAL */
-		JCVolcar(main);
-		auto timer = new QTimer(this);
-		connect(timer, &QTimer::timeout, this, [this]() { JCVolcar(main); });
-		timer->start(5000);
-	}
 
 	connect(engine, &MultistreamEngine::StatusChanged, this, &Studio::UpdateStatus);
 	connect(engine, &MultistreamEngine::DestinationsChanged, this, &Studio::UpdateReview);
@@ -784,7 +743,12 @@ void Studio::SetArranging(bool on)
 void Studio::Arrange()
 {
 	const int width = middle->width() - (complete ? 0 : sideWidth + spacing);
-	int others = complete ? completeBottomHeight : simpleBottomHeight;
+	int others = completeBottomHeight;
+	if (!complete) {
+		/* The cards are taller in a wide window: a whole row of them has to fit, with its names. */
+		const int card = (width - 68) / 5;
+		others = std::max(simpleBottomHeight, card * 9 / 16 + 32 + 66);
+	}
 	others += 10;
 	if (complete) {
 		others += actions->sizeHint().height() + 10;
@@ -796,11 +760,13 @@ void Studio::Arrange()
 	stage->setFixedHeight(std::max(height, 150));
 }
 
-void Studio::resizeEvent(QResizeEvent *event)
+bool Studio::eventFilter(QObject *watched, QEvent *event)
 {
-	QWidget::resizeEvent(event);
-	/* After the layout gives the middle its new size. */
-	QMetaObject::invokeMethod(this, &Studio::Arrange, Qt::QueuedConnection);
+	/* Also when the rehearsal banner takes part of the height. */
+	if (watched == middle && event->type() == QEvent::Resize) {
+		QMetaObject::invokeMethod(this, &Studio::Arrange, Qt::QueuedConnection);
+	}
+	return QWidget::eventFilter(watched, event);
 }
 
 void Studio::UpdateTransition()
@@ -943,7 +909,14 @@ void Studio::UpdateStatus()
 		Look::SetKind(health, "good");
 	}
 
-	processor->setText(QTStr("JCStream.Studio.Processor").arg(qRound(main->GetCPUUsage())));
+	/* Two readings almost at once give a number without meaning. */
+	if (!processorRead.isValid() || processorRead.elapsed() >= statusInterval / 2) {
+		const double usage = os_cpu_usage_info_query(processorUsage.get());
+		if (std::isfinite(usage)) {
+			processor->setText(QTStr("JCStream.Studio.Processor").arg(qBound(0, qRound(usage), 100)));
+		}
+		processorRead.start();
+	}
 	internet->setText(kbps > 0 ? QTStr("JCStream.Studio.Upload").arg(kbps / 1000.0, 0, 'f', 1)
 				   : QTStr("JCStream.Studio.Upload.None"));
 	if (diskCountdown-- <= 0) {

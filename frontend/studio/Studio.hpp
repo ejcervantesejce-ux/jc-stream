@@ -3,6 +3,7 @@
 #include "Review.hpp"
 
 #include <obs-frontend-api.h>
+#include <util/platform.h>
 
 #include <QElapsedTimer>
 #include <QPointer>
@@ -10,6 +11,7 @@
 #include <QWidget>
 
 #include <map>
+#include <memory>
 #include <vector>
 
 class OBSBasic;
@@ -116,6 +118,10 @@ class Studio : public QWidget {
 	QTimer messageTimer;
 	QElapsedTimer recordTime;
 	int diskCountdown = 0;
+	/** Its own: the one of the window is read by others too. */
+	std::unique_ptr<os_cpu_usage_info_t, decltype(&os_cpu_usage_info_destroy)> processorUsage{
+		os_cpu_usage_info_start(), os_cpu_usage_info_destroy};
+	QElapsedTimer processorRead;
 	/** Problems found by the last review. */
 	int problems = 0;
 	QString countdownText;
@@ -160,7 +166,7 @@ class Studio : public QWidget {
 	void HandleEvent(enum obs_frontend_event event);
 
 protected:
-	void resizeEvent(QResizeEvent *event) override;
+	bool eventFilter(QObject *watched, QEvent *event) override;
 
 public:
 	Studio(OBSBasic *main, MultistreamEngine *engine, MasterAudio *master, MultistreamDock *multistream);

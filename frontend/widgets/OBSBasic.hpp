@@ -71,6 +71,7 @@ namespace JCStream {
 class DelayMenu;
 class MasterAudio;
 class MultistreamEngine;
+class Studio;
 }
 
 namespace OBS {
@@ -462,6 +463,14 @@ private:
 	/** Nothing may go out during a rehearsal. Tells the user why. */
 	bool StreamingBlockedByRehearsal();
 	std::unique_ptr<JCStream::MasterAudio> masterAudio;
+	/** Null in the classic interface. */
+	QPointer<JCStream::Studio> studio;
+	friend class JCStream::Studio;
+	/** What the person chose, to save it when the program closes. */
+	std::optional<bool> classicInterface;
+	/** Space around the pictures, for the handles of the sources. */
+	int previewEdge = PREVIEW_EDGE_SIZE;
+	int programEdge = PREVIEW_EDGE_SIZE;
 
 	void CreateMultistream();
 	/** Puts the docks in their default place, on the right side. */

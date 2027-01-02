@@ -4,7 +4,8 @@
 
 #include <QWidget>
 
-class QVBoxLayout;
+class QLayout;
+class QPushButton;
 
 namespace JCStream {
 
@@ -15,15 +16,22 @@ class WorshipScenes;
 class SceneButtonsPanel : public QWidget {
 	Q_OBJECT
 
+public:
+	enum class Show { Everything, Countdowns, Ready };
+
+private:
 	struct Row {
 		QString uuid;
 		SceneButton *button;
 	};
 
 	WorshipScenes *worship;
-	SceneButtons scenes;
+	SceneButtons &scenes;
+	Show show;
 	std::vector<Row> rows;
-	QVBoxLayout *list;
+	QLayout *list;
+	QPushButton *add;
+	bool cards;
 
 	void RebuildList();
 	void UpdateCurrent();
@@ -37,9 +45,17 @@ class SceneButtonsPanel : public QWidget {
 	void Remove(const QString &uuid);
 
 public:
-	SceneButtonsPanel(QWidget *parent, WorshipScenes *worship);
+	/** @param list where the cards go, or null for a column of buttons of its own. */
+	SceneButtonsPanel(QWidget *parent, WorshipScenes *worship, SceneButtons &scenes, Show show = Show::Everything,
+			  QLayout *list = nullptr);
 
-	SceneButtons &Scenes() { return scenes; }
+	/** The button that adds scenes, so that it can be somewhere else. */
+	QPushButton *AddButton() const { return add; }
+	bool IsEmpty() const { return rows.empty(); }
+	void ShowNumber(int index);
+
+signals:
+	void Rebuilt();
 };
 
 } // namespace JCStream

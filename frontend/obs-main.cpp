@@ -542,6 +542,7 @@ static int run_program(fstream &logFile, int argc, char *argv[])
 		QFontDatabase::addApplicationFont(":/fonts/OpenSans-Regular.ttf");
 		QFontDatabase::addApplicationFont(":/fonts/OpenSans-Bold.ttf");
 		QFontDatabase::addApplicationFont(":/fonts/OpenSans-Italic.ttf");
+		QFontDatabase::addApplicationFont(":/studio/InstrumentSans-SemiBold.ttf");
 
 		bool created_log = false;
 

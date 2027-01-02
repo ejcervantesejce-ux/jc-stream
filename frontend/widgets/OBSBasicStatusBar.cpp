@@ -605,6 +605,7 @@ void OBSBasicStatusBar::UpdateIcons()
 
 void OBSBasicStatusBar::showMessage(const QString &message, int timeout)
 {
+	emit MessageShown(message);
 	messageTimer->stop();
 
 	statusWidget->ui->message->setText(message);

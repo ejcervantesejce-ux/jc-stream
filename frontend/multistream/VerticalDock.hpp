@@ -26,6 +26,8 @@ class VerticalDock : public QWidget {
 	QSlider *position;
 	QLabel *subject;
 	QTimer subjectTimer;
+	/** The controls, when they open apart from the preview. */
+	QWidget *popup = nullptr;
 
 	static void Draw(void *data, uint32_t cx, uint32_t cy);
 	void ApplyFraming();
@@ -33,8 +35,11 @@ class VerticalDock : public QWidget {
 	void UpdateSubject();
 
 public:
-	VerticalDock(QWidget *parent, MultistreamEngine *engine);
+	/** @param compact only the preview, and the controls open with ShowControls. */
+	VerticalDock(QWidget *parent, MultistreamEngine *engine, bool compact = false);
 	~VerticalDock();
+
+	void ShowControls(const QPoint &position);
 };
 
 } // namespace JCStream

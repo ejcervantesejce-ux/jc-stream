@@ -1,0 +1,59 @@
+/* ------------------------------------------------------------------------- *
+ *                                                                           *
+ *                                 IMPORTANT                                 *
+ *                                                                           *
+ * ------------------------------------------------------------------------- *
+ *                                                                           *
+ * This is a stub Variant Theme for Yami named JC Stream to populate the style
+ * dropdown.
+ *
+ * If you are developing a custom theme it is HIGHLY RECOMMENDED that you
+ * use Yami as a Base and apply your changes in a Variant Theme (.ovt).
+ *
+ * You can learn more about OBS Studio's theme system on our GitHub wiki:
+ * https://github.com/obsproject/obs-studio/wiki/OBS-Studio-Theme-System
+ *                                                                           *
+ * ------------------------------------------------------------------------- */
+
+@OBSThemeMeta {
+    name: 'JC Stream';
+    id: 'com.jcstream.Warm';
+    extends: 'com.obsproject.Yami';
+    author: 'JC Stream';
+    dark: 'true';
+}
+
+/* The same colors as JC Lyrics. Red is only for what is on air. */
+@OBSThemeVars {
+    --blue1: #E6CB92;
+    --blue2: #D6B26A;
+    --blue3: #4A3D22;
+    --blue4: #3A301D;
+    --blue5: #2E2617;
+    --blue6: #241E13;
+
+    --grey1: #574E3F;
+    --grey2: #4A4336;
+    --grey3: #39332A;
+    --grey4: #2F2920;
+    --grey5: #2A251D;
+    --grey6: #1F1B15;
+    --grey7: #15120D;
+    --grey8: #0B0906;
+
+    --white1: #F3EDE1;
+    --white2: #E3DCCD;
+    --white3: #D3CBBB;
+    --white4: #C2B9A8;
+    --white5: #B0A796;
+
+    --primary: var(--blue3);
+    --primary_light: #7A6336;
+    --primary_lighter: var(--blue2);
+
+    --border_radius: 6px;
+    --border_radius_large: 10px;
+
+    --scrollbar_bg: transparent;
+    --scrollbar_size: 10px;
+}

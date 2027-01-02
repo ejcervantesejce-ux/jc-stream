@@ -31,7 +31,10 @@ class WorshipDock : public QWidget {
 	QLabel *countdownState;
 	QLabel *lyrics;
 	QLabel *phones;
+	/** Before the panels that show them. */
+	SceneButtons otherScenes;
 	SceneButtonsPanel *sceneButtons;
+	bool cards;
 	QPushButton *connectPhone;
 	QPushButton *setUp;
 
@@ -44,11 +47,21 @@ class WorshipDock : public QWidget {
 
 	void Show(Moment moment);
 	void Rename(Moment moment);
-	void SetUp();
-	void ConnectPhone();
 
 public:
-	explicit WorshipDock(QWidget *parent);
+	/** @param cards pictures of the scenes side by side, for the wide panel of the studio. */
+	explicit WorshipDock(QWidget *parent, bool cards = false);
+
+	void SetUp();
+	void ConnectPhone();
+	WorshipScenes &Scenes() { return scenes; }
+	SceneButtons &OtherScenes() { return otherScenes; }
+	/** As if the button with that number was pressed. */
+	void ShowNumber(int number);
+
+signals:
+	/** The line about the countdown changed. Empty if there is none on air. */
+	void CountdownChanged(const QString &text, bool good);
 };
 
 } // namespace JCStream

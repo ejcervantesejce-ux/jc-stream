@@ -248,6 +248,13 @@ void Overlays::Toggle(const QString &id)
 	emit ShownChanged();
 }
 
+void Overlays::HideAll()
+{
+	frame.clear();
+	UpdateFrame();
+	HideTitle();
+}
+
 void Overlays::ShowTitle(const Overlay &overlay)
 {
 	Show(OverlayOutput::Layer::Title, overlay, style);

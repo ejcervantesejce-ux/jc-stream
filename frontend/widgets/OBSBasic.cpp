@@ -56,6 +56,7 @@
 #endif
 #include <widgets/AudioMixer.hpp>
 #include <widgets/OBSProjector.hpp>
+#include <studio/Studio.hpp>
 #include <worship/OverlayOutput.hpp>
 #include <worship/OverlaysDock.hpp>
 #include <worship/WorshipDock.hpp>
@@ -1095,7 +1096,9 @@ void OBSBasic::OBSInit()
 	}
 
 #ifndef _WIN32
-	if (!hideWindowOnStart) {
+	/* The studio moves the preview, which has to be done before it has a window. */
+	const bool showLater = JCStream::Studio::IsEnabled();
+	if (!hideWindowOnStart && !showLater) {
 		show();
 	}
 #endif
@@ -1112,6 +1115,12 @@ void OBSBasic::OBSInit()
 	statsDock->setWidget(statsDlg);
 
 	CreateMultistream();
+
+#ifndef _WIN32
+	if (!hideWindowOnStart && showLater) {
+		show();
+	}
+#endif
 
 	/* ----------------------------- */
 	/* add custom browser docks      */
@@ -1141,7 +1150,9 @@ void OBSBasic::OBSInit()
 
 	const char *dockStateStr = config_get_string(App()->GetUserConfig(), "BasicWindow", "DockState");
 
-	if (!dockStateStr) {
+	if (studio) {
+		studio->RestoreDocks();
+	} else if (!dockStateStr) {
 		on_resetDocks_triggered(true);
 	} else {
 		QByteArray dockState = QByteArray::fromBase64(QByteArray(dockStateStr));
@@ -1151,12 +1162,12 @@ void OBSBasic::OBSInit()
 	}
 
 	/* The layout saved by 0.1.0 does not have this dock, which would leave it hidden. */
-	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded")) {
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded") && !studio) {
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "WorshipDockAdded", true);
 		worshipDock->setVisible(true);
 	}
 	/* The same for the layouts saved up to 0.4.0. */
-	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "OverlaysDockAdded")) {
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "OverlaysDockAdded") && !studio) {
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "OverlaysDockAdded", true);
 		if (overlaysDock->isHidden()) {
 			splitDockWidget(worshipDock, overlaysDock, Qt::Vertical);
@@ -1164,7 +1175,7 @@ void OBSBasic::OBSInit()
 		}
 	}
 	/* The same for the one that 0.3.0 adds. */
-	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded")) {
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded") && !studio) {
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "MasterDockAdded", true);
 		masterDock->setFloating(false);
 		splitDockWidget(ui->mixerDock, masterDock, Qt::Horizontal);
@@ -1172,7 +1183,7 @@ void OBSBasic::OBSInit()
 	}
 
 	/* Same for the layouts saved up to 0.2.1. */
-	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "PlatformsDockAdded")) {
+	if (!config_get_bool(App()->GetUserConfig(), "BasicWindow", "PlatformsDockAdded") && !studio) {
 		config_set_bool(App()->GetUserConfig(), "BasicWindow", "PlatformsDockAdded", true);
 		if (platformsDock->isHidden()) {
 			ResetPlatformsDock();
@@ -1632,18 +1643,35 @@ void OBSBasic::close()
 void OBSBasic::CreateMultistream()
 {
 	multistream = std::make_unique<JCStream::MultistreamEngine>();
-	platformsDock->setWidget(new JCStream::PlatformsDock(platformsDock, multistream.get()));
-	verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
-	multistreamDock->setWidget(new JCStream::MultistreamDock(multistreamDock, multistream.get()));
+	auto multistreamWidget = new JCStream::MultistreamDock(multistreamDock, multistream.get());
+	multistreamDock->setWidget(multistreamWidget);
 	rehearsalBanner = new JCStream::RehearsalBanner(ui->centralwidget, multistream->GetRehearsal());
 	ui->verticalLayout->insertWidget(0, rehearsalBanner);
-	worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
-	overlaysDock->setWidget(new JCStream::OverlaysDock(overlaysDock));
 	masterAudio = std::make_unique<JCStream::MasterAudio>();
 	masterDock->setWidget(new JCStream::MasterDock(masterDock, masterAudio.get()));
 
 	delayMenu = new JCStream::DelayMenu(this, multistream.get());
 	ui->menubar->insertMenu(ui->menuBasic_MainMenu_Help->menuAction(), delayMenu);
+
+	const bool newInterface = JCStream::Studio::IsEnabled();
+	QAction *classic = ui->viewMenu->addAction(QTStr("JCStream.Studio.Classic"));
+	classic->setCheckable(true);
+	classic->setChecked(!newInterface);
+	connect(classic, &QAction::triggered, this, [this, classic, newInterface]() {
+		classic->setChecked(!newInterface);
+		JCStream::Studio::Choose(this, newInterface);
+	});
+
+	if (newInterface) {
+		previewEdge = 0;
+		programEdge = 0;
+		studio = new JCStream::Studio(this, multistream.get(), masterAudio.get(), multistreamWidget);
+	} else {
+		platformsDock->setWidget(new JCStream::PlatformsDock(platformsDock, multistream.get()));
+		verticalDock->setWidget(new JCStream::VerticalDock(verticalDock, multistream.get()));
+		worshipDock->setWidget(new JCStream::WorshipDock(worshipDock));
+		overlaysDock->setWidget(new JCStream::OverlaysDock(overlaysDock));
+	}
 }
 
 void OBSBasic::ResetPlatformsDock()
@@ -1674,6 +1702,7 @@ void OBSBasic::ResetMultistreamDocks()
 void OBSBasic::DestroyMultistream()
 {
 	/* The widgets use the engine, so they go first. */
+	delete studio;
 	delete platformsDock->widget();
 	delete delayMenu;
 	delete verticalDock->widget();
@@ -1867,8 +1896,11 @@ void OBSBasic::saveAll()
 		Auth::Save();
 		SaveProjectNow();
 
-		config_set_string(App()->GetUserConfig(), "BasicWindow", "DockState",
+		config_set_string(App()->GetUserConfig(), "BasicWindow", JCStream::Studio::DockStateKey(),
 				  saveState().toBase64().constData());
+		if (classicInterface) {
+			JCStream::Studio::SetClassic(*classicInterface);
+		}
 
 #ifdef BROWSER_AVAILABLE
 		if (cef) {

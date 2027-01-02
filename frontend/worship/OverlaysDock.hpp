@@ -7,7 +7,7 @@
 #include <map>
 
 class QScrollArea;
-class QVBoxLayout;
+class QLayout;
 
 namespace JCStream {
 
@@ -20,7 +20,8 @@ class OverlaysDock : public QWidget {
 	Overlays overlays;
 	std::map<QString, SceneButton *> buttons;
 	QScrollArea *scroll;
-	QVBoxLayout *rows;
+	QLayout *rows;
+	bool cards;
 
 	void UpdateList();
 	void UpdateShown();
@@ -32,7 +33,10 @@ class OverlaysDock : public QWidget {
 	void ChangeStyle();
 
 public:
-	explicit OverlaysDock(QWidget *parent);
+	/** @param cards side by side, for the wide panel of the studio. */
+	explicit OverlaysDock(QWidget *parent, bool cards = false);
+
+	void HideAll() { overlays.HideAll(); }
 };
 
 } // namespace JCStream

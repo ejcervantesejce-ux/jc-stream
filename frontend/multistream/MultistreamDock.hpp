@@ -48,12 +48,16 @@ class MultistreamDock : public QWidget {
 
 	/** Asks for the key first if the platform needs a new one. */
 	void StartOne(const QString &id);
-	void StartOrStopAll();
-	void StartOrStopRehearsal();
 	void ShowReport();
 
 public:
 	MultistreamDock(QWidget *parent, MultistreamEngine *engine);
+
+	/** @param askForKeys otherwise the ones without a key do not start */
+	void StartOrStopAll(bool askForKeys = true);
+	void StartOrStopRehearsal();
+	/** Leaves only what does not have a button in the top bar. */
+	void UseInStudio();
 };
 
 } // namespace JCStream

@@ -53,6 +53,7 @@ public:
 
 	bool IsShown(const QString &id) const { return !id.isEmpty() && (id == title || id == frame); }
 	void Toggle(const QString &id);
+	void HideAll();
 
 signals:
 	void ListChanged();

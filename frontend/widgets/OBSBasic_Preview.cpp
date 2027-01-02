@@ -223,21 +223,21 @@ void OBSBasic::ResizePreview(uint32_t cx, uint32_t cy)
 
 		ui->preview->ClampScrollingOffsets();
 
-		GetCenterPosFromFixedScale(int(cx), int(cy), targetSize.width() - PREVIEW_EDGE_SIZE * 2,
-					   targetSize.height() - PREVIEW_EDGE_SIZE * 2, previewX, previewY,
+		GetCenterPosFromFixedScale(int(cx), int(cy), targetSize.width() - previewEdge * 2,
+					   targetSize.height() - previewEdge * 2, previewX, previewY,
 					   previewScale);
 		previewX += ui->preview->GetScrollX();
 		previewY += ui->preview->GetScrollY();
 
 	} else {
-		GetScaleAndCenterPos(int(cx), int(cy), targetSize.width() - PREVIEW_EDGE_SIZE * 2,
-				     targetSize.height() - PREVIEW_EDGE_SIZE * 2, previewX, previewY, previewScale);
+		GetScaleAndCenterPos(int(cx), int(cy), targetSize.width() - previewEdge * 2,
+				     targetSize.height() - previewEdge * 2, previewX, previewY, previewScale);
 	}
 
 	ui->preview->SetScalingAmount(previewScale);
 
-	previewX += float(PREVIEW_EDGE_SIZE);
-	previewY += float(PREVIEW_EDGE_SIZE);
+	previewX += float(previewEdge);
+	previewY += float(previewEdge);
 }
 
 void OBSBasic::on_preview_customContextMenuRequested()

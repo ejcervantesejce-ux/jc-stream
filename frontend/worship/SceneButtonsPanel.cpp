@@ -19,23 +19,50 @@
 
 namespace JCStream {
 
-SceneButtonsPanel::SceneButtonsPanel(QWidget *parent, WorshipScenes *worship_) : QWidget(parent), worship(worship_)
+namespace {
+/** The first numbers are for the moments of the service. */
+constexpr int firstKey = (int)allMoments.size() + 1;
+constexpr int lastKey = 9;
+} // namespace
+
+SceneButtonsPanel::SceneButtonsPanel(QWidget *parent, WorshipScenes *worship_, SceneButtons &scenes_, Show show_,
+				     QLayout *list_)
+	: QWidget(parent),
+	  worship(worship_),
+	  scenes(scenes_),
+	  show(show_),
+	  list(list_),
+	  cards(list_ != nullptr)
 {
-	list = new QVBoxLayout;
-	list->setContentsMargins(0, 0, 0, 0);
-
-	auto add = new QPushButton(QTStr("JCStream.Buttons.Add"), this);
+	add = new QPushButton(QTStr("JCStream.Buttons.Add"), this);
 	add->setToolTip(QTStr("JCStream.Buttons.Add.Tip"));
-	auto menu = new QMenu(add);
-	menu->addAction(QTStr("JCStream.Buttons.Add.Ready"), this, &SceneButtonsPanel::AddReady);
-	menu->addAction(QTStr("JCStream.Buttons.Add.Other"), this, &SceneButtonsPanel::AddOther);
-	menu->addAction(QTStr("JCStream.Countdown.Add"), this, [this]() { SetUpCountdown(QString()); });
-	add->setMenu(menu);
+	switch (show) {
+	case Show::Everything: {
+		auto menu = new QMenu(add);
+		menu->addAction(QTStr("JCStream.Buttons.Add.Ready"), this, &SceneButtonsPanel::AddReady);
+		menu->addAction(QTStr("JCStream.Buttons.Add.Other"), this, &SceneButtonsPanel::AddOther);
+		menu->addAction(QTStr("JCStream.Countdown.Add"), this, [this]() { SetUpCountdown(QString()); });
+		add->setMenu(menu);
+		break;
+	}
+	case Show::Countdowns:
+		connect(add, &QPushButton::clicked, this, [this]() { SetUpCountdown(QString()); });
+		break;
+	case Show::Ready:
+		connect(add, &QPushButton::clicked, this, &SceneButtonsPanel::AddReady);
+		break;
+	}
 
-	auto layout = new QVBoxLayout(this);
-	layout->setContentsMargins(0, 0, 0, 0);
-	layout->addLayout(list);
-	layout->addWidget(add);
+	if (cards) {
+		hide();
+	} else {
+		list = new QVBoxLayout;
+		list->setContentsMargins(0, 0, 0, 0);
+		auto layout = new QVBoxLayout(this);
+		layout->setContentsMargins(0, 0, 0, 0);
+		layout->addLayout(list);
+		layout->addWidget(add);
+	}
 
 	connect(&scenes, &SceneButtons::ListChanged, this, &SceneButtonsPanel::RebuildList);
 	connect(&scenes, &SceneButtons::CurrentChanged, this, &SceneButtonsPanel::UpdateCurrent);
@@ -53,8 +80,18 @@ void SceneButtonsPanel::RebuildList()
 	rows.clear();
 
 	for (const SceneButtons::Item &item : scenes.List()) {
+		if ((show == Show::Countdowns && !Countdown::IsCountdown(item.scene)) ||
+		    (show == Show::Ready && !item.card)) {
+			continue;
+		}
 		const QString uuid = item.Uuid();
-		auto button = new SceneButton(this);
+		auto button = cards ? new SceneButton(list->parentWidget(), SceneButton::Style::SceneCard)
+				    : new SceneButton(this);
+		button->SetScene(uuid);
+		const int key = firstKey + (int)rows.size();
+		if (show == Show::Everything && key <= lastKey) {
+			button->SetKey(key);
+		}
 		button->SetText(item.label);
 		button->SetHelp(QTStr("JCStream.Buttons.Help"));
 		connect(button, &SceneButton::Clicked, this, [this, uuid]() {
@@ -80,6 +117,14 @@ void SceneButtonsPanel::RebuildList()
 		rows.push_back({uuid, button});
 	}
 	UpdateCurrent();
+	emit Rebuilt();
+}
+
+void SceneButtonsPanel::ShowNumber(int index)
+{
+	if (index >= 0 && index < (int)rows.size()) {
+		emit rows[index].button->Clicked();
+	}
 }
 
 void SceneButtonsPanel::UpdateCurrent()

@@ -104,4 +104,8 @@ public:
 	void RecordingUnpaused();
 
 	void ReconnectClear();
+
+signals:
+	/** For the studio, which has a bar of its own. */
+	void MessageShown(const QString &message);
 };

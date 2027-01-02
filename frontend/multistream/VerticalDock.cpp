@@ -14,13 +14,13 @@
 
 namespace JCStream {
 
-VerticalDock::VerticalDock(QWidget *parent, MultistreamEngine *engine_)
+VerticalDock::VerticalDock(QWidget *parent, MultistreamEngine *engine_, bool compact)
 	: QWidget(parent),
 	  engine(engine_),
 	  canvas(engine_->Canvas())
 {
 	preview = new OBSQTDisplay(this);
-	preview->setMinimumSize(120, 160);
+	preview->setMinimumSize(compact ? QSize(40, 70) : QSize(120, 160));
 	preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 	connect(preview, &OBSQTDisplay::DisplayCreated, this,
 		[this](OBSQTDisplay *display) { obs_display_add_draw_callback(display->GetDisplay(), Draw, this); });
@@ -46,11 +46,21 @@ VerticalDock::VerticalDock(QWidget *parent, MultistreamEngine *engine_)
 	connect(position, &QSlider::valueChanged, this, &VerticalDock::ApplyFraming);
 
 	auto layout = new QVBoxLayout(this);
-	layout->setContentsMargins(4, 4, 4, 4);
+	QVBoxLayout *controls = layout;
+	if (compact) {
+		layout->setContentsMargins(0, 0, 0, 0);
+		popup = new QFrame(this);
+		popup->hide();
+		popup->setMinimumWidth(300);
+		controls = new QVBoxLayout(popup);
+		controls->setContentsMargins(14, 12, 14, 12);
+	} else {
+		layout->setContentsMargins(4, 4, 4, 4);
+	}
 	layout->addWidget(preview, 1);
-	layout->addWidget(framing);
-	layout->addWidget(position);
-	layout->addWidget(subject);
+	controls->addWidget(framing);
+	controls->addWidget(position);
+	controls->addWidget(subject);
 
 	UpdateControls();
 }
@@ -61,6 +71,19 @@ VerticalDock::~VerticalDock()
 		obs_display_remove_draw_callback(preview->GetDisplay(), Draw, this);
 	}
 	preview->DestroyDisplay();
+}
+
+void VerticalDock::ShowControls(const QPoint &position)
+{
+	if (popup) {
+		/* A popup that exists before the window is shown would give a native window to all of its
+		 * ancestors, and the previews would be drawn out of place. */
+		if (!popup->isWindow()) {
+			popup->setParent(this, Qt::Popup);
+		}
+		popup->move(position);
+		popup->show();
+	}
 }
 
 void VerticalDock::ApplyFraming()

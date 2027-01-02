@@ -17,6 +17,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ******************************************************************************/
 
+#include <studio/Studio.hpp>
 #include "OBSBasic.hpp"
 #include "OBSProjector.hpp"
 
@@ -260,7 +261,9 @@ void OBSBasic::SetPreviewProgramMode(bool enabled)
 		delete program;
 		delete programLabel;
 		delete programWidget;
-		sizeObserver->deleteLater();
+		if (sizeObserver) {
+			sizeObserver->deleteLater();
+		}
 
 		if (lastScene) {
 			OBSSource actualLastScene = OBSGetStrongRef(lastScene);
@@ -333,17 +336,19 @@ void OBSBasic::ResizeProgram(uint32_t cx, uint32_t cy)
 
 	/* resize program panel to fix to the top section of the window */
 	targetSize = GetPixelSize(program);
-	GetScaleAndCenterPos(int(cx), int(cy), targetSize.width() - PREVIEW_EDGE_SIZE * 2,
-			     targetSize.height() - PREVIEW_EDGE_SIZE * 2, programX, programY, programScale);
+	GetScaleAndCenterPos(int(cx), int(cy), targetSize.width() - programEdge * 2,
+			     targetSize.height() - programEdge * 2, programX, programY, programScale);
 
-	programX += float(PREVIEW_EDGE_SIZE);
-	programY += float(PREVIEW_EDGE_SIZE);
+	programX += float(programEdge);
+	programY += float(programEdge);
 }
 
 void OBSBasic::UpdatePreviewProgramIndicators()
 {
 	bool labels = previewProgramMode ? config_get_bool(App()->GetUserConfig(), "BasicWindow", "StudioModeLabels")
 					 : false;
+	/* The studio has labels of its own. */
+	labels = labels && !studio;
 
 	ui->previewLabel->setVisible(labels);
 

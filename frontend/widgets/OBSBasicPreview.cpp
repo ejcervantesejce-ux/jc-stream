@@ -627,7 +627,7 @@ void OBSBasicPreview::mousePressEvent(QMouseEvent *event)
 		setCursor(Qt::ArrowCursor);
 	}
 
-	if (locked) {
+	if (locked || frozen) {
 		OBSQTDisplay::mousePressEvent(event);
 		return;
 	}
@@ -800,7 +800,7 @@ void OBSBasicPreview::mouseReleaseEvent(QMouseEvent *event)
 		setCursor(Qt::OpenHandCursor);
 	}
 
-	if (locked) {
+	if (locked || frozen) {
 		OBSQTDisplay::mouseReleaseEvent(event);
 		return;
 	}
@@ -1731,7 +1731,7 @@ void OBSBasicPreview::mouseMoveEvent(QMouseEvent *event)
 		return;
 	}
 
-	if (locked) {
+	if (locked || frozen) {
 		return;
 	}
 
@@ -2355,7 +2355,7 @@ void OBSBasicPreview::DrawSnapGuides()
 
 void OBSBasicPreview::DrawOverflow()
 {
-	if (locked) {
+	if (locked || frozen) {
 		return;
 	}
 
@@ -2389,7 +2389,7 @@ void OBSBasicPreview::DrawOverflow()
 
 void OBSBasicPreview::DrawSceneEditing()
 {
-	if (locked) {
+	if (locked || frozen) {
 		return;
 	}
 
@@ -2652,7 +2652,7 @@ static void RenderSpacingHelper(int sourceIndex, vec3 &start, vec3 &end, vec3 &v
 
 void OBSBasicPreview::DrawSpacingHelpers()
 {
-	if (locked) {
+	if (locked || frozen) {
 		return;
 	}
 

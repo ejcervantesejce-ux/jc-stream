@@ -1082,6 +1082,15 @@ bool OBSApp::InitTheme()
 		}
 	}
 
+	/* Once: whoever still has the theme of OBS gets the one of JC Stream, and can go back in the settings. */
+	if (!config_get_bool(userConfig, "Appearance", "JCStreamTheme")) {
+		config_set_bool(userConfig, "Appearance", "JCStreamTheme", true);
+		const char *current = config_get_string(userConfig, "Appearance", "Theme");
+		if (current && strcmp(current, "com.obsproject.Yami.Original") == 0) {
+			config_set_string(userConfig, "Appearance", "Theme", DEFAULT_THEME);
+		}
+	}
+
 	QString themeName = config_get_string(userConfig, "Appearance", "Theme");
 
 	if (themeName.isEmpty() || !GetTheme(themeName)) {

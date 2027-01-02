@@ -17,6 +17,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ******************************************************************************/
 
+#include <studio/Studio.hpp>
 #include "OBSBasic.hpp"
 
 #include <qt-wrappers.hpp>
@@ -45,6 +46,11 @@ void setupDockAction(QDockWidget *dock)
 
 void OBSBasic::on_resetDocks_triggered(bool force)
 {
+	if (studio) {
+		studio->ResetDocks();
+		return;
+	}
+
 #ifdef BROWSER_AVAILABLE
 	if ((extraDocks.size() || extraCustomDocks.size() || extraBrowserDocks.size()) && !force)
 #else

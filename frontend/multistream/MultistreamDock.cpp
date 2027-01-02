@@ -5,6 +5,8 @@
 #include "Rehearsal.hpp"
 #include "RehearsalDialog.hpp"
 
+#include <studio/Look.hpp>
+
 #include <OBSApp.hpp>
 
 #include <qt-wrappers.hpp>
@@ -115,7 +117,7 @@ MultistreamDock::MultistreamDock(QWidget *parent, MultistreamEngine *engine_) : 
 
 	startAll = new QPushButton(this);
 	startAll->setMinimumHeight(36);
-	connect(startAll, &QPushButton::clicked, this, &MultistreamDock::StartOrStopAll);
+	connect(startAll, &QPushButton::clicked, this, [this]() { StartOrStopAll(); });
 
 	auto buttons = new QHBoxLayout;
 	buttons->addWidget(add);
@@ -315,7 +317,7 @@ void MultistreamDock::StartOne(const QString &id)
 	engine->Start(id);
 }
 
-void MultistreamDock::StartOrStopAll()
+void MultistreamDock::StartOrStopAll(bool askForKeys)
 {
 	if (engine->IsFinishing()) {
 		const auto answer = OBSMessageBox::question(this, QTStr("JCStream.Multistream.CutAll"),
@@ -338,6 +340,9 @@ void MultistreamDock::StartOrStopAll()
 		if (destination.enabled) {
 			(destination.NeedsNewKey() ? needKey : ready).push_back(destination.id);
 		}
+	}
+	if (!askForKeys) {
+		needKey.clear();
 	}
 
 	/* Asks for every key first, so that all the destinations start together. */
@@ -370,6 +375,23 @@ void MultistreamDock::StartOrStopRehearsal()
 	if (!error.isEmpty()) {
 		OBSMessageBox::warning(this, QTStr("JCStream.Rehearsal"), error);
 	}
+}
+
+void MultistreamDock::UseInStudio()
+{
+	rehearse->hide();
+	startAll->hide();
+
+	auto header = new QHBoxLayout;
+	header->addWidget(Look::Label(this, "title", QTStr("JCStream.Platforms")));
+	header->addStretch();
+	for (QPushButton *button : {quality, add}) {
+		Look::SetKind(button, "small");
+		header->addWidget(button);
+	}
+	auto outer = static_cast<QVBoxLayout *>(layout());
+	outer->setContentsMargins(0, 0, 0, 0);
+	outer->insertLayout(0, header);
 }
 
 void MultistreamDock::ShowReport()

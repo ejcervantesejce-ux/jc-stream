@@ -104,4 +104,47 @@
     <file alias="Marcellus-Regular.ttf">../worship/fonts/Marcellus-Regular.ttf</file>
     <file alias="CrimsonText-SemiBold.ttf">../worship/fonts/CrimsonText-SemiBold.ttf</file>
   </qresource>
+  <qresource prefix="/studio">
+    <file alias="InstrumentSans-SemiBold.ttf">../studio/fonts/InstrumentSans-SemiBold.ttf</file>
+    <file alias="studio.qss">../studio/studio.qss</file>
+    <file alias="icons/arrow-right.svg">../studio/icons/arrow-right.svg</file>
+    <file alias="icons/audio-lines.svg">../studio/icons/audio-lines.svg</file>
+    <file alias="icons/captions-off.svg">../studio/icons/captions-off.svg</file>
+    <file alias="icons/captions.svg">../studio/icons/captions.svg</file>
+    <file alias="icons/chevron-down.svg">../studio/icons/chevron-down.svg</file>
+    <file alias="icons/circle-alert.svg">../studio/icons/circle-alert.svg</file>
+    <file alias="icons/circle-check.svg">../studio/icons/circle-check.svg</file>
+    <file alias="icons/circle-dot.svg">../studio/icons/circle-dot.svg</file>
+    <file alias="icons/circle-help.svg">../studio/icons/circle-help.svg</file>
+    <file alias="icons/circle-plus.svg">../studio/icons/circle-plus.svg</file>
+    <file alias="icons/clipboard-paste.svg">../studio/icons/clipboard-paste.svg</file>
+    <file alias="icons/ellipsis.svg">../studio/icons/ellipsis.svg</file>
+    <file alias="icons/flask-conical.svg">../studio/icons/flask-conical.svg</file>
+    <file alias="icons/globe.svg">../studio/icons/globe.svg</file>
+    <file alias="icons/headphone-off.svg">../studio/icons/headphone-off.svg</file>
+    <file alias="icons/headphones.svg">../studio/icons/headphones.svg</file>
+    <file alias="icons/image.svg">../studio/icons/image.svg</file>
+    <file alias="icons/jc.svg">../studio/icons/jc.svg</file>
+    <file alias="icons/layout-grid.svg">../studio/icons/layout-grid.svg</file>
+    <file alias="icons/layout-template.svg">../studio/icons/layout-template.svg</file>
+    <file alias="icons/loader.svg">../studio/icons/loader.svg</file>
+    <file alias="icons/menu.svg">../studio/icons/menu.svg</file>
+    <file alias="icons/music.svg">../studio/icons/music.svg</file>
+    <file alias="icons/palette.svg">../studio/icons/palette.svg</file>
+    <file alias="icons/pause.svg">../studio/icons/pause.svg</file>
+    <file alias="icons/pencil.svg">../studio/icons/pencil.svg</file>
+    <file alias="icons/plus.svg">../studio/icons/plus.svg</file>
+    <file alias="icons/radio.svg">../studio/icons/radio.svg</file>
+    <file alias="icons/refresh-cw.svg">../studio/icons/refresh-cw.svg</file>
+    <file alias="icons/share-2.svg">../studio/icons/share-2.svg</file>
+    <file alias="icons/sliders-horizontal.svg">../studio/icons/sliders-horizontal.svg</file>
+    <file alias="icons/smartphone.svg">../studio/icons/smartphone.svg</file>
+    <file alias="icons/square.svg">../studio/icons/square.svg</file>
+    <file alias="icons/timer.svg">../studio/icons/timer.svg</file>
+    <file alias="icons/trash-2.svg">../studio/icons/trash-2.svg</file>
+    <file alias="icons/video.svg">../studio/icons/video.svg</file>
+    <file alias="icons/volume-2.svg">../studio/icons/volume-2.svg</file>
+    <file alias="icons/volume-x.svg">../studio/icons/volume-x.svg</file>
+    <file alias="icons/x.svg">../studio/icons/x.svg</file>
+  </qresource>
 </RCC>

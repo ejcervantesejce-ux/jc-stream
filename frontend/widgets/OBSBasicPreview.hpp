@@ -79,6 +79,8 @@ private:
 	bool mouseOverItems = false;
 	bool cropping = false;
 	bool locked = false;
+	/** Like locked, but it is not saved with the scenes. */
+	bool frozen = false;
 	bool scrollMode = false;
 	bool fixedScaling = false;
 	bool selectionBox = false;
@@ -155,6 +157,7 @@ public:
 
 	inline void SetLocked(bool newLockedVal) { locked = newLockedVal; }
 	inline void ToggleLocked() { locked = !locked; }
+	inline void SetFrozen(bool newFrozen) { frozen = newFrozen; }
 	inline bool Locked() const { return locked; }
 
 	inline void SetFixedScaling(bool newFixedScalingVal)

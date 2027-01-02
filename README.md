@@ -18,6 +18,21 @@ Proyecto OBS y sus colaboradores. No está afiliado al Proyecto OBS ni cuenta co
 - [ ] Cuentas de cada plataforma y chat unido.
 - [ ] Instalador firmado y actualizaciones automáticas.
 
+## Interfaz: modo Sencillo y modo Completo
+
+JC Stream abre con una sola ventana, sin paneles sueltos. La barra de la izquierda cambia lo que se ve abajo (Momentos,
+Overlays, Cuenta regresiva, Escenas listas, Cámaras, JC Lyrics, Sonido y Plataformas) y la imagen que sale nunca se tapa.
+
+- **Sencillo:** un toque en un momento y sale al aire. Teclas: 1 a 9 para los momentos, E pantalla de espera, S silencio,
+  G quitar overlays.
+- **Completo:** vista previa, botón Enviar (corte, fundido o por negro), contenido de cada escena y pantalla de espera.
+- **Revisar:** antes de transmitir avisa si una cámara no da imagen, no llega sonido o falta la clave de una plataforma.
+- **Rojo** solo significa que se está transmitiendo.
+- La interfaz de paneles sigue ahí: **Más opciones > Vista > Interfaz clásica**.
+
+El código está en `frontend/studio`. Los iconos son de Lucide (licencia ISC) y la letra de los títulos es Instrument Sans
+(licencia OFL).
+
 ## Botones y escenas listas
 
 **Agregar botón**, en el panel Servicio, agrega escenas ya diseñadas (seis para todo el año y ocho de temporada), una

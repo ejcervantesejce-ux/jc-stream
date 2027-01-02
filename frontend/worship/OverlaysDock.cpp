@@ -2,10 +2,14 @@
 #include "OverlayDialog.hpp"
 #include "SceneButton.hpp"
 
+#include <studio/CardLayout.hpp>
+#include <studio/Look.hpp>
+
 #include <OBSApp.hpp>
 
 #include <vertical-scroll-area.hpp>
 
+#include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
@@ -16,12 +20,16 @@
 
 namespace JCStream {
 
-OverlaysDock::OverlaysDock(QWidget *parent) : QWidget(parent)
+OverlaysDock::OverlaysDock(QWidget *parent, bool cards_) : QWidget(parent), cards(cards_)
 {
 	auto content = new QWidget(this);
-	rows = new QVBoxLayout(content);
-	rows->setContentsMargins(0, 0, 0, 0);
-	rows->setAlignment(Qt::AlignTop);
+	if (cards) {
+		rows = new CardLayout(content, 170, 4);
+	} else {
+		rows = new QVBoxLayout(content);
+		rows->setContentsMargins(0, 0, 0, 0);
+		rows->setAlignment(Qt::AlignTop);
+	}
 
 	scroll = new VScrollArea(this);
 	scroll->setWidgetResizable(true);
@@ -35,10 +43,30 @@ OverlaysDock::OverlaysDock(QWidget *parent) : QWidget(parent)
 	connect(style, &QPushButton::clicked, this, &OverlaysDock::ChangeStyle);
 
 	auto layout = new QVBoxLayout(this);
-	layout->setContentsMargins(4, 4, 4, 4);
-	layout->addWidget(scroll, 1);
-	layout->addWidget(add);
-	layout->addWidget(style);
+	if (cards) {
+		layout->setContentsMargins(0, 0, 0, 0);
+		Look::SetKind(add, "small");
+		add->setIcon(Look::TextIcon("plus"));
+		add->setIconSize(Look::iconWithText);
+		add->setText(QTStr("JCStream.Studio.Add"));
+		Look::SetKind(style, "small");
+		style->setIcon(Look::TextIcon("palette"));
+		style->setIconSize(Look::iconWithText);
+		auto header = new QHBoxLayout;
+		header->setSpacing(10);
+		header->addWidget(Look::Label(this, "title", QTStr("JCStream.Overlays")));
+		header->addWidget(Look::Label(this, "muted", QTStr("JCStream.Studio.Overlays.Help")));
+		header->addStretch();
+		header->addWidget(style);
+		header->addWidget(add);
+		layout->addLayout(header);
+		layout->addWidget(scroll, 1);
+	} else {
+		layout->setContentsMargins(4, 4, 4, 4);
+		layout->addWidget(scroll, 1);
+		layout->addWidget(add);
+		layout->addWidget(style);
+	}
 
 	connect(&overlays, &Overlays::ListChanged, this, &OverlaysDock::UpdateList);
 	connect(&overlays, &Overlays::ShownChanged, this, &OverlaysDock::UpdateShown);
@@ -57,7 +85,9 @@ void OverlaysDock::UpdateList()
 
 	for (const Overlay &overlay : overlays.List()) {
 		const QString id = overlay.id;
-		auto button = new SceneButton(this);
+		auto button = cards ? new SceneButton(rows->parentWidget(), SceneButton::Style::OverlayCard)
+				    : new SceneButton(this);
+		button->SetDetail(overlay.title.isEmpty() ? QTStr("JCStream.Studio.Overlays.NoName") : overlay.title);
 		button->SetText(overlay.label);
 		button->SetHelp(QTStr(overlay.title.isEmpty() ? "JCStream.Overlays.Button.Empty"
 							      : "JCStream.Overlays.Button.Help"));
@@ -68,6 +98,9 @@ void OverlaysDock::UpdateList()
 		buttons[id] = button;
 	}
 	UpdateShown();
+	if (cards) {
+		return;
+	}
 
 	/* Otherwise the scroll bar would cover the buttons when there are many. */
 	rows->activate();

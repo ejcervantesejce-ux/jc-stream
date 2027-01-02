@@ -1,0 +1,30 @@
+target_sources(
+  obs-studio
+  PRIVATE
+    studio/ConnectionPages.cpp
+    studio/ConnectionPages.hpp
+    studio/Card.cpp
+    studio/Card.hpp
+    studio/CardLayout.cpp
+    studio/CardLayout.hpp
+    studio/Look.cpp
+    studio/Look.hpp
+    studio/PlatformDialog.cpp
+    studio/PlatformDialog.hpp
+    studio/PlatformsPanel.cpp
+    studio/PlatformsPanel.hpp
+    studio/Review.cpp
+    studio/Review.hpp
+    studio/ReviewDialog.cpp
+    studio/ReviewDialog.hpp
+    studio/ScenesPanel.cpp
+    studio/ScenesPanel.hpp
+    studio/SoundPanel.cpp
+    studio/SoundPanel.hpp
+    studio/Stage.cpp
+    studio/Stage.hpp
+    studio/Studio.cpp
+    studio/Studio.hpp
+    studio/Thumbnails.cpp
+    studio/Thumbnails.hpp
+)

@@ -3,6 +3,9 @@
 #include "SceneButton.hpp"
 #include "WorshipSetupDialog.hpp"
 
+#include <studio/CardLayout.hpp>
+#include <studio/Look.hpp>
+
 #include <OBSApp.hpp>
 
 #include <qt-wrappers.hpp>
@@ -45,7 +48,7 @@ constexpr int countdownInterval = 250;
 
 } // namespace
 
-WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
+WorshipDock::WorshipDock(QWidget *parent, bool cards_) : QWidget(parent), cards(cards_)
 {
 	auto content = new QWidget(this);
 	auto layout = new QVBoxLayout(content);
@@ -57,17 +60,36 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	help->setAlignment(Qt::AlignCenter);
 	layout->addWidget(help);
 
+	QWidget *grid = nullptr;
+	CardLayout *cardLayout = nullptr;
+	if (cards) {
+		grid = new QWidget(content);
+		cardLayout = new CardLayout(grid, 142, 5);
+		QSizePolicy policy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+		policy.setHeightForWidth(true);
+		grid->setSizePolicy(policy);
+		layout->addWidget(grid);
+	}
+
 	for (Moment moment : allMoments) {
-		auto button = new SceneButton(this);
+		auto button = cards ? new SceneButton(grid, SceneButton::Style::SceneCard) : new SceneButton(this);
+		button->SetKey((int)moment + 1);
 		button->SetHelp(QTStr(Describe(moment).help));
 		connect(button, &SceneButton::Clicked, this, [this, moment]() { Show(moment); });
 		button->Menu()->addAction(QTStr("JCStream.Buttons.Rename"), this, [this, moment]() { Rename(moment); });
 		buttons[moment] = button;
-		layout->addWidget(button);
+		if (cards) {
+			cardLayout->addWidget(button);
+		} else {
+			layout->addWidget(button);
+		}
 	}
 
-	sceneButtons = new SceneButtonsPanel(this, &scenes);
-	layout->addWidget(sceneButtons);
+	sceneButtons = new SceneButtonsPanel(this, &scenes, otherScenes, SceneButtonsPanel::Show::Everything,
+					     cardLayout);
+	if (!cards) {
+		layout->addWidget(sceneButtons);
+	}
 
 	countdownState = new QLabel(this);
 	countdownState->setWordWrap(true);
@@ -93,7 +115,23 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	scroll->setWidget(content);
 
 	auto outer = new QVBoxLayout(this);
-	outer->setContentsMargins(4, 4, 4, 4);
+	if (cards) {
+		outer->setContentsMargins(0, 0, 0, 0);
+		auto header = new QHBoxLayout;
+		header->setSpacing(10);
+		header->addWidget(Look::Label(this, "title", QTStr("JCStream.Studio.Moments")));
+		header->addWidget(Look::Label(this, "muted", QTStr("JCStream.Studio.Moments.Help")));
+		header->addStretch();
+		QPushButton *add = sceneButtons->AddButton();
+		Look::SetKind(add, "small");
+		add->setIcon(Look::TextIcon("plus"));
+		add->setIconSize(Look::iconWithText);
+		add->setText(QTStr("JCStream.Studio.Add"));
+		header->addWidget(add);
+		outer->addLayout(header);
+	} else {
+		outer->setContentsMargins(4, 4, 4, 4);
+	}
 	outer->addWidget(scroll, 1);
 
 	connectPhone = new QPushButton(QTStr("JCStream.Phone.Connect"), this);
@@ -109,7 +147,7 @@ WorshipDock::WorshipDock(QWidget *parent) : QWidget(parent)
 	connect(&scenes, &WorshipScenes::CurrentChanged, this, &WorshipDock::UpdateCurrent);
 	connect(&scenes, &WorshipScenes::LyricsStateChanged, this, &WorshipDock::UpdateLyricsState);
 
-	connect(&sceneButtons->Scenes(), &SceneButtons::ListChanged, this, &WorshipDock::UpdateWidth);
+	connect(&otherScenes, &SceneButtons::ListChanged, this, &WorshipDock::UpdateWidth);
 
 	connect(&countdownTimer, &QTimer::timeout, this, &WorshipDock::UpdateCountdown);
 	countdownTimer.start(countdownInterval);
@@ -126,12 +164,18 @@ void WorshipDock::UpdateScenes()
 {
 	const bool exists = scenes.Exists();
 	help->setVisible(!exists);
-	lyrics->setVisible(exists);
+	lyrics->setVisible(exists && !cards);
 	for (auto &[moment, button] : buttons) {
 		button->setVisible(exists);
 		OBSSource scene = scenes.Find(moment);
+		button->SetScene(scene ? QT_UTF8(obs_source_get_uuid(scene)) : QString());
 		const QString label = scene ? SceneButtons::Label(scene) : QString();
 		button->SetText(label.isEmpty() ? QTStr(Describe(moment).name) : label);
+	}
+	if (cards) {
+		/* The cameras have a page of their own. */
+		setUp->setVisible(!exists);
+		Look::SetKind(setUp, "gold");
 	}
 	setUp->setText(QTStr(exists ? "JCStream.Worship.Change" : "JCStream.Worship.SetUp"));
 	UpdateCurrent();
@@ -141,6 +185,9 @@ void WorshipDock::UpdateScenes()
 
 void WorshipDock::UpdateWidth()
 {
+	if (cards) {
+		return;
+	}
 	/* Otherwise the scroll bar would cover the buttons when there are many. */
 	QLayout *layout = scroll->widget()->layout();
 	layout->activate();
@@ -158,8 +205,12 @@ void WorshipDock::UpdateCurrent()
 void WorshipDock::UpdateCountdown()
 {
 	const Countdown::Status status = Countdown::Current();
-	countdownState->setVisible(status.scene != nullptr);
+	countdownState->setVisible(status.scene != nullptr && !cards);
 	if (!status.scene) {
+		if (!countdownState->text().isEmpty()) {
+			countdownState->clear();
+			emit CountdownChanged(QString(), true);
+		}
 		return;
 	}
 
@@ -186,6 +237,7 @@ void WorshipDock::UpdateCountdown()
 	if (countdownState->text() != text) {
 		countdownState->setText(text);
 		setClasses(countdownState, good ? "text-success" : "text-warning");
+		emit CountdownChanged(text, good);
 	}
 }
 
@@ -209,6 +261,11 @@ void WorshipDock::UpdateLyricsState()
 
 void WorshipDock::UpdatePhones()
 {
+	if (cards) {
+		phones->hide();
+		connectPhone->hide();
+		return;
+	}
 	const std::vector<int> inUse = PhoneCamera::InUse();
 	phones->setVisible(!inUse.empty());
 	connectPhone->setVisible(!inUse.empty());
@@ -254,7 +311,7 @@ void WorshipDock::Rename(Moment moment)
 		label = QTStr(Describe(moment).name);
 	}
 	if (SceneButton::AskLabel(this, label)) {
-		sceneButtons->Scenes().SetLabel(scene, label);
+		otherScenes.SetLabel(scene, label);
 		UpdateScenes();
 	}
 }
@@ -264,14 +321,14 @@ void WorshipDock::SetUp()
 	WorshipSetupDialog dialog(this, &scenes);
 	if (dialog.exec() == QDialog::Accepted) {
 		const size_t phonesBefore = PhoneCamera::InUse().size();
-		std::vector<OBSSource> otherScenes;
-		for (const SceneButtons::Item &item : sceneButtons->Scenes().List()) {
+		std::vector<OBSSource> withConsole;
+		for (const SceneButtons::Item &item : otherScenes.List()) {
 			/* The video of the countdown has its own sound. */
 			if (!Countdown::IsCountdown(item.scene)) {
-				otherScenes.push_back(item.scene);
+				withConsole.push_back(item.scene);
 			}
 		}
-		scenes.SetUp(dialog.Address(), dialog.SelectedCameras(), otherScenes);
+		scenes.SetUp(dialog.Address(), dialog.SelectedCameras(), withConsole);
 		WorshipScenes::SetSoundDelay(dialog.SoundDelay());
 		if (PhoneCamera::InUse().size() > phonesBefore) {
 			ConnectPhone();
@@ -282,6 +339,16 @@ void WorshipDock::SetUp()
 void WorshipDock::ConnectPhone()
 {
 	PhoneDialog(this).exec();
+}
+
+void WorshipDock::ShowNumber(int number)
+{
+	const int moments = (int)allMoments.size();
+	if (number > moments) {
+		sceneButtons->ShowNumber(number - moments - 1);
+	} else if (number > 0 && scenes.Exists()) {
+		Show((Moment)(number - 1));
+	}
 }
 
 } // namespace JCStream

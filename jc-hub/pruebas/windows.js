@@ -33,6 +33,7 @@ async function main() {
   });
   const evaluar = async expression => (await pedir('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
   const foto = async nombre => fs.writeFileSync(path.join('instaladores', nombre), Buffer.from((await pedir('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  const verFoto = async n => { const d = (await pedir('Page.captureScreenshot', { format: 'jpeg', quality: 70 })).data; for (let i = 0; i < d.length; i += 4000) console.log(`FOTO ${n} ${d.slice(i, i + 4000)}`); };
   const estado = async id => { const e = (await evaluar("hub.accion('estado')")).ok; return id ? e.apps.find(a => a.id === id) : e; };
 
   await esperar('termina de revisar las apps', async () => !(await estado()).preparando, 60);
@@ -60,9 +61,11 @@ async function main() {
   execFileSync('taskkill.exe', ['/F', '/IM', 'Backstage Tracks.exe']);
   await evaluar("window.scrollTo(0, document.body.scrollHeight)");
   await foto('5-backstage.png');
+  await verFoto('5-backstage');
   await evaluar("document.getElementById('otra-backstage-Android').click()");
   await pausa(500);
   await foto('6-android.png');
+  await verFoto('6-android');
   await evaluar("document.getElementById('dialogo-otra').close(); window.scrollTo(0, 0)");
 
   // JC Stream, con un servidor que imita las versiones publicadas en GitHub

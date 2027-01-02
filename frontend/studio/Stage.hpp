@@ -34,8 +34,11 @@ class Stage : public QWidget {
 	QRect verticalRect;
 
 	void Arrange();
+	void PlacePictures();
 
 protected:
+	bool event(QEvent *event) override;
+	bool eventFilter(QObject *object, QEvent *event) override;
 	void paintEvent(QPaintEvent *event) override;
 	void resizeEvent(QResizeEvent *event) override;
 

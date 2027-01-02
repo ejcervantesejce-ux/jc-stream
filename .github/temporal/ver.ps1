@@ -37,7 +37,10 @@ Clic 70 116; Foto overlays
 Clic 70 77 1
 Clic 431 27 4; Foto completo
 Clic 300 585 3; Foto completo2
+Clic 1310 513 3; Foto acomodar
 Clic 346 27 3; Foto sencillo
+Clic 1612 27 6; Foto ensayo
+Clic 1800 77 8; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 2
 Clic 431 27 4; Foto completo3
 Clic 346 27 2
 Clic 558 27 3; Foto revisar

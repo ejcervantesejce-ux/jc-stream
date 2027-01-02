@@ -2,6 +2,7 @@
 #include "Look.hpp"
 
 #include <multistream/VerticalDock.hpp>
+#include <widgets/OBSQTDisplay.hpp>
 
 #include <OBSApp.hpp>
 
@@ -9,6 +10,7 @@
 #include <QLabel>
 #include <QPainter>
 #include <QPushButton>
+#include <QWindow>
 
 #include <algorithm>
 
@@ -62,6 +64,10 @@ Stage::Stage(QWidget *parent, QWidget *horizontal_, VerticalDock *vertical_)
 	connect(verticalText, &QPushButton::clicked, this, [this]() {
 		vertical->ShowControls(verticalText->mapToGlobal(QPoint(0, verticalText->height())));
 	});
+
+	for (QWidget *ancestor = parent; ancestor && !ancestor->isWindow(); ancestor = ancestor->parentWidget()) {
+		ancestor->installEventFilter(this);
+	}
 
 	setMinimumSize(480, 150);
 	SetLive(false);
@@ -154,6 +160,47 @@ void Stage::Arrange()
 	verticalText->setGeometry(verticalRect.left() - frame, top - frame - headerHeight,
 				  width() - verticalRect.left() + frame, headerHeight - 4);
 	update();
+	QMetaObject::invokeMethod(this, &Stage::PlacePictures, Qt::QueuedConnection);
+}
+
+void Stage::PlacePictures()
+{
+	/* Qt does not always move the native window of a display when one of its ancestors moves. */
+	for (OBSQTDisplay *display : findChildren<OBSQTDisplay *>()) {
+		QWindow *window = display->windowHandle();
+		const QWidget *ancestor = display->nativeParentWidget();
+		if (!window || !ancestor || !display->isVisible()) {
+			continue;
+		}
+		const QRect place(display->mapTo(ancestor, QPoint()), display->size());
+		if (window->geometry() != place) {
+			window->setGeometry(place);
+		}
+	}
+}
+
+bool Stage::event(QEvent *event)
+{
+	const bool result = QWidget::event(event);
+	switch (event->type()) {
+	case QEvent::Move:
+	case QEvent::Resize:
+	case QEvent::Show:
+	case QEvent::LayoutRequest:
+		QMetaObject::invokeMethod(this, &Stage::PlacePictures, Qt::QueuedConnection);
+		break;
+	default:
+		break;
+	}
+	return result;
+}
+
+bool Stage::eventFilter(QObject *object, QEvent *event)
+{
+	if (event->type() == QEvent::Move || event->type() == QEvent::Resize) {
+		QMetaObject::invokeMethod(this, &Stage::PlacePictures, Qt::QueuedConnection);
+	}
+	return QWidget::eventFilter(object, event);
 }
 
 void Stage::resizeEvent(QResizeEvent *)

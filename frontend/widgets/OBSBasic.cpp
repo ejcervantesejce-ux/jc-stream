@@ -1068,10 +1068,13 @@ void OBSBasic::OBSInit()
 	bool hideWindowOnStart = QSystemTrayIcon::isSystemTrayAvailable() && sysTrayEnabled &&
 				 (opt_minimize_tray || sysTrayWhenStarted);
 
+	/* The studio moves the preview, which has to be done before it has a window. */
+	const bool showLater = JCStream::Studio::IsEnabled();
+
 #ifdef _WIN32
 	SetWin32DropStyle(this);
 
-	if (!hideWindowOnStart) {
+	if (!hideWindowOnStart && !showLater) {
 		show();
 	}
 #endif
@@ -1096,8 +1099,6 @@ void OBSBasic::OBSInit()
 	}
 
 #ifndef _WIN32
-	/* The studio moves the preview, which has to be done before it has a window. */
-	const bool showLater = JCStream::Studio::IsEnabled();
 	if (!hideWindowOnStart && !showLater) {
 		show();
 	}
@@ -1116,11 +1117,9 @@ void OBSBasic::OBSInit()
 
 	CreateMultistream();
 
-#ifndef _WIN32
 	if (!hideWindowOnStart && showLater) {
 		show();
 	}
-#endif
 
 	/* ----------------------------- */
 	/* add custom browser docks      */

@@ -32,8 +32,13 @@ function Foto($n) {
 Foto inicio
 Clic 70 266; Foto camaras
 Clic 70 305; Foto lyrics
-Clic 514 27 4; Foto completo
-Clic 430 27 3
-Clic 640 27 3; Foto revisar
+Clic 70 116; Foto overlays
+Clic 70 77 1
+Clic 431 27 4; Foto completo
+Clic 300 585 3; Foto completo2
+Clic 346 27 3; Foto sencillo
+Clic 431 27 4; Foto completo3
+Clic 346 27 2
+Clic 558 27 3; Foto revisar
 [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
 if ($app.HasExited) { "SE CERRO: $($app.ExitCode)" } else { $app.CloseMainWindow() | Out-Null; $app.WaitForExit(15000) | Out-Null; "cerro=$($app.HasExited) codigo=$($app.ExitCode)" }

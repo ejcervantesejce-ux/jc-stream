@@ -50,6 +50,7 @@ class Apps {
     this.instaladas = new Map();   // id → { version, programa }
     this.disponibles = new Map();  // id → versión publicada
     this.sinPublicar = new Set();  // ids de las que todavía no tienen ninguna versión para descargar
+    this.otras = new Map();        // id → [{ para, pasos, version, url }], las descargas para otros dispositivos
   }
 
   app(id) {
@@ -67,7 +68,10 @@ class Apps {
         const entrada = registradas.find(r => (r.DisplayName || '').startsWith(app.nombreWindows));
         const icono = entrada && (entrada.DisplayIcon || '').replace(/,-?\d+$/, '').replace(/"/g, '');
         const programa = icono && path.join(path.dirname(icono), app.programa);
-        if (programa && fs.existsSync(programa)) instaladas.set(app.id, { version: entrada.DisplayVersion || '', programa });
+        if (programa && fs.existsSync(programa)) {
+          const privada = !!app.privadaSiTrae && fs.existsSync(path.join(path.dirname(programa), app.privadaSiTrae));
+          instaladas.set(app.id, { version: entrada.DisplayVersion || '', programa, privada });
+        }
       } else {
         const programa = path.join(this.carpeta, app.nombre, app.fuente.dentro);
         if (!fs.existsSync(programa)) continue;
@@ -114,14 +118,29 @@ class Apps {
         if (publicada) { this.disponibles.set(app.id, publicada.version); this.sinPublicar.delete(app.id); }
         else { this.disponibles.delete(app.id); this.sinPublicar.add(app.id); }
       } catch { fallaron.push(app.nombre); }
+      if (app.dispositivos) await this.revisarOtras(app, fallaron);
     }));
     return fallaron;
+  }
+
+  async revisarOtras(app, fallaron) {
+    const antes = this.otras.get(app.id) || [];
+    const ahora = await Promise.all(app.dispositivos.map(async ({ para, pasos, manifiesto }) => {
+      try {
+        const { version, url } = await this.publicada({ nombre: app.nombre, fuente: { manifiesto } });
+        return { para, pasos, version, url };
+      } catch {
+        fallaron.push(`${app.nombre} para ${para}`);
+        return antes.find(d => d.para === para);
+      }
+    }));
+    this.otras.set(app.id, ahora.filter(Boolean));
   }
 
   hayNueva(id) {
     const instalada = this.instaladas.get(id);
     const publicada = this.disponibles.get(id);
-    return !!(instalada && instalada.version && publicada && compararVersiones(publicada, instalada.version) > 0);
+    return !!(instalada && !instalada.privada && instalada.version && publicada && compararVersiones(publicada, instalada.version) > 0);
   }
 
   // ------------------------------------------------ instalar
@@ -130,6 +149,7 @@ class Apps {
     const app = this.app(id);
     if (!WINDOWS) throw new Error('Por ahora JC Hub instala apps solo en Windows.');
     await this.exigirCerrada(app);
+    if (this.instaladas.get(id)?.privada) throw new Error(`Esta computadora tiene tu versión privada de ${app.nombre}. La de JC Hub le quitaría lo que trae de más.`);
 
     const publicada = await this.publicada(app);
     if (!publicada) throw new Error(`${app.nombre} todavía no tiene descarga. Instálalo desde su archivo.`);
@@ -139,7 +159,7 @@ class Apps {
       await this.descargar(publicada.url, archivo, publicada.huella, progreso);
       progreso(null);
       if (app.fuente.dentro) await this.instalarZip(id, archivo);
-      else await ejecutar(archivo, ['/S']);
+      else await ejecutar(archivo, app.instalador === 'inno' ? ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'] : ['/S']);
     } finally {
       fs.rmSync(carpeta, { recursive: true, force: true, maxRetries: 5 });
     }

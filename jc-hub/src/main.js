@@ -8,6 +8,7 @@ const { Catalogo, hub } = require('./catalogo');
 const { Apps, compararVersiones } = require('./apps');
 const { Red } = require('./red');
 const { Puente } = require('./puente');
+const { codigoQr } = require('./qr');
 const { AQUI, PUERTO_LYRICS, versionLyrics } = require('./protocolo');
 
 const REVISAR_APPS_CADA = 4000;
@@ -57,6 +58,9 @@ function estado() {
       sinPublicar: apps.sinPublicar.has(a.id),
       abierta: abiertas.has(a.id) || (a.id === 'lyrics' && !!lyricsAqui),
       tarea: tareas.get(a.id) || null,
+      privada: !!(apps.instaladas.get(a.id) || {}).privada,
+      dispositivos: ['Windows', ...(a.dispositivos || []).map(d => d.para)],
+      otras: (apps.otras.get(a.id) || []).map(d => ({ ...d, qr: d.para === 'Android' ? codigoQr(d.url) : null })),
     })),
     revisando: !!revision,
     revisado,

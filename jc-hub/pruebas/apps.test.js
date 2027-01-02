@@ -76,7 +76,7 @@ test('una app nueva del catálogo publicado aparece sola y se recuerda sin inter
   const opciones = { carpeta: path.join(carpetaTemporal(t), 'catalogo'), origen: `http://127.0.0.1:${servidor.address().port}/` };
   const c = new Catalogo(opciones);
   await c.actualizar();
-  assert.deepEqual(c.apps.map(a => a.id), ['lyrics', 'stream']);
+  assert.deepEqual(c.apps.map(a => a.id), ['lyrics', 'stream', 'backstage']);
   codigo = 200;
   await c.actualizar();
   assert.equal(c.apps[0].imagen, `data:image/png;base64,${Buffer.from('png').toString('base64')}`);
@@ -137,4 +137,35 @@ test('instala JC Stream desde su zip, desde el de GitHub, y conserva el anterior
   await assert.rejects(apps.instalarZip('stream', hacer('fotos.zip', { 'foto.png': '' })), /no es JC Stream/);
   assert.equal(fs.readFileSync(instalado, 'utf8'), 'dos');
   assert.deepEqual(fs.readdirSync(carpeta), ['JC Stream']);
+});
+
+test('Backstage Tracks: dice sus dispositivos, trae cada descarga y no reemplaza la versión privada', async t => {
+  const backstage = catalogo.find(a => a.id === 'backstage');
+  assert.deepEqual(backstage.dispositivos.map(d => d.para), ['Mac', 'Android']);
+  for (const malo of [{ instalador: 'otro' }, { privadaSiTrae: '../x' }, { dispositivos: [{ para: 'Mac', pasos: '', manifiesto: 'https://github.com/otra/x.yml' }] }]) {
+    assert.equal(leerCatalogo({ formato: 1, apps: [NUEVA, { ...NUEVA, ...malo }] }).length, 1, JSON.stringify(malo));
+  }
+
+  const servidor = http.createServer((p, r) => {
+    r.statusCode = p.url === '/falla.yml' ? 500 : 200;
+    r.end('version: 9.0.0\npath: App-9.0.0.bin\nsha512: abc==\n');
+  });
+  await once(servidor.listen(0, '127.0.0.1'), 'listening');
+  t.after(() => { servidor.closeAllConnections(); servidor.close(); });
+  const origen = `http://127.0.0.1:${servidor.address().port}`;
+  const base = carpetaTemporal(t);
+  const app = { ...backstage, fuente: { manifiesto: `${origen}/windows.yml` },
+    dispositivos: [{ para: 'Mac', pasos: '', manifiesto: `${origen}/falla.yml` }, { para: 'Android', pasos: 'p', manifiesto: `${origen}/android.yml` }] };
+  const apps = new Apps({ catalogo: [app], carpeta: base, temporal: base });
+  assert.deepEqual(await apps.revisarVersiones(), ['Backstage Tracks para Mac']);
+  assert.deepEqual(apps.otras.get('backstage'), [{ para: 'Android', pasos: 'p', version: '9.0.0', url: `${origen}/App-9.0.0.bin` }]);
+
+  fs.writeFileSync(path.join(base, app.programa), '');
+  apps.leerRegistro = async () => [{ DisplayName: 'Backstage Tracks versión 0.8.3', DisplayVersion: '0.8.3', DisplayIcon: path.join(base, app.programa) }];
+  await apps.detectar();
+  assert.equal(apps.hayNueva('backstage'), true);
+  fs.mkdirSync(path.join(base, 'Pads'));
+  await apps.detectar();
+  assert.equal(apps.hayNueva('backstage'), false);
+  assert.equal(apps.instaladas.get('backstage').privada, true);
 });

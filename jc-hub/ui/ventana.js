@@ -27,6 +27,7 @@ function dibujarApp(a, e) {
     detalle = ['Abierta', a.version && `versión ${a.version}`, a.nueva && `ciérrala para actualizar a la ${a.nueva}`].filter(Boolean).join(' · ');
   } else if (!e.windows) detalle = 'Por ahora, solo en Windows';
   else if (!a.instalada) detalle = a.sinPublicar ? 'Su descarga todavía no está publicada' : a.disponible ? `Sin instalar · versión ${a.disponible}` : 'Sin instalar';
+  else if (a.privada) detalle += ' · tu versión privada, JC Hub no la cambia';
   else if (a.nueva) detalle += ` · hay una nueva: ${a.nueva}`;
   else if (a.version && a.version === a.disponible) detalle += ' · al día';
 
@@ -42,7 +43,21 @@ function dibujarApp(a, e) {
   if (barra && a.tarea.progreso !== null) barra.value = a.tarea.progreso;
   return crear('article', { className: 'app' },
     a.icono ? crear('img', { src: a.icono, alt: '' }) : crear('div', { className: 'sin-icono', textContent: a.nombre.replace(/^JC /, '')[0] }),
-    crear('h3', { textContent: a.nombre }), crear('p', { textContent: a.descripcion }), pie, barra);
+    crear('h3', { textContent: a.nombre }), crear('p', { textContent: a.descripcion }),
+    crear('ul', { className: 'para', ariaLabel: 'Dispositivos' }, ...a.dispositivos.map(d => crear('li', { textContent: d }))), pie, barra,
+    a.otras.length && crear('div', { className: 'otras' }, ...a.otras.map(d => crear('div', {},
+      crear('b', { textContent: `Para ${d.para}` }), crear('span', { textContent: `Versión ${d.version}` }),
+      crear('button', { textContent: 'Descargar', ariaLabel: `Descargar ${a.nombre} para ${d.para}`, id: `otra-${a.id}-${d.para}`, onclick: () => abrirOtra(a, d) })))));
+}
+
+/** La descarga para otro dispositivo: desde aquí o, en Android, con la cámara. */
+function abrirOtra(a, d) {
+  $('t-otra').textContent = `${a.nombre} ${d.version} para ${d.para}`;
+  $('pasos-otra').textContent = d.pasos;
+  $('qr-otra').hidden = !d.qr;
+  if (d.qr) $('qr-otra').src = d.qr;
+  $('enlace-otra').href = d.url;
+  $('dialogo-otra').showModal();
 }
 
 function textoRevision({ revisado, apps, hub }) {

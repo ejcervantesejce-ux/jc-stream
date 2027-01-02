@@ -56,7 +56,7 @@ Stage::Stage(QWidget *parent, QWidget *horizontal_, VerticalDock *vertical_)
 	programPill->setText(QTStr("JCStream.Studio.OnAir"));
 	programHeader->hide();
 
-	verticalText = Look::Button(this, "foot", QString());
+	verticalText = Look::Button(this, "foot", QString(), "sliders-horizontal");
 	verticalText->setToolTip(QTStr("JCStream.Studio.Vertical.Help"));
 	verticalText->setStyleSheet("text-align: left; padding: 0 4px;");
 	connect(verticalText, &QPushButton::clicked, this, [this]() {
@@ -88,14 +88,14 @@ void Stage::SetLive(bool newLive)
 {
 	live = newLive;
 	if (program) {
-		pill->setText(QTStr("JCStream.Studio.Preview"));
 		Look::SetKind(pill, "strong");
+		pill->setText(QTStr("JCStream.Studio.Preview"));
 	} else {
-		pill->setText(QTStr(live ? "JCStream.Studio.OnAir" : "JCStream.Studio.WillLook"));
 		Look::SetKind(pill, live ? "air" : "strong");
+		pill->setText(QTStr(live ? "JCStream.Studio.OnAir" : "JCStream.Studio.WillLook"));
 	}
-	programPill->setText(QTStr(live ? "JCStream.Studio.OnAir" : "JCStream.Studio.WillLook"));
 	Look::SetKind(programPill, live ? "air" : "strong");
+	programPill->setText(QTStr(live ? "JCStream.Studio.OnAir" : "JCStream.Studio.WillLook"));
 	update();
 }
 

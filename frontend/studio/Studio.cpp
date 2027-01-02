@@ -359,12 +359,15 @@ QWidget *Studio::CreateSidebar()
 
 	/* The menus of OBS, for everything that does not have a place in this window. */
 	QPushButton *more = addAction("menu", QTStr("JCStream.Studio.More"));
-	connect(more, &QPushButton::clicked, this, [this, more]() {
-		QMenu menu(this);
+	/* It belongs to the window, because one of its options closes this. */
+	auto moreMenu = new QMenu(main);
+	connect(this, &QObject::destroyed, moreMenu, &QObject::deleteLater);
+	connect(more, &QPushButton::clicked, this, [this, more, moreMenu]() {
+		moreMenu->clear();
 		for (QAction *action : main->ui->menubar->actions()) {
-			menu.addAction(action);
+			moreMenu->addAction(action);
 		}
-		menu.exec(more->mapToGlobal(QPoint(more->width(), more->height() - menu.sizeHint().height())));
+		moreMenu->popup(more->mapToGlobal(QPoint(more->width(), more->height() - moreMenu->sizeHint().height())));
 	});
 
 	QPushButton *help = addAction("circle-help", QTStr("JCStream.Studio.Help"));
@@ -411,8 +414,8 @@ QWidget *Studio::CreateTopBar()
 
 	live = Look::Button(bar, "live", QString());
 	live->setEnabled(false);
-	rehearse = Look::Button(bar, "line", "", "flask-conical");
-	rehearse->setToolTip(QTStr("JCStream.Rehearsal.Help"));
+	rehearse = Look::Button(bar, "line", QTStr("JCStream.Studio.Rehearse"), "flask-conical");
+	rehearse->setToolTip("<p>" + QTStr("JCStream.Rehearsal.Help") + "</p>");
 	connect(rehearse, &QPushButton::clicked, multistream, &MultistreamDock::StartOrStopRehearsal);
 	record = Look::Button(bar, "line", "", "circle-dot");
 	connect(record, &QPushButton::clicked, main, &OBSBasic::RecordActionTriggered);
@@ -864,8 +867,8 @@ void Studio::UpdateStatus()
 	stage->SetLive(isLive);
 	Card::SetLive(isLive);
 
-	rehearse->setVisible(!isLive);
-	rehearse->setText(QTStr(rehearsing ? "JCStream.Studio.Rehearse.Stop" : "JCStream.Studio.Rehearse"));
+	/* The banner has the button that ends it. */
+	rehearse->setVisible(!isLive && !rehearsing);
 	rehearse->setEnabled(!engine->GetRehearsal().IsStopping());
 	stream->setVisible(!rehearsing);
 	stream->setText(QTStr(engine->IsFinishing() ? "JCStream.Multistream.CutAll"
@@ -998,6 +1001,11 @@ void Studio::Fix(const ReviewItem &item)
 
 void Studio::StartOrStop()
 {
+	if (IsLive() && !engine->IsFinishing() &&
+	    OBSMessageBox::question(this, QTStr("JCStream.Studio.Stop"), QTStr("JCStream.Studio.Stop.Sure"),
+				    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+		return;
+	}
 	if (obs_frontend_streaming_active()) {
 		obs_frontend_streaming_stop();
 	}

@@ -39,6 +39,7 @@ class PlatformDialog : public QDialog {
 
 	void Choose(const QString &platform, const QString &destination);
 	void UpdateSave();
+	void Fit();
 	void Save();
 	void OpenAll();
 

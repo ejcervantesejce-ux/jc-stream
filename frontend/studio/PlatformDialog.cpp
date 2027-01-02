@@ -14,6 +14,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -230,10 +231,18 @@ void PlatformDialog::Choose(const QString &newPlatform, const QString &newDestin
 		key->setFocus();
 		key->selectAll();
 	}
+	Fit();
+	/* The fields take their final height when they are first shown. */
+	QTimer::singleShot(0, this, &PlatformDialog::Fit);
+}
+
+void PlatformDialog::Fit()
+{
 	/* The texts wrap, so the height depends on the width. */
-	serverRow->layout()->activate();
-	form->layout()->activate();
-	layout()->activate();
+	for (QLayout *inner : {serverRow->layout(), form->layout(), layout()}) {
+		inner->invalidate();
+		inner->activate();
+	}
 	const int wide = qMax(width(), minimumWidth());
 	resize(wide, qMax(layout()->totalHeightForWidth(wide), layout()->totalMinimumSize().height()));
 }

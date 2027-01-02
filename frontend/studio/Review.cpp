@@ -65,7 +65,7 @@ void ReviewPlatforms(const MultistreamEngine &engine, std::vector<ReviewItem> &i
 		if (!destination.enabled) {
 			continue;
 		}
-		if (!destination.NeedsNewKey()) {
+		if (!destination.NeedsNewKey() || engine.IsActive(destination.id)) {
 			ready.append(destination.name);
 			continue;
 		}

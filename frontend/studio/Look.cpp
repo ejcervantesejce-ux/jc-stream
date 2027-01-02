@@ -112,6 +112,7 @@ void SetKind(QWidget *widget, const char *kind)
 	widget->setProperty("kind", QString::fromLatin1(kind));
 	widget->style()->unpolish(widget);
 	widget->style()->polish(widget);
+	widget->updateGeometry();
 }
 
 QPushButton *Button(QWidget *parent, const char *kind, const QString &text, const QString &icon)

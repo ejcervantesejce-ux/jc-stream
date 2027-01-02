@@ -2,7 +2,10 @@
    aparece sin reinstalar JC Hub. En el README está cómo agregar una.
    fuente.manifiesto: latest.yml que publica electron-builder junto al instalador.
    fuente.publicaciones: versiones de GitHub cuya etiqueta empieza con fuente.etiqueta y que traen fuente.archivo.
-   Si ese archivo es un .zip, fuente.dentro es el programa que trae. */
+   Si ese archivo es un .zip, fuente.dentro es el programa que trae.
+   instalador: 'inno' si el de Windows está hecho con Inno Setup; sin esto, es de electron-builder.
+   privadaSiTrae: carpeta que solo trae la versión privada. Si está junto al programa, JC Hub no lo actualiza.
+   dispositivos: las descargas para lo que no es Windows, cada una con su propio latest.yml. */
 const fs = require('fs');
 const path = require('path');
 const incluido = require('../catalogo.json');
@@ -32,7 +35,9 @@ function leerApp(a) {
       && texto(a.icono, /^[\w-]+\.png$/) && texto(a.programa, NOMBRE) && deLaCuenta(manifiesto || publicaciones)
       && (manifiesto || (texto(etiqueta, /./) && texto(archivo, /\{version\}/)))
       && (dentro === undefined ? texto(a.nombreWindows, /./) : !manifiesto && dentro.split('/').every(p => NOMBRE.test(p)));
-    return bien ? { ...a, fuente: { ...a.fuente, archivo: archivo && patron(archivo) } } : null;
+    const instalador = [undefined, 'inno'].includes(a.instalador) && (a.privadaSiTrae === undefined || texto(a.privadaSiTrae, NOMBRE));
+    const otros = (a.dispositivos || []).every(d => texto(d.para, /./) && typeof d.pasos === 'string' && deLaCuenta(d.manifiesto));
+    return bien && instalador && otros ? { ...a, fuente: { ...a.fuente, archivo: archivo && patron(archivo) } } : null;
   } catch { return null; }
 }
 

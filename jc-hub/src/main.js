@@ -8,6 +8,7 @@ const { Catalogo, hub } = require('./catalogo');
 const { Apps, compararVersiones } = require('./apps');
 const { Red } = require('./red');
 const { Puente } = require('./puente');
+const { codigoQr } = require('./qr');
 const { AQUI, PUERTO_LYRICS, versionLyrics } = require('./protocolo');
 
 const REVISAR_APPS_CADA = 4000;
@@ -57,6 +58,9 @@ function estado() {
       sinPublicar: apps.sinPublicar.has(a.id),
       abierta: abiertas.has(a.id) || (a.id === 'lyrics' && !!lyricsAqui),
       tarea: tareas.get(a.id) || null,
+      privada: !!(apps.instaladas.get(a.id) || {}).privada,
+      dispositivos: ['Windows', ...(a.dispositivos || []).map(d => d.para)],
+      otras: (apps.otras.get(a.id) || []).map(d => ({ ...d, qr: d.para === 'Android' ? codigoQr(d.url) : null })),
     })),
     revisando: !!revision,
     revisado,
@@ -220,7 +224,7 @@ app.on('window-all-closed', () => {});
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   leerAjustes();
-  catalogo = new Catalogo({ carpeta: path.join(app.getPath('userData'), 'catalogo') });
+  catalogo = new Catalogo({ carpeta: path.join(app.getPath('userData'), 'catalogo'), origen: process.env.JC_HUB_CATALOGO });
   apps = new Apps({ catalogo: catalogo.apps, carpeta: path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Programs'), temporal: app.getPath('temp') });
   red = new Red({
     id: ajustes.id,

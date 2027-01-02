@@ -22,6 +22,29 @@
         "archivo": "jc-stream-{version}*.zip",
         "dentro": "bin/64bit/JCStream.exe"
       }
+    },
+    {
+      "id": "backstage",
+      "nombre": "Backstage Tracks",
+      "descripcion": "Multitracks en vivo, con clic, guías, pads y listados.",
+      "icono": "backstage-tracks.png",
+      "programa": "Backstage Tracks.exe",
+      "nombreWindows": "Backstage Tracks",
+      "instalador": "inno",
+      "privadaSiTrae": "Pads",
+      "fuente": { "manifiesto": "https://github.com/ejcervantesejce-ux/jc-tracks-descargas/raw/jc-hub/windows.yml" },
+      "dispositivos": [
+        {
+          "para": "Mac",
+          "manifiesto": "https://github.com/ejcervantesejce-ux/jc-tracks-descargas/raw/jc-hub/mac.yml",
+          "pasos": "Abre el archivo en la Mac y arrastra la app a Aplicaciones. Si la Mac no deja abrirla, ve a Ajustes del Sistema, Privacidad y seguridad, y elige Abrir de todos modos."
+        },
+        {
+          "para": "Android",
+          "manifiesto": "https://github.com/ejcervantesejce-ux/jc-tracks-descargas/raw/jc-hub/android.yml",
+          "pasos": "Apunta la cámara del teléfono o la tablet al código, descarga el archivo y ábrelo. Si Android pregunta, permite instalar apps desde el navegador."
+        }
+      ]
     }
   ]
 }

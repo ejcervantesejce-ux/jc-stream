@@ -1,7 +1,7 @@
 # JC Hub
 
 La "tienda" de las apps JC. Se instala igual en todas las computadoras y desde ahí se instalan, actualizan y abren
-JC Lyrics y JC Stream. También conecta JC Stream con el JC Lyrics de otra computadora, por Wi-Fi o por cable.
+JC Lyrics, JC Stream y Backstage Tracks. Cada app dice para qué dispositivos es; las de Mac y Android se descargan desde ahí. También conecta JC Stream con el JC Lyrics de otra computadora, por Wi-Fi o por cable.
 
 ## Usarlo en dos computadoras
 
@@ -42,6 +42,13 @@ computadoras, sin reinstalar JC Hub (el repositorio tiene que ser público).
 3. Agregarla a `catalogo.json`:
    - Con instalador de electron-builder, como JC Lyrics: `fuente.manifiesto` es su `latest.yml` y `nombreWindows`, el nombre con el que queda en Windows.
    - En `.zip`, como JC Stream: `fuente.publicaciones`, `etiqueta`, `archivo` (con `{version}`) y `dentro`, el programa que trae.
+
+   - Con instalador de Inno Setup, como Backstage Tracks: igual que con electron-builder, más `"instalador": "inno"`.
+   - Para Mac o Android: `dispositivos`, cada uno con `para`, `pasos` y su `manifiesto`. JC Hub muestra la descarga y, en Android, un código QR.
+   - Si en algunas computadoras hay una versión privada que no se debe reemplazar: `privadaSiTrae`, una carpeta que solo trae esa.
+
+Backstage Tracks se publica en la rama `jc-hub` de `jc-tracks-descargas`: los instaladores públicos y un `.yml` por dispositivo
+(`version`, `path` y `sha512` en base64).
 
 ## Publicar una versión
 

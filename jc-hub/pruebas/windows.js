@@ -49,6 +49,22 @@ async function main() {
     return e.revisado && !e.revisando && !e.revisado.fallaron.includes('JC Lyrics') && a.version && a.version === a.disponible;
   }, 60);
 
+  // Backstage Tracks, desde su descarga pública y sin que su instalador pregunte nada
+  const backstage = await estado('backstage');
+  assert.deepEqual(backstage.dispositivos, ['Windows', 'Mac', 'Android']);
+  assert.deepEqual(backstage.otras.map(d => d.para), ['Mac', 'Android']);
+  await evaluar("document.getElementById('instalar-backstage').click()");
+  await esperar('Backstage Tracks queda instalado', async () => { const a = await estado('backstage'); return a.instalada && !a.tarea && a.version === a.disponible; }, 240);
+  await evaluar("document.getElementById('abrir-backstage').click()");
+  await esperar('Backstage Tracks se abre', async () => (await estado('backstage')).abierta, 60);
+  execFileSync('taskkill.exe', ['/F', '/IM', 'Backstage Tracks.exe']);
+  await evaluar("window.scrollTo(0, document.body.scrollHeight)");
+  await foto('5-backstage.png');
+  await evaluar("document.getElementById('otra-backstage-Android').click()");
+  await pausa(500);
+  await foto('6-android.png');
+  await evaluar("document.getElementById('dialogo-otra').close(); window.scrollTo(0, 0)");
+
   // JC Stream, con un servidor que imita las versiones publicadas en GitHub
   const zip = fs.readFileSync(path.join(process.env.TEMP, 'jc-stream-0.0.1-windows-x64.zip'));
   const github = http.createServer((pedido, r) => r.end(pedido.url === '/zip' ? zip : JSON.stringify([{

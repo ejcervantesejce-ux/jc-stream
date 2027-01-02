@@ -224,7 +224,7 @@ app.on('window-all-closed', () => {});
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   leerAjustes();
-  catalogo = new Catalogo({ carpeta: path.join(app.getPath('userData'), 'catalogo') });
+  catalogo = new Catalogo({ carpeta: path.join(app.getPath('userData'), 'catalogo'), origen: process.env.JC_HUB_CATALOGO });
   apps = new Apps({ catalogo: catalogo.apps, carpeta: path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Programs'), temporal: app.getPath('temp') });
   red = new Red({
     id: ajustes.id,

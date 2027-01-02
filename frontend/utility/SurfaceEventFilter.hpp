@@ -31,6 +31,10 @@ protected:
 				break;
 			}
 			break;
+		case QEvent::Expose:
+			/* JC Stream: a widget that moved to another parent may be exposed without being painted. */
+			display->CreateDisplay();
+			break;
 		default:
 			break;
 		}

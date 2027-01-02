@@ -38,7 +38,8 @@ Card::Card(QWidget *parent, Shape shape_) : QAbstractButton(parent), shape(shape
 	setMouseTracking(true);
 	setCursor(Qt::PointingHandCursor);
 	setFocusPolicy(Qt::TabFocus);
-	QSizePolicy policy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+	/* Fixed would keep the height of the hint when the card is wider. */
+	QSizePolicy policy(QSizePolicy::Expanding, shape == Shape::Tile ? QSizePolicy::Preferred : QSizePolicy::Fixed);
 	policy.setHeightForWidth(shape == Shape::Tile);
 	setSizePolicy(policy);
 

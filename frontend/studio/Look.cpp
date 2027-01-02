@@ -1,5 +1,7 @@
 #include "Look.hpp"
 
+#include <QApplication>
+#include <QEvent>
 #include <QFile>
 #include <QFrame>
 #include <QLabel>
@@ -112,6 +114,9 @@ void SetKind(QWidget *widget, const char *kind)
 	widget->setProperty("kind", QString::fromLatin1(kind));
 	widget->style()->unpolish(widget);
 	widget->style()->polish(widget);
+	/* A label only reads its padding again when it gets this. */
+	QEvent change(QEvent::StyleChange);
+	QApplication::sendEvent(widget, &change);
 	widget->updateGeometry();
 }
 

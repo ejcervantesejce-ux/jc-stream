@@ -34,9 +34,7 @@ SceneButton::SceneButton(QWidget *parent, Style style) : QWidget(parent)
 		connect(card, &Card::clicked, this, &SceneButton::Clicked);
 		connect(card, &Card::MenuRequested, this, [this](const QPoint &position) { menu->popup(position); });
 		layout->addWidget(card);
-		QSizePolicy policy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-		policy.setHeightForWidth(card->hasHeightForWidth());
-		setSizePolicy(policy);
+		setSizePolicy(card->sizePolicy());
 		return;
 	}
 
